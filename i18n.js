@@ -29,6 +29,7 @@
     'Si ese correo tiene una compra, te enviamos el código. Revisa también tu carpeta de spam.': 'If that email has a purchase, we sent you the code. Check your spam folder too.',
     'Escribe un correo válido.': 'Enter a valid email.',
     'La recuperación por correo no está disponible ahora. Escríbenos a edigitalstudio25@gmail.com y te ayudamos.': 'Email recovery is not available right now. Write to edigitalstudio25@gmail.com and we will help you.',
+    'Este código se activó en otro dispositivo y se cerró aquí. Escríbelo otra vez para volver a entrar.': 'This code was activated on another device and was closed here. Enter it again to get back in.',
     'Demasiados intentos. Espera un rato e inténtalo de nuevo.': 'Too many attempts. Wait a while and try again.',
     'No se pudo enviar el correo. Inténtalo de nuevo en un momento.': 'Could not send the email. Try again in a moment.',
     'Sin conexión. Conéctate a Internet e inténtalo de nuevo.': 'No connection. Connect to the Internet and try again.',

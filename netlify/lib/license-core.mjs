@@ -22,6 +22,8 @@ const CODE_OK = /^[A-Z2-9]{12}$/;
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_FAILS = 10;
 const LOCK_MS = 15 * 60 * 1000;
+const ACT_MAX_FAILS = 15;                 // intentos fallidos de código antes de pausar
+const ACT_LOCK_MS = 5 * 60 * 1000;        // y la pausa dura solo 5 minutos
 const WEBHOOK_TOLERANCE_S = 5 * 60;
 
 const json = (obj, status = 200) =>
@@ -375,13 +377,16 @@ export async function handleLicense(req, store, deps) {
     const code = normalizeCode(body && body.code);
     const device = clean(body && body.device, 64);
     if (!DEVICE_OK.test(device)) return json({ error: 'bad_device' }, 400);
-    if (!(await failGate(store, req, now, 'act', false))) return json({ error: 'too_many_requests' }, 429);
+    if (!(await failGate(store, req, now, 'act', false, ACT_MAX_FAILS, ACT_LOCK_MS))) return json({ error: 'too_many_requests' }, 429);
     const rec = CODE_OK.test(code) ? await store.get(`code:${code}`, { type: 'json' }) : null;
-    if (!rec) { await failGate(store, req, now, 'act', true); return json({ error: 'invalid_code' }, 404); }
+    if (!rec) { await failGate(store, req, now, 'act', true, ACT_MAX_FAILS, ACT_LOCK_MS); return json({ error: 'invalid_code' }, 404); }
     if (rec.revoked) return json({ error: 'revoked' }, 403);
     rec.devices = rec.devices || [];
     if (!rec.devices.includes(device)) {
-      if (rec.devices.length >= MAX_DEVICES) return json({ error: 'too_many_devices', max: MAX_DEVICES }, 409);
+      // Una revisión automática de un dispositivo que ya fue reemplazado: se le avisa, no se vuelve a agregar.
+      if (body && body.recheck) return json({ error: 'device_removed' }, 409);
+      // Activación nueva (teléfono nuevo, app reinstalada...): entra y, si ya hay 4, sale el dispositivo más antiguo.
+      while (rec.devices.length >= MAX_DEVICES) rec.devices.shift();
       rec.devices.push(device);
       await store.setJSON(`code:${code}`, rec);
     }

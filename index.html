@@ -2802,8 +2802,8 @@
       if (j && j.buyUrl) $('#gateBuyLink').href = (window.timeRef ? window.timeRef.buyUrl(j.buyUrl) : j.buyUrl);
     } catch (e) {}
   }
-  async function callLicense(code, device) {
-    const r = await fetch('/api/license?a=activate', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, device: device }) });
+  async function callLicense(code, device, recheck) {
+    const r = await fetch('/api/license?a=activate', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code, device: device, recheck: !!recheck }) });
     let j = {}; try { j = await r.json(); } catch (e) {}
     return { status: r.status, body: j };
   }
@@ -2811,6 +2811,7 @@
     invalid_code: 'Ese código no es válido. Revísalo y vuelve a escribirlo.',
     revoked: 'Este código ya no está activo. Escríbenos y lo resolvemos.',
     too_many_devices: 'Este código ya se usó en el máximo de dispositivos. Escríbenos y lo resolvemos.',
+    device_removed: 'Este código se activó en otro dispositivo y se cerró aquí. Escríbelo otra vez para volver a entrar.',
     too_many_requests: 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.'
   };
   async function initGate() {
@@ -2820,9 +2821,9 @@
       closeGate();
       if (Date.now() - (lic.checked || 0) > RECHECK_MS && navigator.onLine) {      // revisa de vez en cuando que el código siga activo
         try {
-          const r = await callLicense(lic.code, lic.device);
+          const r = await callLicense(lic.code, lic.device, true);
           if (r.status === 200) { lic.checked = Date.now(); await kvSet('license', lic); }
-          else if (r.status === 403 || r.status === 404) { await kvSet('license', null); openGate(LIC_ERR[r.body.error] || LIC_ERR.revoked); }
+          else if (r.status === 403 || r.status === 404 || (r.status === 409 && r.body.error === 'device_removed')) { await kvSet('license', null); openGate(LIC_ERR[r.body.error] || LIC_ERR.revoked); }
         } catch (e) {}
       }
       return;

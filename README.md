@@ -129,3 +129,9 @@ En el panel de compras (`/admin.html`), arriba, está la tarjeta **Regalar TIME*
 ## Panel de administración (`/admin.html`)
 
 Tiene su propio icono («PANEL», con los colores de la app) y manifiesto (`admin.webmanifest`), así que se puede instalar en el teléfono como una app aparte llamada «Panel TIME».
+
+## Códigos y dispositivos
+
+- Cada código funciona en **hasta 4 dispositivos a la vez**. Si alguien cambia de teléfono o reinstala la app y escribe su código otra vez, entra sin problema: si ya había 4, se cierra el dispositivo más antiguo (que verá un aviso la próxima vez que se conecte).
+- Los intentos con un código incorrecto se pausan después de 15 fallos desde la misma conexión, y la pausa dura solo 5 minutos.
+- El botón «Liberar dispositivos» del panel sigue disponible por si quieres vaciar la lista de un código.
