@@ -1,7 +1,7 @@
 /* TIME · service worker
    Guarda la app en el dispositivo para que abra al instante y funcione sin Internet.
    Si cambias algún archivo de la app, sube el número de VERSION para que se actualice. */
-const VERSION = 'time-v42';
+const VERSION = 'time-v43';
 const ASSETS = [
   './', './index.html', './i18n.js', './ref.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/badge-96.png',
@@ -77,8 +77,17 @@ self.addEventListener('notificationclick', (e) => {
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (wins) => {
       const w = wins.find((c) => c.url.indexOf(self.registration.scope) === 0);
       if (w) {
-        await w.focus();
-        if ('navigate' in w) { try { await w.navigate(target); } catch (_) {} }
+        try { await w.focus(); } catch (_) {}
+        // Con la app ya abierta se le avisa directamente (sin recargar); si no responde en 600 ms, se navega.
+        let acked = false;
+        const ch = new MessageChannel();
+        ch.port1.onmessage = () => { acked = true; };
+        try { w.postMessage({ type: 'open-url', url: target }, [ch.port2]); } catch (_) {}
+        await new Promise((r) => setTimeout(r, 600));
+        if (!acked) {
+          if ('navigate' in w) { try { await w.navigate(target); return; } catch (_) {} }
+          return self.clients.openWindow(target);
+        }
         return;
       }
       return self.clients.openWindow(target);
