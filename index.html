@@ -2092,6 +2092,8 @@
   }
   async function syncNow() {
     if (!syncCfg || syncBusy || ['m-day', 'm-goal', 'm-vis', 'm-act'].indexOf(modal) >= 0) return false;
+    { const st = await kvGet('sync-cfg');                       // otra ventana pudo desactivar o cambiar el código
+      if (!st || st.code !== syncCfg.code) { syncCfg = st && st.code ? st : null; syncMsg = ''; clearTimeout(syncTimer); renderSync(); if (!syncCfg) return false; } }
     let ok = false;
     syncBusy = true; syncMsg = 'Sincronizando…'; renderSync();
     try {
@@ -2127,6 +2129,7 @@
       if (refreshActs) { await loadActs(); schedulePushSync(); }
       if (refreshVis) { await loadVision(); renderVision(); }
       if (refresh || refreshPrefs || refreshActs) await showMonth();
+      { const st = await kvGet('sync-cfg'); if (!st || st.code !== syncCfg.code) { syncCfg = st && st.code ? st : null; syncMsg = ''; renderSync(); return false; } }
       syncCfg.last = Date.now(); await kvSet('sync-cfg', syncCfg);
       syncMsg = 'Sincronizado a las ' + new Date(syncCfg.last).toLocaleTimeString(I18N.locale(), { hour: 'numeric', minute: '2-digit' });
       ok = true;
@@ -2189,6 +2192,12 @@
     catch (e) { toast('Selecciona el código y cópialo'); }
   });
   setInterval(() => { if (syncCfg && !document.hidden) syncNow(); }, 120000);
+  document.addEventListener('visibilitychange', async () => {      // al volver a esta ventana, lee el estado real guardado
+    if (document.hidden) return;
+    const st = await kvGet('sync-cfg');
+    const cur = syncCfg ? syncCfg.code : null, nw = st && st.code ? st.code : null;
+    if (cur !== nw) { syncCfg = nw ? st : null; syncMsg = ''; clearTimeout(syncTimer); renderSync(); }
+  });
 
 
 
