@@ -147,6 +147,7 @@
     'Esta función se activa al publicar la app con GitHub o con la terminal de Netlify (no arrastrando la carpeta). Mientras tanto, usa el respaldo.': 'This feature is not available yet. In the meantime, use the backup.',
     'Sincronización activa': 'Sync is on', 'Sincronización activada': 'Sync turned on', 'Sincronización desactivada en este dispositivo': 'Sync is off on this device',
     'Sincronizando…': 'Syncing…', 'Activando…': 'Turning on…', 'Conectando…': 'Connecting…', 'Guardando…': 'Saving…', 'Guardado automáticamente': 'Saved automatically',
+    'Subiendo fotos…': 'Uploading photos…', 'Ya se está sincronizando. Espera un momento.': 'Already syncing. Wait a moment.', 'Sincronizado': 'Synced', 'No se pudo sincronizar. Revisa tu conexión.': 'Could not sync. Check your connection.',
     'Sin conexión. Se sincroniza al volver.': 'Offline. It will sync when you are back online.',
     'No se pudo sincronizar. Se reintentará en un momento.': 'Could not sync. It will retry in a moment.',
     'El código tiene 24 letras y números': 'The code has 24 letters and numbers',

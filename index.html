@@ -2051,7 +2051,10 @@
   async function api(method, key, body) {
     const u = new URL('/api/sync', location.origin);
     if (key) u.searchParams.set('key', key);
-    const r = await fetch(u, { method: method, cache: 'no-store', headers: { 'x-sync-key': syncCfg.code, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 60000);          // si una petición se cuelga, no deja todo esperando para siempre
+    let r;
+    try { r = await fetch(u, { method: method, cache: 'no-store', signal: ac.signal, headers: { 'x-sync-key': syncCfg.code, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); }
+    finally { clearTimeout(to); }
     if (r.status === 404) return null;
     if (!r.ok) throw new Error('sync ' + r.status);
     return r.json();
@@ -2083,12 +2086,13 @@
   async function pushItem(key, value) {
     const ex = await externalize(value);
     for (const h of Object.keys(ex.photos)) {
-      if (!syncCfg.up[h]) { await api('PUT', 'p:' + h, { u: 0, value: ex.photos[h] }); syncCfg.up[h] = 1; }
+      if (!syncCfg.up[h]) { syncMsg = 'Subiendo fotos…'; renderSync(); await api('PUT', 'p:' + h, { u: 0, value: ex.photos[h] }); syncCfg.up[h] = 1; }
     }
     await api('PUT', key, { u: value._u, value: ex.out });
   }
   async function syncNow() {
-    if (!syncCfg || syncBusy || ['m-day', 'm-goal', 'm-vis', 'm-act'].indexOf(modal) >= 0) return;
+    if (!syncCfg || syncBusy || ['m-day', 'm-goal', 'm-vis', 'm-act'].indexOf(modal) >= 0) return false;
+    let ok = false;
     syncBusy = true; syncMsg = 'Sincronizando…'; renderSync();
     try {
       await flush(); await flushPrefs(); await flushVision(); await flushWN();
@@ -2125,11 +2129,14 @@
       if (refresh || refreshPrefs || refreshActs) await showMonth();
       syncCfg.last = Date.now(); await kvSet('sync-cfg', syncCfg);
       syncMsg = 'Sincronizado a las ' + new Date(syncCfg.last).toLocaleTimeString(I18N.locale(), { hour: 'numeric', minute: '2-digit' });
+      ok = true;
     } catch (e) {
+      try { console.error('sync_failed', e && e.message); } catch (e2) {}
       syncMsg = navigator.onLine ? 'No se pudo sincronizar. Se reintentará en un momento.' : 'Sin conexión. Se sincroniza al volver.';
       clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 30000);
     }
     syncBusy = false; renderSync();
+    return ok;
   }
   function scheduleSync(delay) {
     if (!syncCfg) return;
@@ -2156,8 +2163,9 @@
     syncCfg = { code: code, last: 0, up: {} };
     await kvSet('sync-cfg', syncCfg);
     $('#syncJoinBox').hidden = true; $('#syncCodeIn').value = '';
-    renderSync(); await syncNow();
+    renderSync();
     toast('Sincronización activada');
+    syncNow();                                       // en segundo plano: las fotos pueden tardar y no hay que dejar la pantalla esperando
   }
   $('#syncStart').addEventListener('click', () => startSync(newCode()));
   $('#syncJoin').addEventListener('click', () => { $('#syncJoinBox').hidden = !$('#syncJoinBox').hidden; if (!$('#syncJoinBox').hidden) $('#syncCodeIn').focus(); });
@@ -2166,7 +2174,12 @@
     if (c.length !== 24) { toast('El código tiene 24 letras y números'); return; }
     startSync(c);
   });
-  $('#syncNow').addEventListener('click', () => { clearTimeout(syncTimer); syncNow(); });
+  $('#syncNow').addEventListener('click', async () => {
+    if (syncBusy) { toast('Ya se está sincronizando. Espera un momento.'); return; }
+    clearTimeout(syncTimer); toast('Sincronizando…');
+    const ok = await syncNow();
+    toast(ok ? 'Sincronizado' : 'No se pudo sincronizar. Revisa tu conexión.');
+  });
   $('#syncStop').addEventListener('click', async () => {
     syncCfg = null; syncMsg = ''; clearTimeout(syncTimer); await kvSet('sync-cfg', null); renderSync();
     toast('Sincronización desactivada en este dispositivo');
