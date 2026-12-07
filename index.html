@@ -3838,6 +3838,8 @@
   /* ================= Weekly Notes (cuaderno semanal) ================= */
   const WN_KINDS = [{ id: 'nota', n: 'Nota', ic: 'note' }, { id: 'lista', n: 'Lista', ic: 'check' }, { id: 'idea', n: 'Idea', ic: 'sparkle' }, { id: 'recordatorio', n: 'Recordatorio', ic: 'bell' }, { id: 'reflexion', n: 'Reflexión', ic: 'heart' }];
   const WN_COLORS = [['rosa', 'Rosa', '#F6A5C2'], ['durazno', 'Durazno', '#FFB98A'], ['sol', 'Sol', '#FFD84D'], ['menta', 'Menta', '#7FD9B0'], ['cielo', 'Cielo', '#82BFF5'], ['lila', 'Lila', '#B79BF0'], ['coral', 'Coral', '#FF8F7A'], ['blanco', 'Blanco', '#E6D9CF']];
+  BG_CHOICES.forEach(c => { if (c[2] === c[3] && c[2].length === 7) { const h = parseInt(c[2].slice(1), 16), lum = (.299 * (h >> 16) + .587 * ((h >> 8) & 255) + .114 * (h & 255)) / 255; WN_COLORS.push(['s-' + c[0], c[1], c[2], null, lum < .4]); } else if (c[4] === 'img') WN_COLORS.push(['f-' + c[5], c[1], c[2], c[5], false]); });
+  const wnImg = id => (WN_COLORS.find(c => c[0] === id) || [])[3] || null;
   const WN_TOOLS = [['[ ] ', '☐ Tarea'], ['- ', '• Punto'], ['* ', '★ Idea'], ['! ', '❗ Importante'], ['> ', '💭 Reflexión']];
   let wn = { items: [], pages: {} }, wnDirty = false, wnTimer = null, wnOff = 0, openWN = null, wnDelArm = null;
   async function loadWN() { const v = await kvGet('wnotes'); wn = v && Array.isArray(v.items) ? v : { items: [] }; if (!wn.pages || typeof wn.pages !== 'object') wn.pages = {}; }
@@ -3917,12 +3919,13 @@
     document.querySelectorAll('#wpGrid .wnb-t').forEach(t => { t.style.height = 'auto'; if (t.scrollHeight > 0) t.style.height = Math.max(t.scrollHeight, 0) + 'px'; });
   }
   function wpColorId(rec) { const id = (rec && rec.c) || wn.pc || null; return id && id !== 'tema' ? id : null; }
-  function wpApplyColor(rec) { const id = wpColorId(rec), pg = $('#wnPage'); if (id) pg.style.setProperty('--wn-c', wnColor(id)); else pg.style.removeProperty('--wn-c'); }
+  function wpApplyColor(rec) { const id = wpColorId(rec), pg = $('#wnPage'); if (id) pg.style.setProperty('--wn-c', wnColor(id)); else pg.style.removeProperty('--wn-c');
+    const im = id && wnImg(id); if (im) { const v = 'linear-gradient(color-mix(in srgb, var(--surface) 55%, transparent), color-mix(in srgb, var(--surface) 55%, transparent))'; pg.style.backgroundImage = v + ', url("fondos/' + im + '.jpg")'; pg.style.backgroundSize = 'auto, 420px 420px'; } else { pg.style.backgroundImage = ''; pg.style.backgroundSize = ''; } }
   function renderWpColors(rec) {
     const cb = $('#wpColors'), cur = wpColorId(rec) || 'tema'; cb.replaceChildren();
     [['tema', 'Tema', 'var(--accent)']].concat(WN_COLORS).forEach(c => {
       const b = el('button', { type: 'button', class: 'sw', role: 'radio', 'aria-checked': String(cur === c[0]), 'aria-label': c[1], title: c[1] });
-      b.style.setProperty('--cat', c[2]); if (cur === c[0]) b.innerHTML = svg('check', 16, 3, '#fff');
+      b.style.setProperty('--cat', c[2]); if (c[3]) b.style.background = 'url("fondos/' + c[3] + '.jpg") center/cover'; if (cur === c[0]) b.innerHTML = svg('check', 16, 3, '#fff');
       b.addEventListener('click', () => { const r = wnPageRec(true); r.c = c[0]; wn.pc = c[0]; r.u = Date.now(); markWN(); wpApplyColor(r); renderWpColors(r); });
       cb.append(b);
     });
@@ -3977,9 +3980,9 @@
       b.addEventListener('click', () => { n.kind = k.id; markWN(); renderWN(); renderWNPickers(); }); kb.append(b);
     });
     const cb = $('#nColors'); cb.replaceChildren();
-    WN_COLORS.forEach(c => {
+    WN_COLORS.filter(c => !c[4]).forEach(c => {
       const b = el('button', { type: 'button', class: 'sw', role: 'radio', 'aria-checked': String(n.color === c[0]), 'aria-label': c[1], title: c[1] });
-      b.style.setProperty('--cat', c[2]); if (n.color === c[0]) b.innerHTML = svg('check', 16, 3, '#fff');
+      b.style.setProperty('--cat', c[2]); if (c[3]) b.style.background = 'url("fondos/' + c[3] + '.jpg") center/cover'; if (n.color === c[0]) b.innerHTML = svg('check', 16, 3, '#fff');
       b.addEventListener('click', () => { n.color = c[0]; markWN(); renderWN(); renderWNPickers(); }); cb.append(b);
     });
   }
