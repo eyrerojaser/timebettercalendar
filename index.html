@@ -230,6 +230,7 @@
   @media (min-width: 760px) { .chips { flex-wrap: wrap; overflow: visible; } }
   .chip { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border: 2px solid transparent; border-radius: 99px; cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--cat) 15%, var(--surface)); }
   .chip svg { color: var(--cat); flex: none; }
+  .cat-ico { display: inline-grid; place-items: center; flex: none; } .cat-ico img, .cat-ico svg { width: 100%; height: 100%; object-fit: contain; display: block; }
   .chip[aria-pressed="true"], .chip[aria-checked="true"] { border-color: var(--cat); }
   .chip.sm { height: 38px; padding: 0 12px; font-size: 14px; }
   .chip-add { width: 46px; padding: 0; justify-content: center; background: var(--surface); border-color: var(--accent); }
@@ -995,6 +996,10 @@
     <p class="lbl">Color</p>
     <div class="swatches" id="swatches" role="radiogroup" aria-label="Color"></div>
     <button class="done-btn solid" id="catAdd" type="button">Agregar categoría</button>
+    <p class="lbl" style="margin-top:22px">Icono (opcional)</p>
+    <p class="muted" style="margin:0 0 8px;font-size:13px">Elige una categoría y ponle el icono que quieras.</p>
+    <div class="catpick" id="icoCats" role="radiogroup" aria-label="Categoría para el icono"></div>
+    <div class="stk-grid" id="icoGrid" style="margin-top:8px"></div>
   </div>
 </div>
 
@@ -1365,6 +1370,7 @@
   const SWATCHES = ['#5B6FD0', '#D89A1E', '#D9506C', '#5A9B5B', '#E0685A', '#8A63C9', '#2A9DA8', '#B0703C'];
   const allCats = () => CATS_DEFAULT.concat(prefs.cats || []);
   const catById = id => allCats().find(c => c.id === id);
+  const catIc = (c, px) => { const k = (prefs.catIco || {})[c.id]; if (!k || typeof stkDef !== 'function') return ''; let d; try { d = stkDef(k); } catch (e) { return ''; } return d && d.svg ? '<span class="cat-ico" style="width:' + px + 'px;height:' + px + 'px">' + d.svg + '</span>' : ''; };
 
   /* ================= Almacenamiento ================= */
   const mem = new Map();
@@ -1396,7 +1402,7 @@
   const blank = () => ({ goals: [], inspo: [], days: {} });
   let data = blank(), dataKey = null;
   let dirty = false, saveTimer = null, prefsTimer = null, navToken = 0;
-  let openDay = null, openGoalId = null, modal = null, modalReturn = null, filterCat = null, newSwatch = SWATCHES[0];
+  let openDay = null, openGoalId = null, modal = null, modalReturn = null, filterCat = null, icoCat = null, newSwatch = SWATCHES[0];
 
   const isDataKey = k => k === 'prefs' || k === 'acts' || k === 'habits' || /^w:\d{4}-\d{2}-\d{2}$/.test(k) || k === 'vision' || k === 'wnotes' || k === 'dates' || /^m:\d{4}-\d{2}$/.test(k);
   const monthKey = (y, m) => 'm:' + y + '-' + String(m + 1).padStart(2, '0');
@@ -1697,7 +1703,7 @@
     allCats().forEach(c => {
       const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filterCat === c.id) });
       b.style.setProperty('--cat', c.color);
-      b.innerHTML = svg(c.icon, 20, 2) + '<span></span>'; b.lastChild.textContent = c.name;
+      b.innerHTML = catIc(c, 24) + '<span></span>'; b.lastChild.textContent = c.name;
       b.addEventListener('click', () => { filterCat = filterCat === c.id ? null : c.id; renderChips(); renderCalendar(); });
       box.append(b);
     });
@@ -1799,7 +1805,7 @@
     allCats().forEach(c => {
       const b = el('button', { type: 'button', class: 'chip sm', role: 'radio', 'aria-checked': String(curCat === c.id) });
       b.style.setProperty('--cat', c.color);
-      b.innerHTML = svg(c.icon, 16, 2.2) + '<span></span>'; b.lastChild.textContent = c.name;
+      b.innerHTML = catIc(c, 20) + '<span></span>'; b.lastChild.textContent = c.name;
       b.addEventListener('click', () => { const i = ensureDay(openDay); i.cat = i.cat === c.id ? null : c.id; commitDay(openDay); renderCatPick(); });
       box.append(b);
     });
@@ -1867,7 +1873,7 @@
     (prefs.cats || []).forEach(c => {
       const row = el('div', { class: 'catrow' });
       const chip = el('span', { class: 'chip sm' }); chip.style.setProperty('--cat', c.color);
-      chip.innerHTML = svg(c.icon, 16, 2.2) + '<span></span>'; chip.lastChild.textContent = c.name;
+      chip.innerHTML = catIc(c, 20) + '<span></span>'; chip.lastChild.textContent = c.name;
       const del = el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Quitar categoría ' + c.name });
       del.innerHTML = svg('trash', 18, 2);
       del.addEventListener('click', () => {
@@ -1878,6 +1884,13 @@
       row.append(chip, del); list.append(row);
     });
     if ((prefs.cats || []).length) list.insertAdjacentHTML('afterbegin', '<p class="lbl">Tus categorías</p>');
+    const ic = $('#icoCats'); ic.replaceChildren();
+    if (!allCats().some(c => c.id === icoCat)) icoCat = allCats()[0].id;
+    allCats().forEach(c => { const b = el('button', { type: 'button', class: 'chip sm', role: 'radio', 'aria-checked': String(icoCat === c.id) }); b.style.setProperty('--cat', c.color); b.innerHTML = catIc(c, 20) + '<span></span>'; b.lastChild.textContent = c.name; b.addEventListener('click', () => { icoCat = c.id; renderCatModal(); }); ic.append(b); });
+    const ig = $('#icoGrid'); ig.replaceChildren(); const curK = (prefs.catIco || {})[icoCat] || null;
+    const setIco = k => { prefs.catIco = prefs.catIco || {}; if (k) prefs.catIco[icoCat] = k; else delete prefs.catIco[icoCat]; savePrefs(); renderCatModal(); renderChips(); if (typeof renderCatPick === 'function') renderCatPick(); };
+    const none = el('button', { type: 'button', class: 'stk-pick', 'aria-label': 'Sin icono', title: 'Sin icono' }); none.textContent = 'Sin icono'; none.style.fontSize = '12px'; none.style.fontWeight = '800'; if (!curK) none.style.borderColor = 'var(--accent)'; none.addEventListener('click', () => setIco(null)); ig.append(none);
+    Object.keys(STK).filter(k => STK[k].g === 'iconos').forEach(k => { const b = el('button', { type: 'button', class: 'stk-pick', 'aria-label': STK[k].n[0] || k, title: STK[k].n[0] || k }); b.innerHTML = stkDef(k).svg; if (curK === k) { b.style.borderColor = 'var(--accent)'; b.style.boxShadow = '0 0 0 2px var(--accent)'; } b.addEventListener('click', () => setIco(k)); ig.append(b); });
     const sw = $('#swatches'); sw.replaceChildren();
     SWATCHES.forEach(c => {
       const b = el('button', { type: 'button', class: 'sw', role: 'radio', 'aria-checked': String(newSwatch === c), 'aria-label': 'Color ' + c });
@@ -2506,7 +2519,7 @@
     none.innerHTML = svg('x', 16, 2.6); none.style.display = 'grid'; none.style.placeItems = 'center';
     none.addEventListener('click', () => { actIconId = null; renderActIcons(); });
     box.append(none);
-    const NG = ['esenciales', 'estilo', 'bienestar', 'monos', 'fiesta', 'otono2', 'amor', 'playa', 'invierno2', 'creadora', 'creador'];
+    const NG = ['esenciales', 'iconos', 'estilo', 'bienestar', 'monos', 'fiesta', 'otono2', 'amor', 'playa', 'invierno2', 'creadora', 'creador'];
     const gOf = k => (typeof k === 'string' && k.slice(0, 2) === 'k:' && STK[k.slice(2)] && NG.indexOf(STK[k.slice(2)].g) >= 0) ? STK[k.slice(2)].g : null;
     if (!actIconTab) actIconTab = gOf(actIconId) || (actIconId ? 'adornos' : 'esenciales');
     let tabs = $('#aIconTabs');
@@ -3214,7 +3227,7 @@
     { id: 'otono', n: ['Otoño', 'Autumn'] }, { id: 'invierno', n: ['Invierno', 'Winter'] },
     { id: 'lazos', n: ['Lazos', 'Bows'] }, { id: 'cintas', n: ['Washi tape', 'Washi tape'] },
     { id: 'chic', n: ['Chic', 'Chic'] }, { id: 'papel', n: ['Papel', 'Paper'] }, { id: 'palabras', n: ['Palabras', 'Words'] },
-    { id: 'esenciales', n: ['Esenciales', 'Essentials'] }, { id: 'estilo', n: ['Estilo rosa', 'Pink style'] }, { id: 'creadora', n: ['Creadora', 'Creator (pink)'] }, { id: 'creador', n: ['Creador', 'Creator (navy)'] }, { id: 'invierno2', n: ['Invierno acogedor', 'Cozy winter'] }, { id: 'bienestar', n: ['Bienestar', 'Wellness'] }, { id: 'monos', n: ['Moños', 'Bows'] }, { id: 'fiesta', n: ['Cumpleaños', 'Birthday'] }, { id: 'otono2', n: ['Otoño acogedor', 'Cozy autumn'] }, { id: 'amor', n: ['San Valentín', 'Valentine'] }, { id: 'playa', n: ['Playa', 'Beach'] }
+    { id: 'esenciales', n: ['Esenciales', 'Essentials'] }, { id: 'estilo', n: ['Estilo rosa', 'Pink style'] }, { id: 'creadora', n: ['Creadora', 'Creator (pink)'] }, { id: 'creador', n: ['Creador', 'Creator (navy)'] }, { id: 'invierno2', n: ['Invierno acogedor', 'Cozy winter'] }, { id: 'bienestar', n: ['Bienestar', 'Wellness'] }, { id: 'monos', n: ['Moños', 'Bows'] }, { id: 'fiesta', n: ['Cumpleaños', 'Birthday'] }, { id: 'iconos', n: ['Iconos', 'Icons'] }, { id: 'otono2', n: ['Otoño acogedor', 'Cozy autumn'] }, { id: 'amor', n: ['San Valentín', 'Valentine'] }, { id: 'playa', n: ['Playa', 'Beach'] }
   ];
   const stkSvg = (vb, inner) => '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + inner + '</svg>';
   const petals = (n, rx, ry, cy, fill, extra) => { let p = ''; for (let i = 0; i < n; i++) p += '<ellipse cx="0" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" ' + (extra || '') + ' transform="rotate(' + (i * 360 / n) + ')"/>'; return p; };
@@ -3670,8 +3683,32 @@
   addStk('pl-tortuga', 'playa', 'Tortuga', 'Turtle', 0, '<img alt="" draggable="false" loading="lazy" width="280" height="199" src="stickers/pl-tortuga.webp">');
   addStk('pl-velero', 'playa', 'Velero', 'Sailboat', 0, '<img alt="" draggable="false" loading="lazy" width="303" height="229" src="stickers/pl-velero.webp">');
   addStk('pl-caracola', 'playa', 'Caracola', 'Conch', 0, '<img alt="" draggable="false" loading="lazy" width="274" height="171" src="stickers/pl-caracola.webp">');
+  addStk('ic-laptop', 'iconos', 'Laptop', 'Laptop', 0, '<img alt="" draggable="false" loading="lazy" width="261" height="226" src="stickers/ic-laptop.webp">');
+  addStk('ic-caja', 'iconos', 'Caja', 'Box', 0, '<img alt="" draggable="false" loading="lazy" width="235" height="229" src="stickers/ic-caja.webp">');
+  addStk('ic-lista', 'iconos', 'Lista de tareas', 'Checklist', 0, '<img alt="" draggable="false" loading="lazy" width="232" height="264" src="stickers/ic-lista.webp">');
+  addStk('ic-casa', 'iconos', 'Casa', 'Home', 0, '<img alt="" draggable="false" loading="lazy" width="250" height="225" src="stickers/ic-casa.webp">');
+  addStk('ic-pesas', 'iconos', 'Pesas y agua', 'Weights and water', 0, '<img alt="" draggable="false" loading="lazy" width="249" height="231" src="stickers/ic-pesas.webp">');
+  addStk('ic-piedras', 'iconos', 'Piedras spa', 'Spa stones', 0, '<img alt="" draggable="false" loading="lazy" width="239" height="185" src="stickers/ic-piedras.webp">');
+  addStk('ic-batido', 'iconos', 'Batido verde', 'Green smoothie', 0, '<img alt="" draggable="false" loading="lazy" width="211" height="269" src="stickers/ic-batido.webp">');
+  addStk('ic-claqueta', 'iconos', 'Claqueta', 'Clapperboard', 0, '<img alt="" draggable="false" loading="lazy" width="239" height="235" src="stickers/ic-claqueta.webp">');
+  addStk('ic-calendario', 'iconos', 'Calendario', 'Calendar', 0, '<img alt="" draggable="false" loading="lazy" width="286" height="231" src="stickers/ic-calendario.webp">');
+  addStk('ic-limpieza', 'iconos', 'Limpieza', 'Cleaning', 0, '<img alt="" draggable="false" loading="lazy" width="210" height="251" src="stickers/ic-limpieza.webp">');
+  addStk('ic-bolsas', 'iconos', 'Bolsas de compras', 'Shopping bags', 0, '<img alt="" draggable="false" loading="lazy" width="249" height="248" src="stickers/ic-bolsas.webp">');
+  addStk('ic-graduacion', 'iconos', 'Graduación', 'Graduation', 0, '<img alt="" draggable="false" loading="lazy" width="250" height="250" src="stickers/ic-graduacion.webp">');
+  addStk('ic-libros', 'iconos', 'Libros y lentes', 'Books and glasses', 0, '<img alt="" draggable="false" loading="lazy" width="256" height="194" src="stickers/ic-libros.webp">');
+  addStk('ic-equipo', 'iconos', 'Equipo', 'Team', 0, '<img alt="" draggable="false" loading="lazy" width="241" height="147" src="stickers/ic-equipo.webp">');
+  addStk('ic-diana', 'iconos', 'Diana', 'Target', 0, '<img alt="" draggable="false" loading="lazy" width="229" height="221" src="stickers/ic-diana.webp">');
+  addStk('ic-cartera', 'iconos', 'Cartera y monedas', 'Wallet and coins', 0, '<img alt="" draggable="false" loading="lazy" width="226" height="211" src="stickers/ic-cartera.webp">');
+  addStk('ic-viaje', 'iconos', 'Viaje', 'Travel', 0, '<img alt="" draggable="false" loading="lazy" width="264" height="202" src="stickers/ic-viaje.webp">');
+  addStk('ic-camara', 'iconos', 'Cámara', 'Camera', 0, '<img alt="" draggable="false" loading="lazy" width="222" height="175" src="stickers/ic-camara.webp">');
+  addStk('ic-planta', 'iconos', 'Planta', 'Plant', 0, '<img alt="" draggable="false" loading="lazy" width="222" height="211" src="stickers/ic-planta.webp">');
+  addStk('ic-herramientas', 'iconos', 'Herramientas', 'Tools', 0, '<img alt="" draggable="false" loading="lazy" width="221" height="199" src="stickers/ic-herramientas.webp">');
+  addStk('ic-chef', 'iconos', 'Cocina', 'Chef', 0, '<img alt="" draggable="false" loading="lazy" width="236" height="219" src="stickers/ic-chef.webp">');
+  addStk('ic-salud', 'iconos', 'Salud', 'Health', 0, '<img alt="" draggable="false" loading="lazy" width="228" height="203" src="stickers/ic-salud.webp">');
+  addStk('ic-regalo', 'iconos', 'Regalo', 'Gift', 0, '<img alt="" draggable="false" loading="lazy" width="225" height="217" src="stickers/ic-regalo.webp">');
+  addStk('ic-diario', 'iconos', 'Diario', 'Journal', 0, '<img alt="" draggable="false" loading="lazy" width="260" height="212" src="stickers/ic-diario.webp">');
   /* ================= Stickers: colocar, mover, cambiar tamaño ================= */
-  const STK_W = { invierno2: 30, bienestar: 30, monos: 30, fiesta: 30, otono2: 30, amor: 30, playa: 30, esenciales: 30, estilo: 30, creadora: 30, creador: 30, palabras: 40, cintas: 38, papel: 28, lazos: 24, mis: 30 };
+  const STK_W = { invierno2: 30, bienestar: 30, monos: 30, fiesta: 30, iconos: 30, otono2: 30, amor: 30, playa: 30, esenciales: 30, estilo: 30, creadora: 30, creador: 30, palabras: 40, cintas: 38, papel: 28, lazos: 24, mis: 30 };
   const stkLang = () => I18N.lang() === 'en' ? 1 : 0;
   function stkDef(k) {
     if (STK[k]) return STK[k];
@@ -3794,7 +3831,7 @@
     const t = stk.tray, ctx = stk.ctx; t.replaceChildren();
     const cs = season();
     const base = STK_GROUPS.slice().sort((a, b) => (a.id === cs ? -1 : 0) - (b.id === cs ? -1 : 0));
-    const NEWG = ['esenciales', 'estilo', 'bienestar', 'monos', 'fiesta', 'otono2', 'amor', 'playa', 'invierno2', 'creadora', 'creador'];
+    const NEWG = ['esenciales', 'iconos', 'estilo', 'bienestar', 'monos', 'fiesta', 'otono2', 'amor', 'playa', 'invierno2', 'creadora', 'creador'];
     const order = NEWG.map(id => base.find(g => g.id === id)).concat(base.filter(g => NEWG.indexOf(g.id) < 0));   // los grupos nuevos van primero
     if (!stk.tab) stk.tab = order[0].id;
     const tabs = el('div', { class: 'stk-tabs', role: 'tablist' });
