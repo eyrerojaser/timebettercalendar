@@ -2506,7 +2506,7 @@
     none.innerHTML = svg('x', 16, 2.6); none.style.display = 'grid'; none.style.placeItems = 'center';
     none.addEventListener('click', () => { actIconId = null; renderActIcons(); });
     box.append(none);
-    const NG = ['esenciales', 'estilo', 'creadora', 'creador', 'invierno2', 'bienestar', 'monos', 'fiesta'];
+    const NG = ['esenciales', 'estilo', 'bienestar', 'monos', 'fiesta', 'invierno2', 'creadora', 'creador'];
     const gOf = k => (typeof k === 'string' && k.slice(0, 2) === 'k:' && STK[k.slice(2)] && NG.indexOf(STK[k.slice(2)].g) >= 0) ? STK[k.slice(2)].g : null;
     if (!actIconTab) actIconTab = gOf(actIconId) || (actIconId ? 'adornos' : 'esenciales');
     let tabs = $('#aIconTabs');
@@ -3679,7 +3679,7 @@
     const t = stk.tray, ctx = stk.ctx; t.replaceChildren();
     const cs = season();
     const base = STK_GROUPS.slice().sort((a, b) => (a.id === cs ? -1 : 0) - (b.id === cs ? -1 : 0));
-    const NEWG = ['esenciales', 'estilo', 'creadora', 'creador', 'invierno2', 'bienestar', 'monos', 'fiesta'];
+    const NEWG = ['esenciales', 'estilo', 'bienestar', 'monos', 'fiesta', 'invierno2', 'creadora', 'creador'];
     const order = NEWG.map(id => base.find(g => g.id === id)).concat(base.filter(g => NEWG.indexOf(g.id) < 0));   // los grupos nuevos van primero
     if (!stk.tab) stk.tab = order[0].id;
     const tabs = el('div', { class: 'stk-tabs', role: 'tablist' });
