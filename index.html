@@ -2388,6 +2388,7 @@
   $('#dHours').addEventListener('click', () => { const ds = dstr(cur.y, cur.m, openDay); closeModal(true); wkSel = ds; wkOff = weekOffOf(ds); setView('week'); window.scrollTo({ top: 0 }); });
   $('#dActAdd').addEventListener('click', e => openActModal({ date: dstr(cur.y, cur.m, openDay), fromDay: openDay, from: e.currentTarget }));
 
+  let actIconTab = null, actIconTabAuto = true;
   let actEdit = null, actReturnDay = null, actRemind = 15, actDelArm = null, actColorId = null, actIconId = null, actDur = null, actRep = 'none', actRepDays = [];
   function renderRemindPick() {
     const box = $('#aRemind'); box.replaceChildren();
@@ -2505,7 +2506,19 @@
     none.innerHTML = svg('x', 16, 2.6); none.style.display = 'grid'; none.style.placeItems = 'center';
     none.addEventListener('click', () => { actIconId = null; renderActIcons(); });
     box.append(none);
-    const list = ACT_DECOS.map(k => 'k:' + k).concat((prefs.myStk || []).map(m => 'k:u:' + m.id)); if (actIconId && list.indexOf(actIconId) < 0) list.unshift(actIconId);
+    const NG = ['esenciales', 'estilo', 'creadora', 'creador'];
+    const gOf = k => (typeof k === 'string' && k.slice(0, 2) === 'k:' && STK[k.slice(2)] && NG.indexOf(STK[k.slice(2)].g) >= 0) ? STK[k.slice(2)].g : null;
+    if (!actIconTab) actIconTab = gOf(actIconId) || (actIconId ? 'adornos' : 'esenciales');
+    let tabs = $('#aIconTabs');
+    if (!tabs) { tabs = el('div', { class: 'stk-tabs', id: 'aIconTabs', role: 'tablist' }); tabs.style.flexWrap = 'wrap'; box.parentNode.insertBefore(tabs, box); }
+    tabs.replaceChildren();
+    NG.map(id => { const g = STK_GROUPS.find(x => x.id === id); return [id, g.n[0], g.n[1]]; }).concat([['adornos', 'Adornos', 'Charms']]).forEach(t => {
+      const tb = el('button', { type: 'button', class: 'stk-tab' + (t[0] === actIconTab ? ' on' : ''), role: 'tab', 'aria-selected': String(t[0] === actIconTab), text: t[stkLang() ? 2 : 1] }); tb.dataset.noi18n = '1';
+      tb.addEventListener('click', () => { actIconTab = t[0]; actIconTabAuto = false; renderActIcons(); }); tabs.append(tb);
+    });
+    let list;
+    if (actIconTab === 'adornos') { list = ACT_DECOS.map(k => 'k:' + k).concat((prefs.myStk || []).map(m => 'k:u:' + m.id)); if (actIconId && !gOf(actIconId) && list.indexOf(actIconId) < 0) list.unshift(actIconId); }
+    else list = Object.keys(STK).filter(k => STK[k].g === actIconTab).map(k => 'k:' + k);
     list.forEach(k => {
       const b = el('button', { type: 'button', class: 'sw swi dk', role: 'radio', 'aria-checked': String(actIconId === k), 'aria-label': isDeco(k) ? stkDef(k.slice(2)).n[0] : (ACT_ICON_NAMES[k] || k) });
       b.style.display = 'grid'; b.style.placeItems = 'center';
@@ -2533,6 +2546,7 @@
     tpOpen(false); tpSet(a ? (a.time || '') : o.time ? o.time : (date === todayStr() ? pad2(Math.min(23, new Date().getHours() + 1)) + ':00' : '09:00'));
     actRemind = a ? a.remind : 15;
     actColorId = a ? (a.color || null) : null; actIconId = a ? (a.icon || null) : null;
+    actIconTab = null; actIconTabAuto = true;
     actDur = a ? (a.dur || null) : null; actRep = a && a.rep ? a.rep.t : 'none'; actRepDays = a && a.rep && a.rep.days ? a.rep.days.slice() : []; $('#aUntil').value = a && a.rep && a.rep.until ? a.rep.until : '';
     $('#aDel').hidden = !a; $('#aDelTxt').textContent = 'Eliminar actividad';
     renderRemindPick(); renderActColors(); renderActIcons(); renderDurRep();
@@ -3836,7 +3850,135 @@
   const ACT_ICONS = ['flower', 'heart', 'star', 'sparkle', 'sun', 'leaf', 'cake', 'plane', 'bulb', 'bell', 'camera', 'home', 'book', 'target', 'coin', 'laptop', 'snow', 'flag'];
 
   const ACT_DECOS = ['ch-brillo', 'ch-corazon', 'ch-corona', 'ch-diamante', 'ch-labios', 'ch-tacon', 'ch-bolso', 'ch-gafas', 'ch-esmalte', 'ch-perfume', 'ch-tijeras', 'ch-peine', 'ch-cafe', 'ch-luna', 'sp-mariposa', 'sp-cerezo', 'sp-tulipan', 'sp-margarita', 'sp-flor-rosa', 'su-sol', 'su-limon', 'wi-estrella', 'bw-rosa', 'au-hoja1', 'su-concha', 'sp-mariposa2'];
-  const DECO_EMOJI = { 'ch-brillo': '✨', 'ch-corazon': '💗', 'ch-corona': '👑', 'ch-diamante': '💎', 'ch-labios': '💋', 'ch-tacon': '👠', 'ch-bolso': '👜', 'ch-gafas': '🕶️', 'ch-esmalte': '💅', 'ch-perfume': '🌸', 'ch-tijeras': '✂️', 'ch-peine': '💇', 'ch-cafe': '☕', 'ch-luna': '🌙', 'sp-mariposa': '🦋', 'sp-mariposa2': '🦋', 'sp-cerezo': '🌸', 'sp-tulipan': '🌷', 'sp-margarita': '🌼', 'sp-flor-rosa': '🌺', 'su-sol': '☀️', 'su-limon': '🍋', 'wi-estrella': '⭐', 'bw-rosa': '🎀', 'au-hoja1': '🍂', 'su-concha': '🐚' };
+  const DECO_EMOJI = { 'ch-brillo': '✨', 'ch-corazon': '💗', 'ch-corona': '👑', 'ch-diamante': '💎', 'ch-labios': '💋', 'ch-tacon': '👠', 'ch-bolso': '👜', 'ch-gafas': '🕶️', 'ch-esmalte': '💅', 'ch-perfume': '🌸', 'ch-tijeras': '✂️', 'ch-peine': '💇', 'ch-cafe': '☕', 'ch-luna': '🌙', 'sp-mariposa': '🦋', 'sp-mariposa2': '🦋', 'sp-cerezo': '🌸', 'sp-tulipan': '🌷', 'sp-margarita': '🌼', 'sp-flor-rosa': '🌺', 'su-sol': '☀️', 'su-limon': '🍋', 'wi-estrella': '⭐', 'bw-rosa': '🎀', 'au-hoja1': '🍂', 'su-concha': '🐚',
+    'es-cafe': '☕',
+    'es-libros': '📚',
+    'es-laptop': '💻',
+    'es-pesas': '🏋️',
+    'es-todo': '✅',
+    'es-corazon': '💗',
+    'es-avion': '✈️',
+    'es-ahorro': '💰',
+    'es-montanas': '⛰️',
+    'es-planta': '🪴',
+    'es-camara': '📷',
+    'es-hibisco': '🌺',
+    'es-calendario': '📅',
+    'es-estrella': '⭐',
+    'es-meta': '🎯',
+    'st-peonia': '🌸',
+    'st-clip': '📎',
+    'st-notas-rosa': '📝',
+    'st-mono': '🎀',
+    'st-portapapeles': '📋',
+    'st-botella': '💧',
+    'st-pesas-rosa': '🏋️',
+    'st-yoga': '🧘',
+    'st-batido': '🥤',
+    'st-bowl': '🍓',
+    'st-corazon-rosa': '💗',
+    'st-dinero': '💵',
+    'st-monedas': '🪙',
+    'st-alcancia': '🐷',
+    'st-grafica': '📈',
+    'st-diana': '🎯',
+    'st-corona': '👑',
+    'st-avion-2': '✈️',
+    'st-pasaporte': '🛂',
+    'st-maleta': '🧳',
+    'st-sombrero': '👒',
+    'st-polaroid': '📸',
+    'st-globo': '🌎',
+    'st-casa': '🏠',
+    'st-llaves': '🔑',
+    'st-monstera': '🪴',
+    'st-vela': '🕯️',
+    'st-piedras': '🪨',
+    'st-loto': '🪷',
+    'st-laptop-2': '💻',
+    'st-taza': '☕',
+    'st-diario': '📖',
+    'st-audifonos': '🎧',
+    'st-claqueta': '🎬',
+    'st-camara-2': '📷',
+    'st-bolsa': '🛍️',
+    'st-canasta': '🥗',
+    'st-cubiertos': '🍴',
+    'st-chef': '👩‍🍳',
+    'st-calendario-2': '📅',
+    'st-campana': '🔔',
+    'st-cerezo': '🌸',
+    'st-arbol-verde': '🌳',
+    'st-arbol-otono': '🍂',
+    'st-pino-nieve': '🎄',
+    'st-destellos': '✨',
+    'st-logro': '✅',
+    'ca-camara-rosa': '📷',
+    'ca-camara-video': '🎥',
+    'ca-edicion': '💻',
+    'ca-aro-luz': '💡',
+    'ca-claqueta-rosa': '🎬',
+    'ca-microfono-rosa': '🎙️',
+    'ca-tripode': '📱',
+    'ca-plan-contenido': '📝',
+    'ca-calendario-corazon': '📅',
+    'ca-batido-rosa': '🥤',
+    'ca-audifonos-rosa': '🎧',
+    'ca-ideas-videos': '💡',
+    'ca-instagram': '📸',
+    'ca-youtube': '▶️',
+    'ca-tiktok': '🎵',
+    'ca-facebook': '👍',
+    'ca-pinterest': '📌',
+    'ca-colaboracion': '🤝',
+    'ca-grafica-rosa': '📈',
+    'ca-diana-rosa': '🎯',
+    'ca-reto-30': '📅',
+    'ca-trofeo': '🏆',
+    'ca-seguidores': '👥',
+    'ca-monetizar': '💰',
+    'ca-bolsa-dinero': '💰',
+    'ca-reproductor': '▶️',
+    'ca-foco': '💡',
+    'ca-like-10k': '❤️',
+    'ca-planta-cafe': '☕',
+    'ca-libros-estrategia': '📚',
+    'ca-notas-views': '✅',
+    'ca-estrategia-digital': '📓',
+    'cr-camara-pro': '📷',
+    'cr-dron': '🚁',
+    'cr-edicion-2': '💻',
+    'cr-aro-luz-2': '💡',
+    'cr-microfono': '🎙️',
+    'cr-claqueta-negra': '🎬',
+    'cr-audifonos-negros': '🎧',
+    'cr-gopro': '📹',
+    'cr-gimbal': '🎥',
+    'cr-escritorio': '🖥️',
+    'cr-taza-montana': '☕',
+    'cr-shaker': '🥤',
+    'cr-youtube-2': '▶️',
+    'cr-instagram-2': '📸',
+    'cr-tiktok-2': '🎵',
+    'cr-facebook-2': '👍',
+    'cr-x': '✖️',
+    'cr-grafica-azul': '📈',
+    'cr-diana-roja': '🎯',
+    'cr-plan-contenido-2': '📝',
+    'cr-calendario-check': '📅',
+    'cr-foco-2': '💡',
+    'cr-seguidores-2': '👥',
+    'cr-laptop-analitica': '📊',
+    'cr-pesas-azul': '🏋️',
+    'cr-reloj': '⌚',
+    'cr-plato-fit': '🥗',
+    'cr-maleta-pasaporte': '🧳',
+    'cr-montanas-2': '⛰️',
+    'cr-libros-ventas': '📚',
+    'cr-engrane': '⚙️',
+    'cr-boton-plata': '▶️',
+    'cr-bolsa-dinero-2': '💰',
+    'cr-monetizar-2': '💰' };
   const isDeco = id => typeof id === 'string' && id.slice(0, 2) === 'k:' && !!stkDef(id.slice(2));
   const icoHtml = (id, size) => isDeco(id) ? '<span class="deco" style="width:' + (size || 20) + 'px;height:' + (size || 20) + 'px">' + stkDef(id.slice(2)).svg + '</span>' : svg(id, size, 2.1);
   const ACT_ICON_NAMES = { flower: 'Flor', heart: 'Corazón', star: 'Estrella', sparkle: 'Brillo', sun: 'Sol', leaf: 'Hoja', cake: 'Pastel', plane: 'Viaje', bulb: 'Idea', bell: 'Campana', camera: 'Cámara', home: 'Casa', book: 'Libro', target: 'Meta', coin: 'Dinero', laptop: 'Trabajo', snow: 'Nieve', flag: 'Bandera' };
