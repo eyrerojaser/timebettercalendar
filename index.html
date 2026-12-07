@@ -81,6 +81,12 @@
     --on-accent: #1E120D; --ok: #7BC493; --scrim: rgba(8, 4, 6, .65);
   }
 
+  /* Fondos oscuros elegidos en modo claro: texto y acentos claros para que se lean */
+  :root[data-bgdark="1"]:not([data-theme="dark"]) {
+    --ink: var(--ink-d); --ink-soft: var(--ink-soft-d);
+    --accent: var(--accent-d); --soft: var(--soft-d);
+    --on-accent: #1E120D; --ok: #7BC493; --scrim: rgba(8, 4, 6, .65);
+  }
   html { scroll-padding-top: env(safe-area-inset-top, 0px); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { background-image: linear-gradient(180deg, var(--bg-a), var(--bg-b)); background-size: auto; } }
   body::before { content: ''; position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg-a); pointer-events: none; }
@@ -1534,6 +1540,8 @@
   function renderTheme() {
     const s = season(), S = SEASONS[s];
     { const bc = BG_CHOICES.find(c => c[0] === prefs.bg), rs = document.documentElement.style, cu = typeof prefs.bg === 'string' && prefs.bg.indexOf('u:') === 0 ? (prefs.myBg || []).find(x => 'u:' + x.id === prefs.bg) : null; if (cu) { rs.setProperty('--bga-l', '#FFF7F3'); rs.setProperty('--bgb-l', '#F7E4DC'); rs.setProperty('--bgurl', 'url("' + cu.src + '")'); applyBgVeil(); } else if (bc) { rs.removeProperty('--bgurl'); rs.setProperty('--bga-l', bc[2]); rs.setProperty('--bgb-l', bc[3]); if (bc[4]) { rs.setProperty('--bgimg', 'linear-gradient(rgba(255,255,255,.52),rgba(255,255,255,.52)), ' + bgTile(bc)); rs.setProperty('--bgsz', 'auto, 56px 56px'); } else { rs.removeProperty('--bgimg'); rs.removeProperty('--bgsz'); } } else { rs.removeProperty('--bga-l'); rs.removeProperty('--bgb-l'); rs.removeProperty('--bgimg'); rs.removeProperty('--bgsz'); } }
+    { const bc = BG_CHOICES.find(c => c[0] === prefs.bg), dk = (h) => { const n = parseInt(h.slice(1), 16), f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255) < .15; };
+      if (bc && !bc[4] && dk(bc[2]) && dk(bc[3])) document.documentElement.setAttribute('data-bgdark', '1'); else document.documentElement.removeAttribute('data-bgdark'); }
     renderBgPick();
     document.documentElement.dataset.season = prefs.season ? s : 'rosa';   // Automático = la paleta rosa/vino de la bienvenida (el arte sigue el mes)
     // selector
