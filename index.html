@@ -3558,8 +3558,9 @@
     const t = stk.tray, ctx = stk.ctx; t.replaceChildren();
     const cs = season();
     const base = STK_GROUPS.slice().sort((a, b) => (a.id === cs ? -1 : 0) - (b.id === cs ? -1 : 0));
-    const order = base;
-    if (!stk.tab) stk.tab = base[0].id;
+    const NEWG = ['esenciales', 'estilo', 'creadora', 'creador'];
+    const order = NEWG.map(id => base.find(g => g.id === id)).concat(base.filter(g => NEWG.indexOf(g.id) < 0));   // los grupos nuevos van primero
+    if (!stk.tab) stk.tab = order[0].id;
     const tabs = el('div', { class: 'stk-tabs', role: 'tablist' });
     order.forEach(g => { const b = el('button', { type: 'button', class: 'stk-tab' + (g.id === stk.tab ? ' on' : ''), role: 'tab', 'aria-selected': String(g.id === stk.tab), text: g.n[stkLang()] }); b.dataset.noi18n = '1'; b.addEventListener('click', () => { stk.tab = g.id; stkBuildTray(); }); tabs.append(b); });
     const grid = el('div', { class: 'stk-grid' });
