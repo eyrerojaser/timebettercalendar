@@ -2506,7 +2506,7 @@
     none.innerHTML = svg('x', 16, 2.6); none.style.display = 'grid'; none.style.placeItems = 'center';
     none.addEventListener('click', () => { actIconId = null; renderActIcons(); });
     box.append(none);
-    const NG = ['esenciales', 'estilo', 'bienestar', 'monos', 'fiesta', 'invierno2', 'creadora', 'creador'];
+    const NG = ['esenciales', 'estilo', 'bienestar', 'monos', 'fiesta', 'otono2', 'amor', 'playa', 'invierno2', 'creadora', 'creador'];
     const gOf = k => (typeof k === 'string' && k.slice(0, 2) === 'k:' && STK[k.slice(2)] && NG.indexOf(STK[k.slice(2)].g) >= 0) ? STK[k.slice(2)].g : null;
     if (!actIconTab) actIconTab = gOf(actIconId) || (actIconId ? 'adornos' : 'esenciales');
     let tabs = $('#aIconTabs');
@@ -3214,7 +3214,7 @@
     { id: 'otono', n: ['Otoño', 'Autumn'] }, { id: 'invierno', n: ['Invierno', 'Winter'] },
     { id: 'lazos', n: ['Lazos', 'Bows'] }, { id: 'cintas', n: ['Washi tape', 'Washi tape'] },
     { id: 'chic', n: ['Chic', 'Chic'] }, { id: 'papel', n: ['Papel', 'Paper'] }, { id: 'palabras', n: ['Palabras', 'Words'] },
-    { id: 'esenciales', n: ['Esenciales', 'Essentials'] }, { id: 'estilo', n: ['Estilo rosa', 'Pink style'] }, { id: 'creadora', n: ['Creadora', 'Creator (pink)'] }, { id: 'creador', n: ['Creador', 'Creator (navy)'] }, { id: 'invierno2', n: ['Invierno acogedor', 'Cozy winter'] }, { id: 'bienestar', n: ['Bienestar', 'Wellness'] }, { id: 'monos', n: ['Moños', 'Bows'] }, { id: 'fiesta', n: ['Cumpleaños', 'Birthday'] }
+    { id: 'esenciales', n: ['Esenciales', 'Essentials'] }, { id: 'estilo', n: ['Estilo rosa', 'Pink style'] }, { id: 'creadora', n: ['Creadora', 'Creator (pink)'] }, { id: 'creador', n: ['Creador', 'Creator (navy)'] }, { id: 'invierno2', n: ['Invierno acogedor', 'Cozy winter'] }, { id: 'bienestar', n: ['Bienestar', 'Wellness'] }, { id: 'monos', n: ['Moños', 'Bows'] }, { id: 'fiesta', n: ['Cumpleaños', 'Birthday'] }, { id: 'otono2', n: ['Otoño acogedor', 'Cozy autumn'] }, { id: 'amor', n: ['San Valentín', 'Valentine'] }, { id: 'playa', n: ['Playa', 'Beach'] }
   ];
   const stkSvg = (vb, inner) => '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + inner + '</svg>';
   const petals = (n, rx, ry, cy, fill, extra) => { let p = ''; for (let i = 0; i < n; i++) p += '<ellipse cx="0" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" ' + (extra || '') + ' transform="rotate(' + (i * 360 / n) + ')"/>'; return p; };
@@ -3555,8 +3555,123 @@
   addStk('cu-globos-estrella', 'fiesta', 'Globos y estrella', 'Balloons and star', 0, '<img alt="" draggable="false" loading="lazy" width="248" height="303" src="stickers/cu-globos-estrella.webp">');
   addStk('cu-ramo-hortensia', 'fiesta', 'Ramo de hortensias', 'Hydrangea bouquet', 0, '<img alt="" draggable="false" loading="lazy" width="328" height="270" src="stickers/cu-ramo-hortensia.webp">');
 
+  addStk('ot-calabaza', 'otono2', 'Calabaza', 'Pumpkin', 0, '<img alt="" draggable="false" loading="lazy" width="301" height="229" src="stickers/ot-calabaza.webp">');
+  addStk('ot-calabaza-blanca', 'otono2', 'Calabaza blanca', 'White pumpkin', 0, '<img alt="" draggable="false" loading="lazy" width="231" height="228" src="stickers/ot-calabaza-blanca.webp">');
+  addStk('ot-hojas-arce', 'otono2', 'Hojas de arce', 'Maple leaves', 0, '<img alt="" draggable="false" loading="lazy" width="261" height="232" src="stickers/ot-hojas-arce.webp">');
+  addStk('ot-bayas', 'otono2', 'Rama con bayas', 'Berry branch', 0, '<img alt="" draggable="false" loading="lazy" width="252" height="237" src="stickers/ot-bayas.webp">');
+  addStk('ot-roble', 'otono2', 'Roble y bellotas', 'Oak and acorns', 0, '<img alt="" draggable="false" loading="lazy" width="234" height="231" src="stickers/ot-roble.webp">');
+  addStk('ot-capuchino', 'otono2', 'Taza de calabaza', 'Pumpkin mug', 0, '<img alt="" draggable="false" loading="lazy" width="251" height="255" src="stickers/ot-capuchino.webp">');
+  addStk('ot-pay', 'otono2', 'Pay de calabaza', 'Pumpkin pie', 0, '<img alt="" draggable="false" loading="lazy" width="248" height="203" src="stickers/ot-pay.webp">');
+  addStk('ot-libros', 'otono2', 'Libros con hojas', 'Books with leaves', 0, '<img alt="" draggable="false" loading="lazy" width="294" height="240" src="stickers/ot-libros.webp">');
+  addStk('ot-farol', 'otono2', 'Farol', 'Lantern', 0, '<img alt="" draggable="false" loading="lazy" width="246" height="274" src="stickers/ot-farol.webp">');
+  addStk('ot-manta', 'otono2', 'Manta de cuadros', 'Plaid blanket', 0, '<img alt="" draggable="false" loading="lazy" width="254" height="262" src="stickers/ot-manta.webp">');
+  addStk('ot-botas', 'otono2', 'Botas', 'Boots', 0, '<img alt="" draggable="false" loading="lazy" width="277" height="264" src="stickers/ot-botas.webp">');
+  addStk('ot-manzanas-cesta', 'otono2', 'Canasta de manzanas', 'Apple basket', 0, '<img alt="" draggable="false" loading="lazy" width="291" height="259" src="stickers/ot-manzanas-cesta.webp">');
+  addStk('ot-girasol-frasco', 'otono2', 'Girasol en frasco', 'Sunflower jar', 0, '<img alt="" draggable="false" loading="lazy" width="261" height="286" src="stickers/ot-girasol-frasco.webp">');
+  addStk('ot-paraguas', 'otono2', 'Paraguas', 'Umbrella', 0, '<img alt="" draggable="false" loading="lazy" width="262" height="256" src="stickers/ot-paraguas.webp">');
+  addStk('ot-cafe-llevar', 'otono2', 'Café para llevar', 'Coffee to go', 0, '<img alt="" draggable="false" loading="lazy" width="244" height="254" src="stickers/ot-cafe-llevar.webp">');
+  addStk('ot-hongos', 'otono2', 'Hongos', 'Mushrooms', 0, '<img alt="" draggable="false" loading="lazy" width="238" height="227" src="stickers/ot-hongos.webp">');
+  addStk('ot-ardilla', 'otono2', 'Ardilla', 'Squirrel', 0, '<img alt="" draggable="false" loading="lazy" width="242" height="236" src="stickers/ot-ardilla.webp">');
+  addStk('ot-corona', 'otono2', 'Corona de otoño', 'Autumn wreath', 0, '<img alt="" draggable="false" loading="lazy" width="291" height="267" src="stickers/ot-corona.webp">');
+  addStk('ot-hoja-arce', 'otono2', 'Hoja de arce', 'Maple leaf', 0, '<img alt="" draggable="false" loading="lazy" width="222" height="204" src="stickers/ot-hoja-arce.webp">');
+  addStk('ot-pina', 'otono2', 'Piña de pino', 'Pinecone', 0, '<img alt="" draggable="false" loading="lazy" width="274" height="221" src="stickers/ot-pina.webp">');
+  addStk('ot-gorro', 'otono2', 'Gorro tejido', 'Knit beanie', 0, '<img alt="" draggable="false" loading="lazy" width="239" height="259" src="stickers/ot-gorro.webp">');
+  addStk('ot-bufanda', 'otono2', 'Bufanda', 'Scarf', 0, '<img alt="" draggable="false" loading="lazy" width="249" height="271" src="stickers/ot-bufanda.webp">');
+  addStk('ot-vela', 'otono2', 'Vela', 'Candle', 0, '<img alt="" draggable="false" loading="lazy" width="213" height="231" src="stickers/ot-vela.webp">');
+  addStk('ot-manzanas', 'otono2', 'Manzanas', 'Apples', 0, '<img alt="" draggable="false" loading="lazy" width="306" height="256" src="stickers/ot-manzanas.webp">');
+  addStk('ot-carta', 'otono2', 'Carta de otoño', 'Autumn letter', 0, '<img alt="" draggable="false" loading="lazy" width="271" height="266" src="stickers/ot-carta.webp">');
+  addStk('c2-pastel-arandanos', 'fiesta', 'Pastel de arándanos', 'Blueberry cake', 0, '<img alt="" draggable="false" loading="lazy" width="329" height="292" src="stickers/c2-pastel-arandanos.webp">');
+  addStk('c2-cupcake', 'fiesta', 'Cupcake', 'Cupcake', 0, '<img alt="" draggable="false" loading="lazy" width="234" height="275" src="stickers/c2-cupcake.webp">');
+  addStk('c2-globos-azul', 'fiesta', 'Globos azules', 'Blue balloons', 0, '<img alt="" draggable="false" loading="lazy" width="251" height="338" src="stickers/c2-globos-azul.webp">');
+  addStk('c2-regalos-azul', 'fiesta', 'Regalos azules', 'Blue gifts', 0, '<img alt="" draggable="false" loading="lazy" width="280" height="296" src="stickers/c2-regalos-azul.webp">');
+  addStk('c2-gorro-azul', 'fiesta', 'Gorro azul', 'Blue party hat', 0, '<img alt="" draggable="false" loading="lazy" width="226" height="297" src="stickers/c2-gorro-azul.webp">');
+  addStk('c2-feliz-cumple', 'fiesta', 'Feliz Cumpleaños', 'Feliz Cumpleaños', 0, '<img alt="" draggable="false" loading="lazy" width="348" height="229" src="stickers/c2-feliz-cumple.webp">');
+  addStk('c2-corona', 'fiesta', 'Corona', 'Crown', 0, '<img alt="" draggable="false" loading="lazy" width="224" height="158" src="stickers/c2-corona.webp">');
+  addStk('c2-globos-dorados', 'fiesta', 'Globos dorados', 'Gold balloons', 0, '<img alt="" draggable="false" loading="lazy" width="218" height="260" src="stickers/c2-globos-dorados.webp">');
+  addStk('c2-bolsa-azul', 'fiesta', 'Bolsa de regalo', 'Gift bag', 0, '<img alt="" draggable="false" loading="lazy" width="212" height="251" src="stickers/c2-bolsa-azul.webp">');
+  addStk('c2-regalo-rayas', 'fiesta', 'Regalo de rayas', 'Striped gift', 0, '<img alt="" draggable="false" loading="lazy" width="237" height="227" src="stickers/c2-regalo-rayas.webp">');
+  addStk('c2-pastel-rosa', 'fiesta', 'Pastel rosa', 'Pink cake', 0, '<img alt="" draggable="false" loading="lazy" width="314" height="272" src="stickers/c2-pastel-rosa.webp">');
+  addStk('c2-cupcake-rosa', 'fiesta', 'Cupcake rosa', 'Pink cupcake', 0, '<img alt="" draggable="false" loading="lazy" width="189" height="246" src="stickers/c2-cupcake-rosa.webp">');
+  addStk('c2-rosas-frasco', 'fiesta', 'Rosas en frasco', 'Roses in a jar', 0, '<img alt="" draggable="false" loading="lazy" width="267" height="280" src="stickers/c2-rosas-frasco.webp">');
+  addStk('c2-regalo-rosa', 'fiesta', 'Regalo rosa', 'Pink gift', 0, '<img alt="" draggable="false" loading="lazy" width="275" height="254" src="stickers/c2-regalo-rosa.webp">');
+  addStk('c2-gorro-rosa', 'fiesta', 'Gorro rosa', 'Pink party hat', 0, '<img alt="" draggable="false" loading="lazy" width="209" height="253" src="stickers/c2-gorro-rosa.webp">');
+  addStk('c2-happy-birthday-rosa', 'fiesta', 'Happy Birthday', 'Happy Birthday', 0, '<img alt="" draggable="false" loading="lazy" width="327" height="218" src="stickers/c2-happy-birthday-rosa.webp">');
+  addStk('c2-globo-corazon-rosa', 'fiesta', 'Globo de corazón', 'Heart balloon', 0, '<img alt="" draggable="false" loading="lazy" width="181" height="226" src="stickers/c2-globo-corazon-rosa.webp">');
+  addStk('c2-brindis', 'fiesta', 'Brindis y moño', 'Toast and bow', 0, '<img alt="" draggable="false" loading="lazy" width="224" height="219" src="stickers/c2-brindis.webp">');
+  addStk('c2-banderin', 'fiesta', 'Banderín Cumpleaños', 'Birthday banner', 0, '<img alt="" draggable="false" loading="lazy" width="360" height="140" src="stickers/c2-banderin.webp">');
+  addStk('c2-estrellas', 'fiesta', 'Estrellas', 'Stars', 0, '<img alt="" draggable="false" loading="lazy" width="174" height="194" src="stickers/c2-estrellas.webp">');
+  addStk('c2-globos-pequenos', 'fiesta', 'Globos y confeti', 'Balloons and confetti', 0, '<img alt="" draggable="false" loading="lazy" width="213" height="269" src="stickers/c2-globos-pequenos.webp">');
+  addStk('c2-regalo-cuadros', 'fiesta', 'Regalo de cuadros', 'Plaid gift', 0, '<img alt="" draggable="false" loading="lazy" width="220" height="235" src="stickers/c2-regalo-cuadros.webp">');
+  addStk('c2-etiqueta', 'fiesta', 'Etiqueta', 'Gift tag', 0, '<img alt="" draggable="false" loading="lazy" width="152" height="220" src="stickers/c2-etiqueta.webp">');
+  addStk('c2-vela-rayas', 'fiesta', 'Vela de rayas', 'Striped candle', 0, '<img alt="" draggable="false" loading="lazy" width="66" height="225" src="stickers/c2-vela-rayas.webp">');
+  addStk('c2-mono-azul', 'fiesta', 'Moño azul', 'Blue bow tie', 0, '<img alt="" draggable="false" loading="lazy" width="153" height="99" src="stickers/c2-mono-azul.webp">');
+  addStk('c2-mono-negro', 'fiesta', 'Moño negro', 'Black bow tie', 0, '<img alt="" draggable="false" loading="lazy" width="177" height="107" src="stickers/c2-mono-negro.webp">');
+  addStk('c2-hortensia-azul', 'fiesta', 'Hortensias azules', 'Blue hydrangeas', 0, '<img alt="" draggable="false" loading="lazy" width="244" height="275" src="stickers/c2-hortensia-azul.webp">');
+  addStk('c2-serpentina-oro', 'fiesta', 'Serpentinas doradas', 'Gold streamers', 0, '<img alt="" draggable="false" loading="lazy" width="64" height="100" src="stickers/c2-serpentina-oro.webp">');
+  addStk('c2-hortensia-rosa', 'fiesta', 'Hortensias rosa', 'Pink hydrangeas', 0, '<img alt="" draggable="false" loading="lazy" width="235" height="257" src="stickers/c2-hortensia-rosa.webp">');
+  addStk('sv-sobre', 'amor', 'Sobre con corazón', 'Heart envelope', 0, '<img alt="" draggable="false" loading="lazy" width="285" height="260" src="stickers/sv-sobre.webp">');
+  addStk('sv-ramo', 'amor', 'Ramo de rosas', 'Rose bouquet', 0, '<img alt="" draggable="false" loading="lazy" width="256" height="289" src="stickers/sv-ramo.webp">');
+  addStk('sv-bombones', 'amor', 'Caja de bombones', 'Chocolate box', 0, '<img alt="" draggable="false" loading="lazy" width="281" height="259" src="stickers/sv-bombones.webp">');
+  addStk('sv-taza', 'amor', 'Taza con corazón', 'Heart mug', 0, '<img alt="" draggable="false" loading="lazy" width="238" height="261" src="stickers/sv-taza.webp">');
+  addStk('sv-calendario-feb', 'amor', 'Calendario Febrero', 'February calendar', 0, '<img alt="" draggable="false" loading="lazy" width="246" height="255" src="stickers/sv-calendario-feb.webp">');
+  addStk('sv-globos', 'amor', 'Globos de corazón', 'Heart balloons', 0, '<img alt="" draggable="false" loading="lazy" width="252" height="302" src="stickers/sv-globos.webp">');
+  addStk('sv-ositos', 'amor', 'Ositos', 'Teddy bears', 0, '<img alt="" draggable="false" loading="lazy" width="295" height="266" src="stickers/sv-ositos.webp">');
+  addStk('sv-frasco', 'amor', 'Frasco de corazones', 'Hearts jar', 0, '<img alt="" draggable="false" loading="lazy" width="213" height="262" src="stickers/sv-frasco.webp">');
+  addStk('sv-cupcake', 'amor', 'Cupcake de corazón', 'Heart cupcake', 0, '<img alt="" draggable="false" loading="lazy" width="225" height="264" src="stickers/sv-cupcake.webp">');
+  addStk('sv-lentes', 'amor', 'Lentes de corazón', 'Heart sunglasses', 0, '<img alt="" draggable="false" loading="lazy" width="279" height="165" src="stickers/sv-lentes.webp">');
+  addStk('sv-candado', 'amor', 'Candado y llave', 'Lock and key', 0, '<img alt="" draggable="false" loading="lazy" width="261" height="208" src="stickers/sv-candado.webp">');
+  addStk('sv-globo-aerostatico', 'amor', 'Globo aerostático', 'Hot air balloon', 0, '<img alt="" draggable="false" loading="lazy" width="220" height="250" src="stickers/sv-globo-aerostatico.webp">');
+  addStk('sv-corazones-lazo', 'amor', 'Corazones entrelazados', 'Linked hearts', 0, '<img alt="" draggable="false" loading="lazy" width="265" height="227" src="stickers/sv-corazones-lazo.webp">');
+  addStk('sv-vela', 'amor', 'Vela', 'Candle', 0, '<img alt="" draggable="false" loading="lazy" width="213" height="247" src="stickers/sv-vela.webp">');
+  addStk('sv-libros', 'amor', 'Libros con flores', 'Books with flowers', 0, '<img alt="" draggable="false" loading="lazy" width="288" height="268" src="stickers/sv-libros.webp">');
+  addStk('sv-bicicleta', 'amor', 'Bicicleta', 'Bicycle', 0, '<img alt="" draggable="false" loading="lazy" width="310" height="233" src="stickers/sv-bicicleta.webp">');
+  addStk('sv-cafe', 'amor', 'Café con corazón', 'Heart latte', 0, '<img alt="" draggable="false" loading="lazy" width="233" height="181" src="stickers/sv-cafe.webp">');
+  addStk('sv-guirnalda', 'amor', 'Guirnalda', 'Heart garland', 0, '<img alt="" draggable="false" loading="lazy" width="340" height="159" src="stickers/sv-guirnalda.webp">');
+  addStk('sv-labios', 'amor', 'Beso', 'Kiss', 0, '<img alt="" draggable="false" loading="lazy" width="209" height="157" src="stickers/sv-labios.webp">');
+  addStk('sv-cuaderno', 'amor', 'Cuaderno y pluma', 'Notebook and pen', 0, '<img alt="" draggable="false" loading="lazy" width="236" height="242" src="stickers/sv-cuaderno.webp">');
+  addStk('sv-caja-corazon', 'amor', 'Caja de corazón', 'Heart gift box', 0, '<img alt="" draggable="false" loading="lazy" width="282" height="284" src="stickers/sv-caja-corazon.webp">');
+  addStk('sv-rosa', 'amor', 'Rosa', 'Rose', 0, '<img alt="" draggable="false" loading="lazy" width="231" height="280" src="stickers/sv-rosa.webp">');
+  addStk('sv-globo-nieve', 'amor', 'Globo de nieve', 'Snow globe', 0, '<img alt="" draggable="false" loading="lazy" width="239" height="297" src="stickers/sv-globo-nieve.webp">');
+  addStk('sv-galletas', 'amor', 'Galletas de corazón', 'Heart cookies', 0, '<img alt="" draggable="false" loading="lazy" width="271" height="291" src="stickers/sv-galletas.webp">');
+  addStk('sv-calendario-14', 'amor', '14 de Febrero', 'February 14', 0, '<img alt="" draggable="false" loading="lazy" width="275" height="265" src="stickers/sv-calendario-14.webp">');
+  addStk('pl-sombrero', 'playa', 'Sombrero de paja', 'Straw hat', 0, '<img alt="" draggable="false" loading="lazy" width="318" height="267" src="stickers/pl-sombrero.webp">');
+  addStk('pl-lentes', 'playa', 'Lentes de sol', 'Sunglasses', 0, '<img alt="" draggable="false" loading="lazy" width="234" height="121" src="stickers/pl-lentes.webp">');
+  addStk('pl-bolsa', 'playa', 'Bolsa de playa', 'Beach bag', 0, '<img alt="" draggable="false" loading="lazy" width="260" height="240" src="stickers/pl-bolsa.webp">');
+  addStk('pl-bloqueador', 'playa', 'Bloqueador', 'Sunscreen', 0, '<img alt="" draggable="false" loading="lazy" width="121" height="236" src="stickers/pl-bloqueador.webp">');
+  addStk('pl-sombrilla', 'playa', 'Sombrilla', 'Beach umbrella', 0, '<img alt="" draggable="false" loading="lazy" width="268" height="248" src="stickers/pl-sombrilla.webp">');
+  addStk('pl-palmera', 'playa', 'Palmera', 'Palm tree', 0, '<img alt="" draggable="false" loading="lazy" width="230" height="264" src="stickers/pl-palmera.webp">');
+  addStk('pl-hibisco', 'playa', 'Hibisco', 'Hibiscus', 0, '<img alt="" draggable="false" loading="lazy" width="258" height="223" src="stickers/pl-hibisco.webp">');
+  addStk('pl-plumeria', 'playa', 'Plumeria y concha', 'Plumeria and shell', 0, '<img alt="" draggable="false" loading="lazy" width="243" height="242" src="stickers/pl-plumeria.webp">');
+  addStk('pl-chanclas', 'playa', 'Chanclas', 'Flip-flops', 0, '<img alt="" draggable="false" loading="lazy" width="199" height="223" src="stickers/pl-chanclas.webp">');
+  addStk('pl-coco', 'playa', 'Coco', 'Coconut drink', 0, '<img alt="" draggable="false" loading="lazy" width="220" height="227" src="stickers/pl-coco.webp">');
+  addStk('pl-sandia', 'playa', 'Sandía', 'Watermelon', 0, '<img alt="" draggable="false" loading="lazy" width="221" height="221" src="stickers/pl-sandia.webp">');
+  addStk('pl-pina', 'playa', 'Piña', 'Pineapple', 0, '<img alt="" draggable="false" loading="lazy" width="178" height="273" src="stickers/pl-pina.webp">');
+  addStk('pl-limonada', 'playa', 'Limonada', 'Lemonade', 0, '<img alt="" draggable="false" loading="lazy" width="155" height="271" src="stickers/pl-limonada.webp">');
+  addStk('pl-paleta', 'playa', 'Paleta de hielo', 'Popsicle', 0, '<img alt="" draggable="false" loading="lazy" width="132" height="249" src="stickers/pl-paleta.webp">');
+  addStk('pl-helado', 'playa', 'Helado', 'Ice cream', 0, '<img alt="" draggable="false" loading="lazy" width="165" height="259" src="stickers/pl-helado.webp">');
+  addStk('pl-castillo', 'playa', 'Castillo de arena', 'Sandcastle', 0, '<img alt="" draggable="false" loading="lazy" width="268" height="242" src="stickers/pl-castillo.webp">');
+  addStk('pl-tabla-surf', 'playa', 'Tabla de surf', 'Surfboard', 0, '<img alt="" draggable="false" loading="lazy" width="132" height="292" src="stickers/pl-tabla-surf.webp">');
+  addStk('pl-ola', 'playa', 'Ola', 'Wave', 0, '<img alt="" draggable="false" loading="lazy" width="264" height="224" src="stickers/pl-ola.webp">');
+  addStk('pl-atardecer', 'playa', 'Atardecer', 'Sunset', 0, '<img alt="" draggable="false" loading="lazy" width="239" height="191" src="stickers/pl-atardecer.webp">');
+  addStk('pl-silla', 'playa', 'Silla de playa', 'Beach chair', 0, '<img alt="" draggable="false" loading="lazy" width="214" height="182" src="stickers/pl-silla.webp">');
+  addStk('pl-cubeta', 'playa', 'Cubeta', 'Sand bucket', 0, '<img alt="" draggable="false" loading="lazy" width="188" height="179" src="stickers/pl-cubeta.webp">');
+  addStk('pl-snorkel', 'playa', 'Snorkel', 'Snorkel', 0, '<img alt="" draggable="false" loading="lazy" width="206" height="194" src="stickers/pl-snorkel.webp">');
+  addStk('pl-flotador', 'playa', 'Flotador', 'Pool float', 0, '<img alt="" draggable="false" loading="lazy" width="226" height="173" src="stickers/pl-flotador.webp">');
+  addStk('pl-pelota', 'playa', 'Pelota de playa', 'Beach ball', 0, '<img alt="" draggable="false" loading="lazy" width="183" height="172" src="stickers/pl-pelota.webp">');
+  addStk('pl-ave-paraiso', 'playa', 'Ave del paraíso', 'Bird of paradise', 0, '<img alt="" draggable="false" loading="lazy" width="180" height="193" src="stickers/pl-ave-paraiso.webp">');
+  addStk('pl-hoja-palma', 'playa', 'Hoja de palma', 'Palm leaf', 0, '<img alt="" draggable="false" loading="lazy" width="192" height="198" src="stickers/pl-hoja-palma.webp">');
+  addStk('pl-bicicleta', 'playa', 'Bicicleta', 'Bicycle', 0, '<img alt="" draggable="false" loading="lazy" width="277" height="206" src="stickers/pl-bicicleta.webp">');
+  addStk('pl-libros', 'playa', 'Libros con hibisco', 'Books with hibiscus', 0, '<img alt="" draggable="false" loading="lazy" width="239" height="188" src="stickers/pl-libros.webp">');
+  addStk('pl-camara', 'playa', 'Cámara', 'Camera', 0, '<img alt="" draggable="false" loading="lazy" width="189" height="148" src="stickers/pl-camara.webp">');
+  addStk('pl-polaroid', 'playa', 'Foto de playa', 'Beach photo', 0, '<img alt="" draggable="false" loading="lazy" width="171" height="179" src="stickers/pl-polaroid.webp">');
+  addStk('pl-concha', 'playa', 'Concha', 'Shell', 0, '<img alt="" draggable="false" loading="lazy" width="175" height="148" src="stickers/pl-concha.webp">');
+  addStk('pl-letrero', 'playa', 'Letrero', 'Signpost', 0, '<img alt="" draggable="false" loading="lazy" width="213" height="345" src="stickers/pl-letrero.webp">');
+  addStk('pl-coral', 'playa', 'Coral', 'Coral', 0, '<img alt="" draggable="false" loading="lazy" width="266" height="195" src="stickers/pl-coral.webp">');
+  addStk('pl-tortuga', 'playa', 'Tortuga', 'Turtle', 0, '<img alt="" draggable="false" loading="lazy" width="280" height="199" src="stickers/pl-tortuga.webp">');
+  addStk('pl-velero', 'playa', 'Velero', 'Sailboat', 0, '<img alt="" draggable="false" loading="lazy" width="303" height="229" src="stickers/pl-velero.webp">');
+  addStk('pl-caracola', 'playa', 'Caracola', 'Conch', 0, '<img alt="" draggable="false" loading="lazy" width="274" height="171" src="stickers/pl-caracola.webp">');
   /* ================= Stickers: colocar, mover, cambiar tamaño ================= */
-  const STK_W = { invierno2: 30, bienestar: 30, monos: 30, fiesta: 30, esenciales: 30, estilo: 30, creadora: 30, creador: 30, palabras: 40, cintas: 38, papel: 28, lazos: 24, mis: 30 };
+  const STK_W = { invierno2: 30, bienestar: 30, monos: 30, fiesta: 30, otono2: 30, amor: 30, playa: 30, esenciales: 30, estilo: 30, creadora: 30, creador: 30, palabras: 40, cintas: 38, papel: 28, lazos: 24, mis: 30 };
   const stkLang = () => I18N.lang() === 'en' ? 1 : 0;
   function stkDef(k) {
     if (STK[k]) return STK[k];
@@ -3679,7 +3794,7 @@
     const t = stk.tray, ctx = stk.ctx; t.replaceChildren();
     const cs = season();
     const base = STK_GROUPS.slice().sort((a, b) => (a.id === cs ? -1 : 0) - (b.id === cs ? -1 : 0));
-    const NEWG = ['esenciales', 'estilo', 'bienestar', 'monos', 'fiesta', 'invierno2', 'creadora', 'creador'];
+    const NEWG = ['esenciales', 'estilo', 'bienestar', 'monos', 'fiesta', 'otono2', 'amor', 'playa', 'invierno2', 'creadora', 'creador'];
     const order = NEWG.map(id => base.find(g => g.id === id)).concat(base.filter(g => NEWG.indexOf(g.id) < 0));   // los grupos nuevos van primero
     if (!stk.tab) stk.tab = order[0].id;
     const tabs = el('div', { class: 'stk-tabs', role: 'tablist' });
@@ -4063,6 +4178,121 @@
     'cu-vela': '🕯️',
     'cu-globos-estrella': '🎈',
     'cu-ramo-hortensia': '💐',
+    'ot-calabaza': '🍂',
+    'ot-calabaza-blanca': '🍂',
+    'ot-hojas-arce': '🍂',
+    'ot-bayas': '🍂',
+    'ot-roble': '🍂',
+    'ot-capuchino': '🍂',
+    'ot-pay': '🍂',
+    'ot-libros': '🍂',
+    'ot-farol': '🍂',
+    'ot-manta': '🍂',
+    'ot-botas': '🍂',
+    'ot-manzanas-cesta': '🍂',
+    'ot-girasol-frasco': '🍂',
+    'ot-paraguas': '🍂',
+    'ot-cafe-llevar': '🍂',
+    'ot-hongos': '🍂',
+    'ot-ardilla': '🍂',
+    'ot-corona': '🍂',
+    'ot-hoja-arce': '🍂',
+    'ot-pina': '🍂',
+    'ot-gorro': '🍂',
+    'ot-bufanda': '🍂',
+    'ot-vela': '🍂',
+    'ot-manzanas': '🍂',
+    'ot-carta': '🍂',
+    'c2-pastel-arandanos': '🎉',
+    'c2-cupcake': '🎉',
+    'c2-globos-azul': '🎉',
+    'c2-regalos-azul': '🎉',
+    'c2-gorro-azul': '🎉',
+    'c2-feliz-cumple': '🎉',
+    'c2-corona': '🎉',
+    'c2-globos-dorados': '🎉',
+    'c2-bolsa-azul': '🎉',
+    'c2-regalo-rayas': '🎉',
+    'c2-pastel-rosa': '🎉',
+    'c2-cupcake-rosa': '🎉',
+    'c2-rosas-frasco': '🎉',
+    'c2-regalo-rosa': '🎉',
+    'c2-gorro-rosa': '🎉',
+    'c2-happy-birthday-rosa': '🎉',
+    'c2-globo-corazon-rosa': '🎉',
+    'c2-brindis': '🎉',
+    'c2-banderin': '🎉',
+    'c2-estrellas': '🎉',
+    'c2-globos-pequenos': '🎉',
+    'c2-regalo-cuadros': '🎉',
+    'c2-etiqueta': '🎉',
+    'c2-vela-rayas': '🎉',
+    'c2-mono-azul': '🎉',
+    'c2-mono-negro': '🎉',
+    'c2-hortensia-azul': '🎉',
+    'c2-serpentina-oro': '🎉',
+    'c2-hortensia-rosa': '🎉',
+    'sv-sobre': '💗',
+    'sv-ramo': '💗',
+    'sv-bombones': '💗',
+    'sv-taza': '💗',
+    'sv-calendario-feb': '💗',
+    'sv-globos': '💗',
+    'sv-ositos': '💗',
+    'sv-frasco': '💗',
+    'sv-cupcake': '💗',
+    'sv-lentes': '💗',
+    'sv-candado': '💗',
+    'sv-globo-aerostatico': '💗',
+    'sv-corazones-lazo': '💗',
+    'sv-vela': '💗',
+    'sv-libros': '💗',
+    'sv-bicicleta': '💗',
+    'sv-cafe': '💗',
+    'sv-guirnalda': '💗',
+    'sv-labios': '💗',
+    'sv-cuaderno': '💗',
+    'sv-caja-corazon': '💗',
+    'sv-rosa': '💗',
+    'sv-globo-nieve': '💗',
+    'sv-galletas': '💗',
+    'sv-calendario-14': '💗',
+    'pl-sombrero': '🏖️',
+    'pl-lentes': '🏖️',
+    'pl-bolsa': '🏖️',
+    'pl-bloqueador': '🏖️',
+    'pl-sombrilla': '🏖️',
+    'pl-palmera': '🏖️',
+    'pl-hibisco': '🏖️',
+    'pl-plumeria': '🏖️',
+    'pl-chanclas': '🏖️',
+    'pl-coco': '🏖️',
+    'pl-sandia': '🏖️',
+    'pl-pina': '🏖️',
+    'pl-limonada': '🏖️',
+    'pl-paleta': '🏖️',
+    'pl-helado': '🏖️',
+    'pl-castillo': '🏖️',
+    'pl-tabla-surf': '🏖️',
+    'pl-ola': '🏖️',
+    'pl-atardecer': '🏖️',
+    'pl-silla': '🏖️',
+    'pl-cubeta': '🏖️',
+    'pl-snorkel': '🏖️',
+    'pl-flotador': '🏖️',
+    'pl-pelota': '🏖️',
+    'pl-ave-paraiso': '🏖️',
+    'pl-hoja-palma': '🏖️',
+    'pl-bicicleta': '🏖️',
+    'pl-libros': '🏖️',
+    'pl-camara': '🏖️',
+    'pl-polaroid': '🏖️',
+    'pl-concha': '🏖️',
+    'pl-letrero': '🏖️',
+    'pl-coral': '🏖️',
+    'pl-tortuga': '🏖️',
+    'pl-velero': '🏖️',
+    'pl-caracola': '🏖️',
     'es-cafe': '☕',
     'es-libros': '📚',
     'es-laptop': '💻',
@@ -4212,19 +4442,21 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">' + b + '</svg>';
   };
   const PAPERS = [
-    ['flor-rosa', 'Flores rosa', 'Pink floral', 'flor', '#FF7FB0', '#FFC21A'], ['flor-azul', 'Flores azules', 'Blue floral', 'flor', '#3F95EC', '#FFC21A'],
-    ['flor-amarilla', 'Flores amarillas', 'Yellow floral', 'flor', '#FFC928', '#F0467A'], ['flor-lila', 'Flores lilas', 'Lilac floral', 'flor', '#A675F2', '#FFC21A'],
-    ['flor-menta', 'Flores menta', 'Mint floral', 'flor', '#2FC595', '#FF5C93'], ['flor-roja', 'Flores rojas', 'Red floral', 'flor', '#E5233D', '#FFC21A'],
+    ['fl-anemonas', 'Anémonas', 'Anemones', 'img', '#F3EEE8'], ['fl-cerezo', 'Cerezo', 'Cherry blossom', 'img', '#FBE6DF'], ['fl-flores-blancas', 'Flores blancas', 'White flowers', 'img', '#E6ECDA'],
+    ['fl-girasoles', 'Girasoles', 'Sunflowers', 'img', '#F4E6BA'], ['fl-hibiscos', 'Hibiscos', 'Hibiscus', 'img', '#F6DCCD'], ['fl-hortensias', 'Hortensias', 'Hydrangeas', 'img', '#E3E9F1'],
+    ['fl-lavanda', 'Lavanda', 'Lavender', 'img', '#ECDEF4'], ['fl-lilas', 'Lilas', 'Lilacs', 'img', '#F3EAEC'], ['fl-magnolias', 'Magnolias', 'Magnolias', 'img', '#DFE6EB'],
+    ['fl-margaritas', 'Margaritas', 'Daisies', 'img', '#F1F0E2'], ['fl-rosas', 'Rosas', 'Roses', 'img', '#F6E1E3'], ['fl-tulipanes', 'Tulipanes', 'Tulips', 'img', '#F6E4E0'],
     ['cuad-rojo', 'Cuadros rojos', 'Red gingham', 'cuadro', '#E5233D'], ['cuad-azul', 'Cuadros azules', 'Blue gingham', 'cuadro', '#2F7BE0'],
     ['cuad-verde', 'Cuadros verdes', 'Green gingham', 'cuadro', '#1FA860'], ['cuad-rosa', 'Cuadros rosa', 'Pink gingham', 'cuadro', '#F0408A'],
     ['cuad-amarillo', 'Cuadros amarillos', 'Yellow gingham', 'cuadro', '#F2B400'], ['cuad-lila', 'Cuadros lilas', 'Lilac gingham', 'cuadro', '#8F5CF0'],
     ['cor-rosa', 'Corazones rosa', 'Pink hearts', 'corazon', '#FF6FA6', '#FFE14D'], ['cor-rojo', 'Corazones rojos', 'Red hearts', 'corazon', '#E5233D', '#FFE14D'],
     ['cor-lila', 'Corazones lilas', 'Lilac hearts', 'corazon', '#9B6DF0', '#FFE14D'], ['cor-azul', 'Corazones azules', 'Blue hearts', 'corazon', '#3F95EC', '#FFE14D'],
     ['lun-amarillo', 'Lunares amarillos', 'Yellow dots', 'lunar', '#FFB800'], ['lun-coral', 'Lunares coral', 'Coral dots', 'lunar', '#FF5E4D']
-  ].map(p => ({ id: p[0], name: p[1], en: p[2], hex: p[4], url: 'url("data:image/svg+xml,' + encodeURIComponent(papTile(p[3], p[4], p[5])) + '")', paper: true }));
+  ].map(p => p[3] === 'img' ? ({ id: p[0], name: p[1], en: p[2], hex: p[4], url: 'url("fondos/' + p[0].slice(3) + '.jpg")', paper: true, cover: true }) : ({ id: p[0], name: p[1], en: p[2], hex: p[4], url: 'url("data:image/svg+xml,' + encodeURIComponent(papTile(p[3], p[4], p[5])) + '")', paper: true }));
+  const PAP_OLD = { 'flor-rosa': 'fl-rosas', 'flor-azul': 'fl-hortensias', 'flor-amarilla': 'fl-girasoles', 'flor-lila': 'fl-lilas', 'flor-menta': 'fl-flores-blancas', 'flor-roja': 'fl-hibiscos' };
   const myPapers = () => (prefs.myBg || []).map(it => ({ id: 'u:' + it.id, name: 'Mi papel', en: 'My paper', hex: it.hex || '#C58A8A', url: 'url("' + (it.pap || it.src) + '")', paper: true, cover: true, mine: it.id }));
   const allPapers = () => PAPERS.concat(myPapers());
-  const paperById = id => PAPERS.find(p => p.id === id) || (typeof id === 'string' && id.indexOf('u:') === 0 ? myPapers().find(p => p.id === id) : undefined);
+  const paperById = id => PAPERS.find(p => p.id === (PAP_OLD[id] || id)) || (typeof id === 'string' && id.indexOf('u:') === 0 ? myPapers().find(p => p.id === id) : undefined);
   const paperStyle = (el2, id, size) => { const p = paperById(id); if (!p) return false; el2.style.backgroundImage = p.url; el2.style.backgroundColor = p.hex; if (p.cover) { el2.style.backgroundSize = 'cover'; el2.style.backgroundPosition = 'center'; } else if (size) el2.style.backgroundSize = size; return true; };
   const actColorHex = id => (ACT_COLORS.find(c => c.id === id) || paperById(id) || {}).hex;
   function nthWeekday(year, month, weekday, n) {
