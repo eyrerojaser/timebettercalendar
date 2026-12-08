@@ -1278,6 +1278,27 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3000);
   }
 
+  /* ================= Celebración: pequeños momentos de alegría ================= */
+  const lastPtr = { x: innerWidth / 2, y: innerHeight / 2 };
+  document.addEventListener('pointerdown', e => { lastPtr.x = e.clientX; lastPtr.y = e.clientY; }, true);
+  function celebrate(big, at) {
+    try {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) return;
+      const x = at ? at.x : lastPtr.x, y = at ? at.y : lastPtr.y, n = big ? 34 : 12, set = ['💗', '✨', '🌸', '⭐', '💛', '🎀', '🦋'];
+      for (let i = 0; i < n; i++) {
+        const p = document.createElement('span'); p.textContent = set[Math.floor(Math.random() * set.length)]; p.setAttribute('aria-hidden', 'true');
+        p.style.cssText = 'position:fixed;left:' + x + 'px;top:' + y + 'px;z-index:9999;pointer-events:none;font-size:' + (big ? 14 + Math.random() * 14 : 12 + Math.random() * 8) + 'px;will-change:transform,opacity';
+        document.body.append(p);
+        const a = Math.random() * Math.PI * 2, d = (big ? 90 : 50) + Math.random() * (big ? 170 : 60), dx = Math.cos(a) * d, dy = Math.sin(a) * d - (big ? 60 : 30), rot = (Math.random() - .5) * 220;
+        const an = p.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + dx * .7 + 'px),calc(-50% + ' + dy * .7 + 'px)) scale(1.1) rotate(' + rot / 2 + 'deg)', opacity: 1, offset: .55 }, { transform: 'translate(calc(-50% + ' + dx + 'px),calc(-50% + ' + (dy + 40) + 'px)) scale(.8) rotate(' + rot + 'deg)', opacity: 0 }], { duration: 850 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        an.onfinish = () => p.remove();
+      }
+      if (navigator.vibrate) navigator.vibrate(big ? [20, 40, 30] : 12);
+    } catch (e) { }
+  }
+  const CHEER = { es: ['¡Eso es! 💗', '¡Qué bien lo haces! ✨', '¡Un paso más! 🌸', '¡Bravo, tú puedes! ⭐', '¡Así se hace! 🎀'], en: ['That\'s it! 💗', 'You\'re doing great! ✨', 'One more step! 🌸', 'Bravo, you\'ve got this! ⭐', 'Way to go! 🎀'] };
+  const cheer = () => { const l = (I18N.lang() === 'en') ? CHEER.en : CHEER.es; toast(l[Math.floor(Math.random() * l.length)]); };
+
   /* ================= Estaciones ================= */
   const SEASONS = {
     primavera: { name: 'Primavera', icon: 'flower', word: 'Spring', hero: 'Lo que siembras hoy florece mañana: un mes lleno de ganas nuevas.', banner: 'La primavera me recuerda que siempre se puede volver a empezar.' },
@@ -1824,7 +1845,7 @@
   }
   onClose['m-day'] = () => { stkClose(); openDay = null; spotId = null; clearTimeout(spotTimer); };
   $('#dText').addEventListener('input', e => { ensureDay(openDay).text = e.target.value; commitDay(openDay); });
-  $('#dDone').addEventListener('click', () => { const i = ensureDay(openDay); i.done = !i.done; commitDay(openDay); updateDoneBtn(); });
+  $('#dDone').addEventListener('click', () => { const i = ensureDay(openDay); i.done = !i.done; commitDay(openDay); updateDoneBtn(); if (i.done) { celebrate(true); cheer(); } });
   $('#dFile').addEventListener('change', e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     const target = data, d = openDay;
@@ -1858,7 +1879,7 @@
     openGoalId = null; renderGoals();
   };
   $('#gText').addEventListener('input', e => { const g = goalById(openGoalId); if (!g) return; g.text = e.target.value; markDirty(); renderGoals(); });
-  $('#gDone').addEventListener('click', () => { const g = goalById(openGoalId); if (!g) return; g.done = !g.done; markDirty(); updateGoalDone(); renderGoals(); });
+  $('#gDone').addEventListener('click', () => { const g = goalById(openGoalId); if (!g) return; g.done = !g.done; markDirty(); updateGoalDone(); renderGoals(); if (g.done) { celebrate(true); toast(I18N.lang() === 'en' ? '🎉 Goal achieved! You did it 💗' : '🎉 ¡Meta lograda! Lo hiciste 💗'); } });
   $('#gDel').addEventListener('click', () => { data.goals = data.goals.filter(x => x.id !== openGoalId); markDirty(); openGoalId = null; closeModal(); });
   $('#gFile').addEventListener('change', e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -2385,7 +2406,7 @@
       }
       const chk = el('button', { class: 'chk', type: 'button', role: 'checkbox', 'aria-checked': String(!!a.done), 'aria-label': 'Marcar actividad como hecha' });
       chk.innerHTML = a.done ? svg('check', 14, 3.4) : '';
-      chk.addEventListener('click', () => { toggleActDone(a); saveActs(); renderDayActs(); repaintDay(openDay); });
+      chk.addEventListener('click', () => { const wasDone = !!(a._base ? (a._base.doneOn || {})[a.date] : a.done); toggleActDone(a); saveActs(); renderDayActs(); repaintDay(openDay); if (!wasDone) { celebrate(false); cheer(); } });
       const body = el('button', { class: 'abody', type: 'button', 'aria-label': 'Editar actividad ' + a.title });
       if (a.icon) { const ai = el('span', { class: 'aico' }); ai.innerHTML = icoHtml(a.icon, isDeco(a.icon) ? 24 : 16); if (a.color) ai.style.color = actColorHex(a.color); body.append(ai); }
       if (a.color) { const dot = el('span', { class: 'adot' }); dot.style.setProperty('--dot', actColorHex(a.color)); if (paperStyle(dot, a.color, '16px 16px')) dot.classList.add('pap'); body.append(dot); }
@@ -3075,7 +3096,16 @@
         const on = !!(h.log && h.log[ds]), d = parseDs(ds);
         const b = el('button', { type: 'button', class: 'hab-d' + (on ? ' on' : '') + (ds === today ? ' today' : ''), 'aria-pressed': String(on), 'aria-label': DOW_FULL[d.getDay()] + ' ' + d.getDate() });
         b.innerHTML = '<span class="hd-w"></span><span class="hd-c">' + (on ? svg('check', 14, 3.4) : d.getDate()) + '</span>'; b.firstChild.textContent = DOW_SHORT[d.getDay()];
-        b.addEventListener('click', () => { h.log = h.log || {}; if (h.log[ds]) delete h.log[ds]; else h.log[ds] = 1; saveHabits(); renderHabits(); });
+        b.addEventListener('click', () => {
+          h.log = h.log || {}; const was = !!h.log[ds]; if (was) delete h.log[ds]; else h.log[ds] = 1; saveHabits();
+          const r = b.getBoundingClientRect(), at = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          renderHabits();
+          if (was) return;
+          const en = I18N.lang() === 'en', st = habStreak(h), wk = habWeekPct(h, days) >= 100;
+          if (wk) { celebrate(true, at); toast(en ? '🎉 Week complete for "' + h.name + '"! Proud of you 💗' : '🎉 ¡Semana completa de "' + h.name + '"! Qué orgullo 💗'); }
+          else if (h.freq !== 'weekly' && [3, 7, 14, 21, 30, 60, 100].indexOf(st) >= 0) { celebrate(true, at); toast(en ? '🔥 ' + st + ' days in a row!' : '🔥 ¡' + st + ' días seguidos!'); }
+          else { celebrate(false, at); cheer(); }
+        });
         strip.append(b);
       });
       card.append(strip); box.append(card);
