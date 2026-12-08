@@ -353,7 +353,17 @@
   .wk-in::placeholder { color: color-mix(in srgb, var(--accent) 60%, #fff); font-weight: 700; }
   .wk-h { font-weight: 800; display: inline-block; justify-self: start; padding: 4px 14px; border-radius: 20px; background: var(--accent); color: var(--on-accent); letter-spacing: .08em; }
   .wk-pr { border-left-width: 7px; border-color: var(--pc); background: color-mix(in srgb, var(--pc) 17%, #fff); box-shadow: 0 2px 6px color-mix(in srgb, var(--pc) 28%, transparent); }
-  .wk-pr:nth-child(1) { --pc: #F2457A; } .wk-pr:nth-child(2) { --pc: #FF8A2B; } .wk-pr:nth-child(3) { --pc: #F2B400; } .wk-pr:nth-child(4) { --pc: #22B07D; } .wk-pr:nth-child(5) { --pc: #4C7EDB; }
+  .wk-pr:nth-child(1) { --pc: #E98FAE; } .wk-pr:nth-child(2) { --pc: #F0B48A; } .wk-pr:nth-child(3) { --pc: #EBCF86; } .wk-pr:nth-child(4) { --pc: #9ACBB5; } .wk-pr:nth-child(5) { --pc: #9DB4E6; }
+  .wk-pr { border-width: 1.5px; border-left-width: 6px; border-radius: 16px; background: color-mix(in srgb, var(--pc) 13%, #fff); box-shadow: 0 3px 10px color-mix(in srgb, var(--pc) 16%, transparent); transition: transform .25s, box-shadow .25s; animation: prIn .55s cubic-bezier(.2,.9,.3,1.2) backwards; }
+  .wk-pr:nth-child(2) { animation-delay: .07s; } .wk-pr:nth-child(3) { animation-delay: .14s; } .wk-pr:nth-child(4) { animation-delay: .21s; } .wk-pr:nth-child(5) { animation-delay: .28s; }
+  .wk-pr:focus-within { transform: translateY(-2px) scale(1.01); box-shadow: 0 8px 18px color-mix(in srgb, var(--pc) 28%, transparent); }
+  .wk-pr .chk { border-width: 1.5px; transition: transform .25s; } .wk-pr .chk[aria-checked="true"] { animation: prPop .4s; }
+  .wk-pr.done { background: color-mix(in srgb, var(--pc) 24%, #fff); }
+  .wk-in { color: var(--ink); }
+  .wk-in::placeholder { color: color-mix(in srgb, var(--pc) 55%, #6b6b6b); font-weight: 600; }
+  @keyframes prIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+  @keyframes prPop { 40% { transform: scale(1.35) rotate(-8deg); } }
+  @media (prefers-reduced-motion: reduce) { .wk-pr, .wk-pr .chk { animation: none !important; transition: none; } }
   .wk-pr .chk { border-color: var(--pc); } .wk-pr .chk[aria-checked="true"] { background: var(--pc); color: #fff; }
   .wk-in::placeholder { color: color-mix(in srgb, var(--pc) 85%, #555); }
   .wk-pr.done .wk-in { text-decoration: line-through; opacity: .6; }
