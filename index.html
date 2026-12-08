@@ -208,10 +208,28 @@
   .tick { position: absolute; z-index: 3; top: 3px; right: 3px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; }
   .tick svg { width: 10px; height: 10px; }
   .ok svg { width: 1.05em; height: 1.05em; }
+  .greet { display: flex; justify-content: center; align-items: center; gap: 2px 8px; flex-wrap: wrap; text-align: center; margin: 0 auto 12px; padding: 8px 16px; width: fit-content; max-width: 100%; border-radius: 22px; font-weight: 800; font-size: 13px; line-height: 1.3; color: var(--ink); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+  .greet b { color: var(--accent); }
+  .greet:empty { display: none; }
+  .today-stk { width: 46px; pointer-events: none; display: block; animation: stkbob 3.4s ease-in-out infinite; transform-origin: 50% 90%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.14)); }
+  .today-stk img, .today-stk svg { width: 100%; height: auto; display: block; }
+  @keyframes stkbob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-4px) rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { .today-stk { animation: none; } }
+  @media (max-width: 559px) {
+    .panel { margin-inline: 2px; padding: 14px 5px 14px; }
+    .grid { gap: 4px; }
+    .day { aspect-ratio: .68; padding: 3px; gap: 2px; }
+    .day .inner { padding: 2px 1px; }
+    .day .ico .deco { width: 28px !important; height: 28px !important; }
+    .day .ico svg { width: 22px; height: 22px; }
+    .day .lbl-c { display: -webkit-box; white-space: normal; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-size: clamp(8.5px, 2.5vw, 11px); line-height: 1.1; }
+    .today-stk { width: 26px; }
+  }
   .day.today { border: 2px solid var(--accent); }
   .day.today .num { color: var(--accent); }
   .inner.ghost { background: transparent; color: var(--accent); }
   .inner.ghost .ico { color: var(--accent); }
+  .inner.ghost .ico:has(.today-stk) { width: auto; height: auto; }
   .day.dim { opacity: .55; }
   .day.match { box-shadow: 0 0 0 2px var(--cat) inset; }
   .day.has-photo { padding: 0; border-color: transparent; }
@@ -808,6 +826,7 @@
   </section>
 
   <main class="panel" id="calPanel" aria-label="Calendario">
+    <div class="greet" id="greet" role="status"></div>
     <div class="wk" id="wk" aria-hidden="true"></div>
     <div class="grid" id="grid"></div>
     <section class="cats" aria-label="Categorías">
@@ -1651,6 +1670,7 @@
 
   /* ================= Render: calendario ================= */
   function renderCalendar() {
+    renderGreet();
     const wk = $('#wk'); wk.replaceChildren();
     for (let i = 0; i < 7; i++) wk.append(el('div', { text: DOW_SHORT[(prefs.weekStart + i) % 7] }));
     const grid = $('#grid'); grid.replaceChildren();
@@ -1669,7 +1689,35 @@
       grid.append(q);
     }
   }
+  function renderGreet() {
+    const g = $('#greet'); if (!g) return;
+    const n = new Date(), h = n.getHours(), en = I18N.lang() === 'en';
+    const hi = h < 12 ? (en ? 'Good morning ☀️' : 'Buenos días ☀️') : h < 19 ? (en ? 'Good afternoon 🌷' : 'Buenas tardes 🌷') : (en ? 'Good evening 🌙' : 'Buenas noches 🌙');
+    let pend = 0; try { pend = actsOn(dstr(n.getFullYear(), n.getMonth(), n.getDate())).filter(a => !a.done).length; } catch (e) { }
+    const msg = pend === 0 ? (en ? 'Nothing pending today: a day for you 💗' : 'Hoy no tienes nada pendiente: ¡día para ti! 💗') : pend === 1 ? (en ? 'You have <b>1</b> activity today' : 'Hoy tienes <b>1</b> actividad') : (en ? 'You have <b>' + pend + '</b> activities today' : 'Hoy tienes <b>' + pend + '</b> actividades');
+    g.innerHTML = '<span>' + hi + '</span><span>' + msg + '</span>';
+  }
+  const TODAY_POOLS = { primavera: ['jardin', 'monos', 'estilo', 'bienestar'], verano: ['playa', 'jardin', 'estilo', 'bienestar'], otono: ['otono2', 'bienestar', 'estilo', 'monos'], invierno: ['invierno2', 'bienestar', 'estilo', 'monos'] };
+  function todayStickerKey(ds) {
+    const pool = TODAY_POOLS[seasonOfMonth(new Date().getMonth())] || TODAY_POOLS.primavera;
+    let keys = []; pool.forEach(g => { keys = keys.concat(Object.keys(STK).filter(k => STK[k].g === g)); });
+    if (!keys.length) return null;
+    let hsh = 0; for (let i = 0; i < ds.length; i++) hsh = (hsh * 31 + ds.charCodeAt(i)) >>> 0;
+    return keys[hsh % keys.length];
+  }
   function paintDay(b, d, pop) {
+    paintDay0(b, d, pop);
+    if (!b.classList.contains('today')) return;
+    renderGreet();
+    try {
+      const ds = dstr(cur.y, cur.m, d), info = data.days[d] || {};
+      if (info.photo || (info.text || '').trim() || info.cat || info.done || actsOn(ds).length) return;
+      const k = todayStickerKey(ds); if (!k) return;
+      const ic = b.querySelector('.inner.ghost .ico'); if (!ic) return;
+      ic.innerHTML = '<span class="today-stk" aria-hidden="true">' + stkDef(k).svg + '</span>';
+    } catch (e) { }
+  }
+  function paintDay0(b, d, pop) {
     const info = data.days[d] || {}, cat = catById(info.cat);
     const t = new Date();
     const isToday = t.getFullYear() === cur.y && t.getMonth() === cur.m && t.getDate() === d;
