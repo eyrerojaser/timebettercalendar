@@ -1688,7 +1688,7 @@
         if (paperById(a0.color)) { paperStyle(inner, a0.color, '48px 48px'); inner.classList.add('paper'); } else { inner.classList.add('vivid'); inner.style.setProperty('--vt', textOnHex(hx)); }
       }
       if (!cat && a0 && a0.icon && isDeco(a0.icon)) ico.innerHTML = icoHtml(a0.icon, 38);
-      else ico.innerHTML = svg(cat ? cat.icon : ((a0 && a0.icon) || (ghost ? SEASONS[season()].icon : 'star')), 26, 1.9);
+      else ico.innerHTML = (cat && catIc(cat, 34)) || svg(cat ? cat.icon : ((a0 && a0.icon) || (ghost ? SEASONS[season()].icon : 'star')), 26, 1.9);
       const lb = el('span', { class: 'lbl-c', text: ghost ? 'Enfoque de hoy' : label });
       if (info.done) lb.append(' ', okIcon());
       inner.append(ico, lb); b.append(inner);
@@ -2753,7 +2753,7 @@
       b.append(w);
     }
     const body = el('span', { class: 'v-body' });
-    if (c) { const tag = el('span', { class: 'v-tag' }); tag.innerHTML = svg(c.icon, 13, 2.2) + '<span></span>'; tag.lastChild.textContent = c.name; body.append(tag); }
+    if (c) { const tag = el('span', { class: 'v-tag' }); tag.innerHTML = (catIc(c, 16) || svg(c.icon, 13, 2.2)) + '<span></span>'; tag.lastChild.textContent = c.name; body.append(tag); }
     if (it.title) body.append(el('span', { class: 'v-name', text: it.title }));
     if (it.text) body.append(el('span', { class: 'v-text', text: it.text }));
     if (it.done) { const d = el('span', { class: 'v-ok' }); d.innerHTML = svg('check', 12, 3.4) + '<span>Lograda</span>'; body.append(d); }
@@ -2768,7 +2768,7 @@
     all.addEventListener('click', () => { visionCat = null; renderVision(); }); tabs.append(all);
     VCATS.forEach(c => {
       const b = el('button', { type: 'button', class: 'chip sm', 'aria-pressed': String(visionCat === c.id) });
-      b.style.setProperty('--cat', c.color); b.innerHTML = svg(c.icon, 16, 2.2) + '<span></span>'; b.lastChild.textContent = c.name;
+      b.style.setProperty('--cat', c.color); b.innerHTML = (catIc(c, 20) || svg(c.icon, 16, 2.2)) + '<span></span>'; b.lastChild.textContent = c.name;
       b.addEventListener('click', () => { visionCat = visionCat === c.id ? null : c.id; renderVision(); }); tabs.append(b);
     });
     const grid = $('#vGrid'); grid.replaceChildren();
@@ -2789,7 +2789,7 @@
     const it = visItem(); if (!it) return;
     VCATS.forEach(c => {
       const b = el('button', { type: 'button', class: 'chip sm', role: 'radio', 'aria-checked': String(it.cat === c.id) });
-      b.style.setProperty('--cat', c.color); b.innerHTML = svg(c.icon, 16, 2.2) + '<span></span>'; b.lastChild.textContent = c.name;
+      b.style.setProperty('--cat', c.color); b.innerHTML = (catIc(c, 20) || svg(c.icon, 16, 2.2)) + '<span></span>'; b.lastChild.textContent = c.name;
       b.addEventListener('click', () => { it.cat = c.id; markVision(); renderVisCats(); });
       box.append(b);
     });
