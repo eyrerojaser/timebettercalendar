@@ -8,6 +8,13 @@
 [functions]
   directory = "netlify/functions"
 
+# Enlace para invitar afiliadas: /a/CODIGO -> página de afiliadas (guarda el código por si compran)
+[[redirects]]
+  from = "/a/:code"
+  to = "/afiliados.html?ref=:code"
+  status = 302
+  force = true
+
 # Enlace corto de afiliada: /r/CODIGO  ->  página de compra con el código
 [[redirects]]
   from = "/r/:code"
