@@ -391,11 +391,16 @@
   .bgpick { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 6px auto 0; padding: 0 12px; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
   .bgpick .sw { width: 28px; height: 28px; border-width: 2px; }
   .bgpick .sw[aria-checked="true"] { box-shadow: 0 0 0 2px var(--accent); }
-  .tl-body { position: relative; border-radius: 6px; border: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  .tl-body { position: relative; border-radius: 6px; border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 14px;
     background-color: #fff;
-    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hp, 68px) - 2px), color-mix(in srgb, var(--ink) 55%, transparent) calc(var(--hp, 68px) - 2px), color-mix(in srgb, var(--ink) 55%, transparent) var(--hp, 68px));
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hp, 68px) - 1px), color-mix(in srgb, var(--ink) 14%, transparent) calc(var(--hp, 68px) - 1px), color-mix(in srgb, var(--ink) 14%, transparent) var(--hp, 68px));
     cursor: copy; overflow: hidden; }
   .tl-blk { font-size: 12px; position: absolute; z-index: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 1px; padding: 5px 8px; border: 0; border-radius: 6px; text-align: left; overflow: hidden; cursor: pointer; color: var(--tc, #fff); background: var(--bc); box-shadow: 0 0 0 2px #fff inset, 0 2px 5px color-mix(in srgb, var(--bc) 45%, transparent); box-sizing: border-box; }
+  .tl-blk:not(.pap) { background: color-mix(in srgb, var(--bc) 20%, #fff); color: var(--ink); border-radius: 12px; border-left: 5px solid color-mix(in srgb, var(--bc) 80%, #fff); box-shadow: 0 3px 9px color-mix(in srgb, var(--bc) 18%, transparent); animation: prIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; transition: transform .2s; }
+  .tl-blk:not(.pap):active { transform: scale(.98); }
+  .tl-blk.done:not(.pap) { background: color-mix(in srgb, var(--bc) 32%, #fff); }
+  .tl-blk:not(.pap) .tb-t { opacity: .7; }
+  @media (prefers-reduced-motion: reduce) { .tl-blk { animation: none !important; } }
   .tl-blk .tb-t { font-size: 12px; font-weight: 800; line-height: 1.15; white-space: nowrap; opacity: .95; }
   .tl-blk .tb-n { display: flex; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 800; line-height: 1.2; overflow: hidden; }
   .tl-blk .tb-n > span:last-child { display: -webkit-box; -webkit-line-clamp: 3; overflow-wrap: break-word; word-break: normal; hyphens: auto; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
