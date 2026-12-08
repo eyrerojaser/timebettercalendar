@@ -367,6 +367,21 @@
   .wk-in::placeholder { color: color-mix(in srgb, var(--pc) 55%, #6b6b6b); font-weight: 600; }
   @keyframes prIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
   @keyframes prPop { 40% { transform: scale(1.35) rotate(-8deg); } }
+  /* ---- Modal del día: más cute ---- */
+  #m-day .sheet { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, var(--surface)) 0, var(--surface) 190px); }
+  #m-day .sh-date { color: var(--accent); }
+  #m-day .sh-dow { display: inline-block; padding: 3px 12px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, #fff); text-transform: capitalize; margin-bottom: 4px; }
+  #m-day .lbl { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 75%, var(--ink)); }
+  #m-day textarea { border: 1.5px solid color-mix(in srgb, var(--accent) 22%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--accent) 4%, #fff); box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 8%, transparent); }
+  #m-day .photo-add { border: 2px dashed color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 6%, #fff); transition: transform .2s; }
+  #m-day .ghost-btn.add-date, #m-day .ghost-btn.add-act { border: 2px dashed color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 6%, #fff); color: var(--accent); transition: transform .2s, background .2s; }
+  #m-day .ghost-btn.stk-btn, #m-day #dHours { background: color-mix(in srgb, var(--accent) 10%, #fff); color: var(--accent); }
+  #m-day .ghost-btn:active, #m-day .photo-add:active { transform: scale(.97); }
+  #m-day .ghost-btn.stk-btn { margin-top: 14px; }
+  #m-day .done-btn { border-width: 1.5px; background: color-mix(in srgb, var(--ok) 8%, #fff); box-shadow: 0 4px 14px color-mix(in srgb, var(--ok) 14%, transparent); }
+  #m-day .done-btn[aria-pressed="true"] { background: var(--ok); animation: prPop .4s; }
+  #m-day .sh-status { font-size: 12.5px; }
+
   @media (prefers-reduced-motion: reduce) { .wk-pr, .wk-pr .chk { animation: none !important; transition: none; } }
   .wk-pr .chk { border-color: var(--pc); } .wk-pr .chk[aria-checked="true"] { background: var(--pc); color: #fff; }
   .wk-in::placeholder { color: color-mix(in srgb, var(--pc) 85%, #555); }
@@ -945,20 +960,20 @@
     </div>
     <div class="stk-zone" id="dZone">
     <div id="dPhoto"></div>
-    <p class="lbl">Categoría</p>
+    <p class="lbl">🏷️ Categoría</p>
     <div class="catpick" id="catPick" role="radiogroup" aria-label="Categoría"></div>
-    <label class="lbl" for="dText">Mis propósitos del día</label>
+    <label class="lbl" for="dText">✨ Mis propósitos del día</label>
     <textarea id="dText" placeholder="Escribe lo que quieres lograr. Una cosa por línea."></textarea>
     <div class="stk-layer" id="dLayer"></div>
     </div>
-    <p class="lbl" style="margin:16px 0 8px">Papel de fondo</p>
+    <p class="lbl" style="margin:16px 0 8px">🌸 Papel de fondo</p>
     <div class="acolors" id="dPaper" role="radiogroup" aria-label="Papel de fondo del día"></div>
     <button class="ghost-btn stk-btn" id="dStkBtn" type="button" aria-pressed="false"><i data-ic="flower"></i>Stickers</button>
-    <p class="lbl" style="margin:18px 0 8px">Fechas importantes</p>
+    <p class="lbl" style="margin:18px 0 8px">💗 Fechas importantes</p>
     <div class="specials" id="dSpecials"></div>
     <button class="ghost-btn add-date" id="dDateAdd" type="button"><i data-ic="plus"></i>Agregar fecha importante</button>
 
-    <p class="lbl" style="margin:18px 0 8px">Actividades con hora</p>
+    <p class="lbl" style="margin:18px 0 8px">⏰ Actividades con hora</p>
     <div class="acts" id="dActs"></div>
     <button class="ghost-btn add-act" id="dActAdd" type="button"><i data-ic="plus"></i>Agregar actividad</button>
     <button class="ghost-btn" id="dHours" type="button"><i data-ic="calendar"></i>Ver mi día por horas</button>
