@@ -367,6 +367,15 @@
   .wk-in::placeholder { color: color-mix(in srgb, var(--pc) 55%, #6b6b6b); font-weight: 600; }
   @keyframes prIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
   @keyframes prPop { 40% { transform: scale(1.35) rotate(-8deg); } }
+  /* ---- Modal del día: actividades arriba, foto compacta, fondo plegable ---- */
+  #m-day .photo-add { width: auto; height: 44px; padding: 0 20px; margin: 0 0 14px; font-size: 15px; border-radius: 99px; }
+  #m-day .fold { margin: 14px 0 4px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 6%, #fff); border: 1.5px solid color-mix(in srgb, var(--accent) 20%, transparent); }
+  #m-day .fold > summary { list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 800; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 75%, var(--ink)); display: flex; justify-content: space-between; align-items: center; }
+  #m-day .fold > summary::-webkit-details-marker { display: none; }
+  #m-day .fold > summary::after { content: '▾'; transition: transform .25s; font-size: 16px; }
+  #m-day .fold[open] > summary::after { transform: rotate(180deg); }
+  #m-day .fold .acolors { padding: 0 14px 16px; }
+
   /* ---- Modal del día: más cute ---- */
   #m-day .sheet { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, var(--surface)) 0, var(--surface) 190px); }
   #m-day .sh-date { color: var(--accent); }
@@ -958,7 +967,16 @@
       <div><p class="sh-dow" id="dDow"></p><h2 class="sh-date" id="dDate"></h2></div>
       <button class="icon-btn close" type="button" aria-label="Cerrar"></button>
     </div>
-    <div class="stk-zone" id="dZone">
+    <p class="lbl" style="margin:4px 0 8px">⏰ Actividades con hora</p>
+    <div class="acts" id="dActs"></div>
+    <button class="ghost-btn add-act" id="dActAdd" type="button"><i data-ic="plus"></i>Agregar actividad</button>
+    <button class="ghost-btn" id="dHours" type="button"><i data-ic="calendar"></i>Ver mi día por horas</button>
+
+    <p class="lbl" style="margin:18px 0 8px">💗 Fechas importantes</p>
+    <div class="specials" id="dSpecials"></div>
+    <button class="ghost-btn add-date" id="dDateAdd" type="button"><i data-ic="plus"></i>Agregar fecha importante</button>
+
+    <div class="stk-zone" id="dZone" style="margin-top:18px">
     <div id="dPhoto"></div>
     <p class="lbl">🏷️ Categoría</p>
     <div class="catpick" id="catPick" role="radiogroup" aria-label="Categoría"></div>
@@ -966,17 +984,11 @@
     <textarea id="dText" placeholder="Escribe lo que quieres lograr. Una cosa por línea."></textarea>
     <div class="stk-layer" id="dLayer"></div>
     </div>
-    <p class="lbl" style="margin:16px 0 8px">🌸 Papel de fondo</p>
-    <div class="acolors" id="dPaper" role="radiogroup" aria-label="Papel de fondo del día"></div>
+    <details class="fold" id="dPaperFold">
+      <summary>🌸 Papel de fondo</summary>
+      <div class="acolors" id="dPaper" role="radiogroup" aria-label="Papel de fondo del día"></div>
+    </details>
     <button class="ghost-btn stk-btn" id="dStkBtn" type="button" aria-pressed="false"><i data-ic="flower"></i>Stickers</button>
-    <p class="lbl" style="margin:18px 0 8px">💗 Fechas importantes</p>
-    <div class="specials" id="dSpecials"></div>
-    <button class="ghost-btn add-date" id="dDateAdd" type="button"><i data-ic="plus"></i>Agregar fecha importante</button>
-
-    <p class="lbl" style="margin:18px 0 8px">⏰ Actividades con hora</p>
-    <div class="acts" id="dActs"></div>
-    <button class="ghost-btn add-act" id="dActAdd" type="button"><i data-ic="plus"></i>Agregar actividad</button>
-    <button class="ghost-btn" id="dHours" type="button"><i data-ic="calendar"></i>Ver mi día por horas</button>
     <button class="done-btn" id="dDone" type="button" aria-pressed="false"></button>
     <p class="sh-status js-status"></p>
     <input type="file" id="dFile" accept="image/*" hidden>
