@@ -404,6 +404,10 @@
   .wn-paper { animation: prIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; }
   .wn-grid { column-gap: 16px; padding-top: 6px; }
   .wn-paper { margin-bottom: 18px; }
+  .wn-tabs { display: flex; gap: 6px; margin: 4px 0 10px; padding: 4px; border-radius: 999px; background: var(--paper-soft, rgba(0,0,0,.05)); border: 1px solid var(--line, rgba(0,0,0,.08)); }
+  .wn-tabs button { flex: 1; border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 700; font-size: 14px; padding: 10px 8px; border-radius: 999px; cursor: pointer; min-height: 40px; }
+  .wn-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent, #fff); box-shadow: 0 3px 10px -4px rgba(0,0,0,.35); }
+  .wn-empty { text-align: center; color: var(--ink-soft); padding: 26px 10px; font-size: 14px; }
   .wn-subr { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .wn-bdtg[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   .wn-board { position: relative; margin: 10px 0 6px; border-radius: 20px; border: 10px solid #A97B50; box-shadow: inset 0 3px 10px rgba(60,35,10,.35), 0 8px 18px -8px rgba(60,35,10,.4); overflow: hidden; touch-action: pan-y;
@@ -987,7 +991,12 @@
       <div class="hab-wlbl" id="wnLbl"></div>
       <button class="icon-btn" type="button" id="wnNext" aria-label="Semana siguiente"><i data-ic="right"></i></button>
     </div>
+    <div class="wn-tabs" id="wnTabs" role="tablist"><button type="button" role="tab" data-t="notes" aria-selected="true">📝 Notas sueltas</button><button type="button" role="tab" data-t="sheet" aria-selected="false">📄 Hoja de la semana</button></div>
+    <div id="wnNotesTab">
     <div class="wn-sub"><span id="wnCount"></span><span class="wn-subr"><button class="pill wn-bdtg" type="button" id="wnBoard" aria-pressed="false">📌 Corcho</button><button class="pill" type="button" id="wnToday" hidden>Ir a esta semana</button></span></div>
+    <div id="wnBody"></div>
+    </div>
+    <div id="wnSheetTab" hidden>
     <div class="stk-zone wnp-zone" id="wpZone">
       <article class="wnp" id="wnPage" aria-label="Página de notas de la semana">
         <svg class="wnp-sw wnp-d1" viewBox="0 0 300 200" aria-hidden="true"><path class="sw1" d="M-10 52C34 8 74 84 124 46S196 -6 252 30"/><path class="sw1" d="M-10 76C30 34 70 104 118 70S190 22 240 52" style="opacity:.45"/></svg>
@@ -1010,7 +1019,7 @@
     <p class="lbl" style="margin:14px 0 6px">Color</p>
     <div class="acolors" id="wpColors" role="radiogroup" aria-label="Color de los cuadros"></div>
     <button class="ghost-btn stk-btn" id="wpStkBtn" type="button" aria-pressed="false"><i data-ic="flower"></i>Stickers</button>
-    <div id="wnBody"></div>
+    </div>
   </section>
 
   <section class="panel hab-view" id="habitsView" hidden aria-label="Hábitos">
@@ -4271,9 +4280,9 @@
     const list = wn.items.filter(n => days.indexOf(n.date) >= 0);
     $('#wnCount').textContent = f(days[0]) + ' – ' + f(days[6]) + ' · ' + (list.length === 1 ? '1 nota' : list.length + ' notas');
     $('#wnToday').hidden = wnOff === 0; $('#wnBoard').setAttribute('aria-pressed', String(wnBoardOn()));
-    renderWNPage();
+    renderWNPage(); paintWNTabs();
     const body = $('#wnBody'); body.replaceChildren();
-    if (!list.length) return;
+    if (!list.length) { body.append(el('p', { class: 'wn-empty', text: 'Aún no hay notas esta semana. Toca “Nueva nota” para empezar.' })); return; }
     if (wnBoardOn()) { renderWNBoard(body, list); return; }
     body.append(el('h3', { class: 'wn-qh', text: 'Notas rápidas' }));
     days.forEach(ds => {
@@ -4282,14 +4291,18 @@
       const g = el('div', { class: 'wn-grid' }); ns.forEach(n => g.append(wnCard(n))); body.append(h, g);
     });
   }
+  const wnTab = () => { try { return localStorage.getItem('time.wntab') === 'sheet' ? 'sheet' : 'notes'; } catch (e) { return 'notes'; } };
+  function wnSetTab(t) { try { localStorage.setItem('time.wntab', t); } catch (e) {} if (t !== 'sheet') stkClose(); paintWNTabs(); if (t === 'sheet') renderWNPage(); }
+  function paintWNTabs() { const t = wnTab(); $('#wnNotesTab').hidden = t !== 'notes'; $('#wnSheetTab').hidden = t !== 'sheet'; document.querySelectorAll('#wnTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t))); }
+  document.querySelectorAll('#wnTabs button').forEach(b => b.addEventListener('click', () => wnSetTab(b.dataset.t)));
   const wnBoardOn = () => { try { return localStorage.getItem('time.wnboard') === '1'; } catch (e) { return false; } };
   function wnBoardSet(v) { try { localStorage.setItem('time.wnboard', v ? '1' : '0'); } catch (e) {} const b = $('#wnBoard'); if (b) b.setAttribute('aria-pressed', String(v)); }
   function renderWNBoard(body, list) {
     const items = list.slice().sort((a, b) => (a.created || 0) - (b.created || 0));
     body.append(el('div', { class: 'wn-bdhint', text: 'Arrastra cada nota (de la chincheta 📌 en el celular) para acomodarla como quieras. Toca una nota para abrirla.' }));
     const bd = el('div', { class: 'wn-board' });
-    const CH = 230, cols = 3;
-    items.forEach((n, i) => { if (typeof n.bx !== 'number') { n.bx = 0.03 + (i % cols) * 0.32; n.by = 18 + Math.floor(i / cols) * (CH + 10); } });
+    const CH = 230, W = body.clientWidth || 360, cols = W < 600 ? 2 : 3, cwf = Math.min(220, W * 0.44) / (W - 20);
+    items.forEach((n, i) => { if (typeof n.bx !== 'number' || n.bauto || n.bx + cwf > 1.02) { n.bx = 0.03 + (i % cols) * (cols === 2 ? 0.47 : 0.32); n.by = 18 + Math.floor(i / cols) * (CH + 10); n.bauto = true; } });
     const fit = () => { let mx = 0; items.forEach(n => { mx = Math.max(mx, n.by + CH + 24); }); bd.style.height = Math.max(520, mx) + 'px'; };
     items.forEach(n => {
       const c = wnCard(n); c.classList.add('bd');
@@ -4311,7 +4324,7 @@
       let go = false;
       const mv = m => {
         const dx = m.clientX - sx, dy = m.clientY - sy;
-        if (!go) { if (Math.hypot(dx, dy) < 5) return; go = true; moved = true; c.classList.add('dragging'); try { c.setPointerCapture(e.pointerId); } catch (x) {} const z = items.reduce((a, x) => Math.max(a, x.bz || 1), 1) + 1; n.bz = z; c.style.zIndex = String(z); }
+        if (!go) { if (Math.hypot(dx, dy) < 5) return; go = true; moved = true; delete n.bauto; c.classList.add('dragging'); try { c.setPointerCapture(e.pointerId); } catch (x) {} const z = items.reduce((a, x) => Math.max(a, x.bz || 1), 1) + 1; n.bz = z; c.style.zIndex = String(z); }
         const cw = c.offsetWidth;
         n.bx = Math.max(0, Math.min(1 - cw / r.width, ox + dx / r.width));
         n.by = Math.max(4, Math.min(2400, oy + dy));
@@ -4410,7 +4423,7 @@
   function newWN() {
     const days = habWeekDays(wnOff), t = todayStr();
     const n = { id: uid(), date: days.indexOf(t) >= 0 ? t : days[0], title: '', text: '', kind: 'nota', color: 'rosa', paper: 'puntos', stk: [], created: Date.now() };
-    wn.items.push(n); markWN(); openWNote(n.id, $('#wnAdd'), true);
+    wn.items.push(n); markWN(); wnSetTab('notes'); openWNote(n.id, $('#wnAdd'), true);
   }
   function stkCtxNote() {
     return { zone: $('#nZone'), layer: $('#nLayer'), btn: $('#nStkBtn'), get: () => (wnById(openWN) || {}).stk || [], arr: () => { const n = wnById(openWN); return n.stk || (n.stk = []); }, commit: () => { const n = wnById(openWN); if (n) n.updated = Date.now(); markWN(); renderWN(); } };
