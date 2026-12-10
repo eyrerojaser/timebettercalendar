@@ -367,6 +367,17 @@
   .wk-in::placeholder { color: color-mix(in srgb, var(--pc) 55%, #6b6b6b); font-weight: 600; }
   @keyframes prIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
   @keyframes prPop { 40% { transform: scale(1.35) rotate(-8deg); } }
+  /* ---- Nota semanal: hoja grande ---- */
+  .nsheet textarea { min-height: 52vh; max-height: none; font-size: 17px; padding: 18px 18px; border-radius: 14px; }
+  #nSheet .nfold { margin: 12px 0 4px; }
+  #nSheet .nfold > summary { padding: 12px 16px; }
+  #nSheet .nfold .lbl { margin: 10px 14px 6px; }
+  #nSheet .nfold .wp-pick, #nSheet .nfold .acolors, #nSheet .nfold .wn-tools { padding: 4px 14px 12px; }
+  .wn-ph { display: flex; gap: 6px; margin-top: 10px; position: relative; z-index: 1; }
+  .wn-pol { width: 64px; height: 64px; padding: 4px 4px 10px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25); transform: rotate(var(--pr, 0deg)); }
+  .wn-pol img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wn-pmore { align-self: center; font-weight: 800; font-size: 13px; }
+
   /* ---- Weekly Notes: hojas sueltas ---- */
   .wp-pick { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
   .wp-opt { flex: none; display: grid; gap: 6px; justify-items: center; background: none; border: 0; cursor: pointer; font: 800 12px var(--font, inherit); color: var(--ink); padding: 2px; }
@@ -374,6 +385,7 @@
   .wp-opt[aria-checked="true"] .wp-sw { border-color: var(--accent); transform: translateY(-3px) rotate(-2deg); box-shadow: 0 8px 16px color-mix(in srgb, var(--accent) 30%, transparent); }
   .wp-opt[aria-checked="true"] span:last-child { color: var(--accent); }
   .wp-sw.wp-clasica { background: color-mix(in srgb, var(--nc) 38%, #fff); border-top: 8px solid var(--nc); }
+  .wp-blanca, .wn-card.wp-blanca { background: #FFFFFF; }
   .wp-puntos, .wn-card.wp-puntos { background-color: #FFFEFA; background-image: radial-gradient(color-mix(in srgb, var(--nc) 55%, #8a8a8a) 1.1px, transparent 1.5px); background-size: 15px 15px; background-position: 7px 7px; }
   .wp-rayas, .wn-card.wp-rayas { background-color: #FFFEFA; background-image: linear-gradient(90deg, transparent 22px, rgba(226,92,116,.45) 22px 23px, transparent 23px), repeating-linear-gradient(transparent 0 22px, color-mix(in srgb, var(--nc) 60%, #bcd) 22px 23px); background-position: 0 0, 0 6px; }
   .wp-cuadros, .wn-card.wp-cuadros { background-color: #FFFEFA; background-image: linear-gradient(color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px); background-size: 16px 16px; }
@@ -396,6 +408,7 @@
   #nSheet[data-paper="puntos"] .stk-zone textarea { background-image: radial-gradient(color-mix(in srgb, var(--nc) 55%, #8a8a8a) 1.1px, transparent 1.5px); background-size: 15px 15px; background-position: 7px 7px; }
   #nSheet[data-paper="rayas"] .stk-zone textarea { background-image: repeating-linear-gradient(transparent 0 22px, color-mix(in srgb, var(--nc) 60%, #bcd) 22px 23px); background-attachment: local; }
   #nSheet[data-paper="cuadros"] .stk-zone textarea { background-image: linear-gradient(color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px); background-size: 16px 16px; }
+  #nSheet[data-paper="blanca"] .stk-zone textarea { background: #fff; }
   #nSheet[data-paper="postit"] .stk-zone textarea { background: linear-gradient(170deg, color-mix(in srgb, var(--nc) 55%, #fff), color-mix(in srgb, var(--nc) 72%, #fff)); }
   #nSheet[data-paper="kraft"] .stk-zone textarea { background-color: #E4CBA0; background-image: radial-gradient(rgba(120,80,40,.22) 1px, transparent 1.4px); background-size: 9px 9px; color: #4a331d; }
   @media (prefers-reduced-motion: reduce) { .wn-paper { animation: none; } .wn-card.wn-paper { transition: none; } }
@@ -1085,18 +1098,20 @@
     </div>
     <label class="lbl" for="nTitle">Título</label>
     <input class="field" id="nTitle" type="text" maxlength="70" placeholder="Ej. Ideas para esta semana">
-    <p class="lbl">Tipo de hoja</p>
-    <div class="wp-pick" id="nPapers" role="radiogroup" aria-label="Tipo de hoja"></div>
-    <p class="lbl">Tipo</p>
-    <div class="chips" id="nKinds" role="radiogroup" aria-label="Tipo de nota"></div>
-    <p class="lbl">Color</p>
-    <div class="acolors" id="nColors" role="radiogroup" aria-label="Color de la nota"></div>
-    <label class="lbl" for="nText">Escribe aquí</label>
-    <div class="wn-tools" id="nTools" role="group" aria-label="Insertar"></div>
-    <div class="stk-zone" id="nZone">
-      <textarea id="nText" maxlength="4000" style="min-height:190px" placeholder="Listas, ideas, recordatorios, reflexiones…"></textarea>
+    <div class="stk-zone nsheet" id="nZone">
+      <textarea id="nText" maxlength="4000" placeholder="Escribe aquí lo que quieras: listas, ideas, recordatorios, reflexiones…"></textarea>
       <div class="stk-layer" id="nLayer"></div>
     </div>
+    <details class="fold nfold" id="nToolsFold"><summary>✏️ Insertar</summary><div class="wn-tools" id="nTools" role="group" aria-label="Insertar"></div></details>
+    <details class="fold nfold"><summary>🎨 Hoja y color</summary>
+      <p class="lbl">Tipo de hoja</p>
+      <div class="wp-pick" id="nPapers" role="radiogroup" aria-label="Tipo de hoja"></div>
+      <p class="lbl">Color</p>
+      <div class="acolors" id="nColors" role="radiogroup" aria-label="Color de la nota"></div>
+    </details>
+    <p class="lbl">📷 Fotos</p>
+    <div class="pgrid" id="nPhotos"></div>
+    <input type="file" id="nFile" accept="image/*" multiple hidden>
     <button class="ghost-btn stk-btn" id="nStkBtn" type="button" aria-pressed="false"><i data-ic="flower"></i>Stickers</button>
     <label class="lbl" for="nDate">Fecha de la nota</label>
     <input class="field" id="nDate" type="date">
@@ -4182,7 +4197,7 @@
   const WN_COLORS = [['rosa', 'Rosa', '#F6A5C2'], ['durazno', 'Durazno', '#FFB98A'], ['sol', 'Sol', '#FFD84D'], ['menta', 'Menta', '#7FD9B0'], ['cielo', 'Cielo', '#82BFF5'], ['lila', 'Lila', '#B79BF0'], ['coral', 'Coral', '#FF8F7A'], ['blanco', 'Blanco', '#E6D9CF']];
   BG_CHOICES.forEach(c => { if (c[2] === c[3] && c[2].length === 7) { const h = parseInt(c[2].slice(1), 16), lum = (.299 * (h >> 16) + .587 * ((h >> 8) & 255) + .114 * (h & 255)) / 255; WN_COLORS.push(['s-' + c[0], c[1], c[2], null, lum < .4]); } else if (c[4] === 'img') WN_COLORS.push(['f-' + c[5], c[1], c[2], c[5], false]); });
   const wnImg = id => (WN_COLORS.find(c => c[0] === id) || [])[3] || null;
-  const WN_PAPERS = [['puntos', 'Puntos', 'Dots'], ['rayas', 'Rayas', 'Lined'], ['cuadros', 'Cuadros', 'Grid'], ['postit', 'Post-it', 'Sticky'], ['kraft', 'Kraft', 'Kraft'], ['clasica', 'Clásica', 'Classic']];
+  const WN_PAPERS = [['blanca', 'En blanco', 'Blank'], ['puntos', 'Puntos', 'Dots'], ['rayas', 'Rayas', 'Lined'], ['cuadros', 'Cuadros', 'Grid'], ['postit', 'Post-it', 'Sticky'], ['kraft', 'Kraft', 'Kraft'], ['clasica', 'Clásica', 'Classic']];
   const wnTilt = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return ((h % 31) - 15) / 10; };   // -1.5° a 1.5°
   const WN_TOOLS = [['[ ] ', '☐ Tarea'], ['- ', '• Punto'], ['* ', '★ Idea'], ['! ', '❗ Importante'], ['> ', '💭 Reflexión']];
   let wn = { items: [], pages: {} }, wnDirty = false, wnTimer = null, wnOff = 0, openWN = null, wnDelArm = null;
@@ -4210,7 +4225,7 @@
     const card = el('div', { class: 'wn-card' + (pp ? ' wn-paper wp-' + pp : ''), role: 'button', tabindex: '0', 'aria-label': 'Abrir nota ' + (n.title || '') });
     card.style.setProperty('--nc', wnColor(n.color));
     if (pp) { card.style.setProperty('--tilt', wnTilt(n.id) + 'deg'); card.append(el('i', { class: 'wn-tape', 'aria-hidden': 'true' })); }
-    const kd = wnKind(n.kind), kb = el('span', { class: 'wn-kind' }); kb.innerHTML = svg(kd.ic, 13, 2.4) + '<span></span>'; kb.lastChild.textContent = kd.n; card.append(kb);
+    if (n.kind && n.kind !== 'nota') { const kd = wnKind(n.kind), kb = el('span', { class: 'wn-kind' }); kb.innerHTML = svg(kd.ic, 13, 2.4) + '<span></span>'; kb.lastChild.textContent = kd.n; card.append(kb); }
     if (n.title) card.append(el('h3', { class: 'wn-t', text: n.title }));
     const lines = (n.text || '').split('\n'); let shown = 0;
     lines.forEach((raw, i) => {
@@ -4224,6 +4239,7 @@
       row.append(el('span', { class: 'tx', text: L.tx })); card.append(row);
     });
     if (lines.filter(l => l.trim()).length > 14) card.append(el('div', { class: 'wn-ln', text: '…' }));
+    if (n.photos && n.photos.length) { const ps = el('div', { class: 'wn-ph' }); n.photos.slice(0, 3).forEach((src, i) => { const f = el('span', { class: 'wn-pol' }); f.style.setProperty('--pr', ((i % 2 ? 1 : -1) * (2 + i)) + 'deg'); const im = el('img', { alt: '', decoding: 'async' }); im.src = src; f.append(im); ps.append(f); }); if (n.photos.length > 3) ps.append(el('span', { class: 'wn-pmore', text: '+' + (n.photos.length - 3) })); card.append(ps); }
     if (n.stk && n.stk.length) card.append(stkOverlay(n.stk));
     const open = () => openWNote(n.id, card);
     card.addEventListener('click', open); card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); open(); } });
@@ -4308,6 +4324,29 @@
   window.addEventListener('resize', () => { if (view === 'wn') wpFit(); });
   I18N.onChange(() => { wpBuilt = null; if (view === 'wn') renderWNPage(); });
   document.fonts && document.fonts.ready.then(() => { if (view === 'wn') wpFit(); });
+  function renderNPhotos() {
+    const box = $('#nPhotos'); box.replaceChildren();
+    const n = wnById(openWN); if (!n) return; if (!n.photos) n.photos = [];
+    n.photos.forEach((src, i) => {
+      const t = el('div', { class: 'ptile' });
+      const im = el('img', { alt: 'Foto ' + (i + 1) }); im.src = src; im.addEventListener('click', () => openLb(src));
+      const x = el('button', { type: 'button', class: 'pdel', 'aria-label': 'Quitar foto' }); x.innerHTML = svg('x', 14, 3);
+      x.addEventListener('click', () => { n.photos.splice(i, 1); n.updated = Date.now(); markWN(); renderNPhotos(); });
+      t.append(im, x); box.append(t);
+    });
+    if (n.photos.length < 9) { const add = el('button', { type: 'button', class: 'ptile padd', 'aria-label': 'Agregar fotos' }); add.innerHTML = svg('camera', 24, 2) + '<span>Foto</span>'; add.addEventListener('click', () => $('#nFile').click()); box.append(add); }
+  }
+  $('#nFile').addEventListener('change', e => {
+    const files = [].slice.call(e.target.files); e.target.value = '';
+    const n = wnById(openWN); if (!n || !files.length) return; if (!n.photos) n.photos = [];
+    (async () => {
+      let failed = false;
+      for (const f of files) { if (n.photos.length >= 9 || wnById(openWN) !== n) break; try { n.photos.push(await fileToDataURL(f, 1000)); } catch (err) { failed = true; } }
+      if (wnById(openWN) !== n) return;
+      n.updated = Date.now(); markWN(); renderNPhotos();
+      if (failed) toast('Alguna foto no se pudo leer.');
+    })();
+  });
   function newWN() {
     const days = habWeekDays(wnOff), t = todayStr();
     const n = { id: uid(), date: days.indexOf(t) >= 0 ? t : days[0], title: '', text: '', kind: 'nota', color: 'rosa', paper: 'puntos', stk: [], created: Date.now() };
@@ -4327,12 +4366,6 @@
       b.addEventListener('click', () => { n.paper = p[0]; n.updated = Date.now(); markWN(); renderWN(); renderWNPickers(); });
       pb.append(b);
     });
-    const kb = $('#nKinds'); kb.replaceChildren();
-    WN_KINDS.forEach(k => {
-      const b = el('button', { type: 'button', class: 'chip sm', role: 'radio', 'aria-checked': String(n.kind === k.id) });
-      b.style.setProperty('--cat', 'var(--accent)'); b.innerHTML = svg(k.ic, 16, 2.2) + '<span></span>'; b.lastChild.textContent = k.n;
-      b.addEventListener('click', () => { n.kind = k.id; markWN(); renderWN(); renderWNPickers(); }); kb.append(b);
-    });
     const cb = $('#nColors'); cb.replaceChildren();
     WN_COLORS.filter(c => !c[4]).forEach(c => {
       const b = el('button', { type: 'button', class: 'sw', role: 'radio', 'aria-checked': String(n.color === c[0]), 'aria-label': c[1], title: c[1] });
@@ -4347,13 +4380,13 @@
     const w = wnWeekOf(n.date), f = ds => parseDs(ds).toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'short' }), wd = habWeekDays(0);
     $('#nWeek').textContent = 'Semana del ' + f(w);
     $('#nTitle').value = n.title || ''; $('#nText').value = n.text || ''; $('#nDate').value = n.date;
-    renderWNPickers(); stkClose(); stkRender(stkCtxNote());
+    renderWNPickers(); renderNPhotos(); stkClose(); stkRender(stkCtxNote());
     openModal('m-wn', { from: trigger, focus: isNew ? '#nTitle' : '#nText' });
   }
   onClose['m-wn'] = () => {
     stkClose();
     const n = wnById(openWN);
-    if (n && !(n.title || '').trim() && !(n.text || '').trim() && !(n.stk && n.stk.length)) { wn.items = wn.items.filter(x => x !== n); markWN(); }
+    if (n && !(n.title || '').trim() && !(n.text || '').trim() && !(n.stk && n.stk.length) && !(n.photos && n.photos.length)) { wn.items = wn.items.filter(x => x !== n); markWN(); }
     openWN = null; wnDelArm = null; renderWN();
   };
   $('#nTitle').addEventListener('input', e => { const n = wnById(openWN); if (n) { n.title = e.target.value; n.updated = Date.now(); markWN(); } });
