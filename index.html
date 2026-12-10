@@ -367,6 +367,39 @@
   .wk-in::placeholder { color: color-mix(in srgb, var(--pc) 55%, #6b6b6b); font-weight: 600; }
   @keyframes prIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
   @keyframes prPop { 40% { transform: scale(1.35) rotate(-8deg); } }
+  /* ---- Weekly Notes: hojas sueltas ---- */
+  .wp-pick { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: none; }
+  .wp-opt { flex: none; display: grid; gap: 6px; justify-items: center; background: none; border: 0; cursor: pointer; font: 800 12px var(--font, inherit); color: var(--ink); padding: 2px; }
+  .wp-sw { width: 62px; height: 72px; border-radius: 8px; border: 2px solid color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: 0 4px 10px rgba(0,0,0,.08); transition: transform .2s; }
+  .wp-opt[aria-checked="true"] .wp-sw { border-color: var(--accent); transform: translateY(-3px) rotate(-2deg); box-shadow: 0 8px 16px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .wp-opt[aria-checked="true"] span:last-child { color: var(--accent); }
+  .wp-sw.wp-clasica { background: color-mix(in srgb, var(--nc) 38%, #fff); border-top: 8px solid var(--nc); }
+  .wp-puntos, .wn-card.wp-puntos { background-color: #FFFEFA; background-image: radial-gradient(color-mix(in srgb, var(--nc) 55%, #8a8a8a) 1.1px, transparent 1.5px); background-size: 15px 15px; background-position: 7px 7px; }
+  .wp-rayas, .wn-card.wp-rayas { background-color: #FFFEFA; background-image: linear-gradient(90deg, transparent 22px, rgba(226,92,116,.45) 22px 23px, transparent 23px), repeating-linear-gradient(transparent 0 22px, color-mix(in srgb, var(--nc) 60%, #bcd) 22px 23px); background-position: 0 0, 0 6px; }
+  .wp-cuadros, .wn-card.wp-cuadros { background-color: #FFFEFA; background-image: linear-gradient(color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px); background-size: 16px 16px; }
+  .wp-postit, .wn-card.wp-postit { background: linear-gradient(170deg, color-mix(in srgb, var(--nc) 55%, #fff), color-mix(in srgb, var(--nc) 72%, #fff)); }
+  .wp-kraft, .wn-card.wp-kraft { background-color: #E4CBA0; background-image: radial-gradient(rgba(120,80,40,.22) 1px, transparent 1.4px), radial-gradient(rgba(255,255,255,.25) 1px, transparent 1.4px); background-size: 9px 9px, 13px 13px; background-position: 0 0, 4px 5px; }
+  .wn-card.wn-paper { border: 0; border-radius: 4px 4px 4px 14px; padding: 22px 16px 16px; transform: rotate(var(--tilt, 0deg)); transition: transform .25s cubic-bezier(.2,.9,.3,1.3), box-shadow .25s; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 10px 18px -8px rgba(60,40,30,.35); color: #3A2A24; }
+  .wn-card.wn-paper::before { display: none; }
+  .wn-card.wn-paper:hover, .wn-card.wn-paper:focus-visible { transform: rotate(0deg) translateY(-4px) scale(1.02); box-shadow: 0 2px 3px rgba(0,0,0,.12), 0 18px 26px -10px rgba(60,40,30,.45); z-index: 2; }
+  .wn-card.wp-postit { border-radius: 3px 3px 26px 3px; padding-bottom: 22px; }
+  .wn-card.wp-kraft { color: #4a331d; }
+  .wn-tape { position: absolute; top: -9px; left: 50%; width: 74px; height: 22px; margin-left: -37px; transform: rotate(-3deg); background: color-mix(in srgb, var(--nc) 70%, #fff); opacity: .88; box-shadow: 0 1px 3px rgba(0,0,0,.15); clip-path: polygon(0 8%, 4% 0, 8% 8%, 12% 0, 16% 8%, 20% 0, 80% 0, 84% 8%, 88% 0, 92% 8%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 92%, 88% 100%, 84% 92%, 80% 100%, 20% 100%, 16% 92%, 12% 100%, 8% 92%, 4% 100%, 0 92%); z-index: 2; }
+  .wp-postit .wn-tape { display: none; }
+  .wn-paper .wn-kind { background: rgba(255,255,255,.7); }
+  .wp-rayas .wn-ln { line-height: 23px; margin: 0; padding-left: 20px; }
+  .wp-rayas .wn-t { line-height: 23px; margin: 0 0 4px 20px; }
+  .wn-paper { animation: prIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; }
+  .wn-grid { column-gap: 16px; padding-top: 6px; }
+  .wn-paper { margin-bottom: 18px; }
+  #nSheet[data-paper] .stk-zone textarea { background-color: #FFFEFA; border-radius: 12px; line-height: 23px; }
+  #nSheet[data-paper="puntos"] .stk-zone textarea { background-image: radial-gradient(color-mix(in srgb, var(--nc) 55%, #8a8a8a) 1.1px, transparent 1.5px); background-size: 15px 15px; background-position: 7px 7px; }
+  #nSheet[data-paper="rayas"] .stk-zone textarea { background-image: repeating-linear-gradient(transparent 0 22px, color-mix(in srgb, var(--nc) 60%, #bcd) 22px 23px); background-attachment: local; }
+  #nSheet[data-paper="cuadros"] .stk-zone textarea { background-image: linear-gradient(color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px); background-size: 16px 16px; }
+  #nSheet[data-paper="postit"] .stk-zone textarea { background: linear-gradient(170deg, color-mix(in srgb, var(--nc) 55%, #fff), color-mix(in srgb, var(--nc) 72%, #fff)); }
+  #nSheet[data-paper="kraft"] .stk-zone textarea { background-color: #E4CBA0; background-image: radial-gradient(rgba(120,80,40,.22) 1px, transparent 1.4px); background-size: 9px 9px; color: #4a331d; }
+  @media (prefers-reduced-motion: reduce) { .wn-paper { animation: none; } .wn-card.wn-paper { transition: none; } }
+
   /* ---- Saludo con vida + ventanita de hoy ---- */
   .greet { cursor: pointer; position: relative; user-select: none; transition: transform .2s, box-shadow .2s; }
   .greet:active { transform: scale(.97); }
@@ -1052,6 +1085,8 @@
     </div>
     <label class="lbl" for="nTitle">Título</label>
     <input class="field" id="nTitle" type="text" maxlength="70" placeholder="Ej. Ideas para esta semana">
+    <p class="lbl">Tipo de hoja</p>
+    <div class="wp-pick" id="nPapers" role="radiogroup" aria-label="Tipo de hoja"></div>
     <p class="lbl">Tipo</p>
     <div class="chips" id="nKinds" role="radiogroup" aria-label="Tipo de nota"></div>
     <p class="lbl">Color</p>
@@ -4147,6 +4182,8 @@
   const WN_COLORS = [['rosa', 'Rosa', '#F6A5C2'], ['durazno', 'Durazno', '#FFB98A'], ['sol', 'Sol', '#FFD84D'], ['menta', 'Menta', '#7FD9B0'], ['cielo', 'Cielo', '#82BFF5'], ['lila', 'Lila', '#B79BF0'], ['coral', 'Coral', '#FF8F7A'], ['blanco', 'Blanco', '#E6D9CF']];
   BG_CHOICES.forEach(c => { if (c[2] === c[3] && c[2].length === 7) { const h = parseInt(c[2].slice(1), 16), lum = (.299 * (h >> 16) + .587 * ((h >> 8) & 255) + .114 * (h & 255)) / 255; WN_COLORS.push(['s-' + c[0], c[1], c[2], null, lum < .4]); } else if (c[4] === 'img') WN_COLORS.push(['f-' + c[5], c[1], c[2], c[5], false]); });
   const wnImg = id => (WN_COLORS.find(c => c[0] === id) || [])[3] || null;
+  const WN_PAPERS = [['puntos', 'Puntos', 'Dots'], ['rayas', 'Rayas', 'Lined'], ['cuadros', 'Cuadros', 'Grid'], ['postit', 'Post-it', 'Sticky'], ['kraft', 'Kraft', 'Kraft'], ['clasica', 'Clásica', 'Classic']];
+  const wnTilt = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return ((h % 31) - 15) / 10; };   // -1.5° a 1.5°
   const WN_TOOLS = [['[ ] ', '☐ Tarea'], ['- ', '• Punto'], ['* ', '★ Idea'], ['! ', '❗ Importante'], ['> ', '💭 Reflexión']];
   let wn = { items: [], pages: {} }, wnDirty = false, wnTimer = null, wnOff = 0, openWN = null, wnDelArm = null;
   async function loadWN() { const v = await kvGet('wnotes'); wn = v && Array.isArray(v.items) ? v : { items: [] }; if (!wn.pages || typeof wn.pages !== 'object') wn.pages = {}; }
@@ -4169,8 +4206,10 @@
     return { t: p[0] === '-' ? 'dot' : p[0] === '*' ? 'star' : p[0] === '!' ? 'imp' : 'q', tx: m[3] };
   }
   function wnCard(n) {
-    const card = el('div', { class: 'wn-card', role: 'button', tabindex: '0', 'aria-label': 'Abrir nota ' + (n.title || '') });
+    const pp = n.paper && n.paper !== 'clasica' ? n.paper : null;
+    const card = el('div', { class: 'wn-card' + (pp ? ' wn-paper wp-' + pp : ''), role: 'button', tabindex: '0', 'aria-label': 'Abrir nota ' + (n.title || '') });
     card.style.setProperty('--nc', wnColor(n.color));
+    if (pp) { card.style.setProperty('--tilt', wnTilt(n.id) + 'deg'); card.append(el('i', { class: 'wn-tape', 'aria-hidden': 'true' })); }
     const kd = wnKind(n.kind), kb = el('span', { class: 'wn-kind' }); kb.innerHTML = svg(kd.ic, 13, 2.4) + '<span></span>'; kb.lastChild.textContent = kd.n; card.append(kb);
     if (n.title) card.append(el('h3', { class: 'wn-t', text: n.title }));
     const lines = (n.text || '').split('\n'); let shown = 0;
@@ -4271,7 +4310,7 @@
   document.fonts && document.fonts.ready.then(() => { if (view === 'wn') wpFit(); });
   function newWN() {
     const days = habWeekDays(wnOff), t = todayStr();
-    const n = { id: uid(), date: days.indexOf(t) >= 0 ? t : days[0], title: '', text: '', kind: 'nota', color: 'rosa', stk: [], created: Date.now() };
+    const n = { id: uid(), date: days.indexOf(t) >= 0 ? t : days[0], title: '', text: '', kind: 'nota', color: 'rosa', paper: 'puntos', stk: [], created: Date.now() };
     wn.items.push(n); markWN(); openWNote(n.id, $('#wnAdd'), true);
   }
   function stkCtxNote() {
@@ -4280,6 +4319,14 @@
   function renderWNPickers() {
     const n = wnById(openWN); if (!n) return;
     $('#nSheet').style.setProperty('--nc', wnColor(n.color));
+    const curPaper = n.paper || 'clasica'; $('#nSheet').dataset.paper = curPaper === 'clasica' ? '' : curPaper;
+    const pb = $('#nPapers'); pb.replaceChildren();
+    WN_PAPERS.forEach(p => {
+      const b = el('button', { type: 'button', class: 'wp-opt', role: 'radio', 'aria-checked': String(curPaper === p[0]), 'aria-label': p[1] });
+      const sw = el('span', { class: 'wp-sw wp-' + p[0] }); const lb = el('span', { text: I18N.lang() === 'en' ? p[2] : p[1] }); b.dataset.noi18n = '1'; b.append(sw, lb);
+      b.addEventListener('click', () => { n.paper = p[0]; n.updated = Date.now(); markWN(); renderWN(); renderWNPickers(); });
+      pb.append(b);
+    });
     const kb = $('#nKinds'); kb.replaceChildren();
     WN_KINDS.forEach(k => {
       const b = el('button', { type: 'button', class: 'chip sm', role: 'radio', 'aria-checked': String(n.kind === k.id) });
