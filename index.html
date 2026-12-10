@@ -404,6 +404,18 @@
   .wn-paper { animation: prIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; }
   .wn-grid { column-gap: 16px; padding-top: 6px; }
   .wn-paper { margin-bottom: 18px; }
+  .wn-subr { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .wn-bdtg[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .wn-board { position: relative; margin: 10px 0 6px; border-radius: 20px; border: 10px solid #A97B50; box-shadow: inset 0 3px 10px rgba(60,35,10,.35), 0 8px 18px -8px rgba(60,35,10,.4); overflow: hidden; touch-action: pan-y;
+    background-color: #CFA777; background-image: radial-gradient(rgba(110,70,30,.28) 1.2px, transparent 1.7px), radial-gradient(rgba(255,240,210,.32) 1.4px, transparent 2px), radial-gradient(rgba(90,55,20,.18) 2px, transparent 2.6px); background-size: 11px 11px, 17px 17px, 29px 29px; background-position: 0 0, 5px 7px, 9px 3px; }
+  .wn-board .wn-card { position: absolute; width: min(220px, 44%); margin: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; animation: none; }
+  .wn-board .wn-card.dragging { transition: none; cursor: grabbing; transform: rotate(0deg) scale(1.04); box-shadow: 0 3px 4px rgba(0,0,0,.15), 0 24px 30px -10px rgba(40,25,10,.55); }
+  .wn-board .wn-card.wn-paper .wn-tape { display: none; }
+  .wn-board .wn-card, .wn-board .wn-card.wn-paper { overflow: visible; }
+  .wn-board .wn-card .stk-ov { overflow: hidden; }
+  .wn-pin { position: absolute; top: -12px; left: 50%; width: 26px; height: 26px; margin-left: -13px; display: grid; place-items: center; font-size: 20px; line-height: 1; cursor: grab; touch-action: none; z-index: 5; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+  .wn-board .wn-card:not(.wn-paper) { background: color-mix(in srgb, var(--nc) 30%, #fff); }
+  .wn-bdhint { margin: 2px 4px 8px; font-size: 12.5px; color: var(--ink-soft); }
   #nSheet[data-paper] .stk-zone.nsheet { background-color: #FFFEFA; border-radius: 14px; }
   #nSheet .stk-zone.nsheet textarea { background: transparent !important; line-height: 23px; position: relative; z-index: 2; }
   #nSheet .stk-zone.nsheet .stk-layer { z-index: 1; border-radius: 14px; }
@@ -975,7 +987,7 @@
       <div class="hab-wlbl" id="wnLbl"></div>
       <button class="icon-btn" type="button" id="wnNext" aria-label="Semana siguiente"><i data-ic="right"></i></button>
     </div>
-    <div class="wn-sub"><span id="wnCount"></span><button class="pill" type="button" id="wnToday" hidden>Ir a esta semana</button></div>
+    <div class="wn-sub"><span id="wnCount"></span><span class="wn-subr"><button class="pill wn-bdtg" type="button" id="wnBoard" aria-pressed="false">📌 Corcho</button><button class="pill" type="button" id="wnToday" hidden>Ir a esta semana</button></span></div>
     <div class="stk-zone wnp-zone" id="wpZone">
       <article class="wnp" id="wnPage" aria-label="Página de notas de la semana">
         <svg class="wnp-sw wnp-d1" viewBox="0 0 300 200" aria-hidden="true"><path class="sw1" d="M-10 52C34 8 74 84 124 46S196 -6 252 30"/><path class="sw1" d="M-10 76C30 34 70 104 118 70S190 22 240 52" style="opacity:.45"/></svg>
@@ -4258,10 +4270,11 @@
     $('#wnLbl').textContent = wnOff === 0 ? 'Esta semana' : f(days[0]) + ' – ' + f(days[6]);
     const list = wn.items.filter(n => days.indexOf(n.date) >= 0);
     $('#wnCount').textContent = f(days[0]) + ' – ' + f(days[6]) + ' · ' + (list.length === 1 ? '1 nota' : list.length + ' notas');
-    $('#wnToday').hidden = wnOff === 0;
+    $('#wnToday').hidden = wnOff === 0; $('#wnBoard').setAttribute('aria-pressed', String(wnBoardOn()));
     renderWNPage();
     const body = $('#wnBody'); body.replaceChildren();
     if (!list.length) return;
+    if (wnBoardOn()) { renderWNBoard(body, list); return; }
     body.append(el('h3', { class: 'wn-qh', text: 'Notas rápidas' }));
     days.forEach(ds => {
       const ns = list.filter(n => n.date === ds).sort((a, b) => (a.created || 0) - (b.created || 0)); if (!ns.length) return;
@@ -4269,6 +4282,46 @@
       const g = el('div', { class: 'wn-grid' }); ns.forEach(n => g.append(wnCard(n))); body.append(h, g);
     });
   }
+  const wnBoardOn = () => { try { return localStorage.getItem('time.wnboard') === '1'; } catch (e) { return false; } };
+  function wnBoardSet(v) { try { localStorage.setItem('time.wnboard', v ? '1' : '0'); } catch (e) {} const b = $('#wnBoard'); if (b) b.setAttribute('aria-pressed', String(v)); }
+  function renderWNBoard(body, list) {
+    const items = list.slice().sort((a, b) => (a.created || 0) - (b.created || 0));
+    body.append(el('div', { class: 'wn-bdhint', text: 'Arrastra cada nota (de la chincheta 📌 en el celular) para acomodarla como quieras. Toca una nota para abrirla.' }));
+    const bd = el('div', { class: 'wn-board' });
+    const CH = 230, cols = 3;
+    items.forEach((n, i) => { if (typeof n.bx !== 'number') { n.bx = 0.03 + (i % cols) * 0.32; n.by = 18 + Math.floor(i / cols) * (CH + 10); } });
+    const fit = () => { let mx = 0; items.forEach(n => { mx = Math.max(mx, n.by + CH + 24); }); bd.style.height = Math.max(520, mx) + 'px'; };
+    items.forEach(n => {
+      const c = wnCard(n); c.classList.add('bd');
+      c.style.left = (n.bx * 100) + '%'; c.style.top = n.by + 'px'; c.style.zIndex = String(n.bz || 1);
+      const pin = el('span', { class: 'wn-pin', 'aria-hidden': 'true', text: '📌' }); c.append(pin);
+      bindBoardDrag(c, pin, n, bd, items, fit);
+      bd.append(c);
+    });
+    fit(); body.append(bd);
+  }
+  function bindBoardDrag(c, pin, n, bd, items, fit) {
+    let moved = false;
+    c.addEventListener('click', e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
+    c.addEventListener('pointerdown', e => {
+      const touch = e.pointerType !== 'mouse';
+      if (touch && e.target !== pin) return;
+      if (e.target.closest && e.target.closest('.wn-chk')) return;
+      const r = bd.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = n.bx, oy = n.by; moved = false;
+      let go = false;
+      const mv = m => {
+        const dx = m.clientX - sx, dy = m.clientY - sy;
+        if (!go) { if (Math.hypot(dx, dy) < 5) return; go = true; moved = true; c.classList.add('dragging'); try { c.setPointerCapture(e.pointerId); } catch (x) {} const z = items.reduce((a, x) => Math.max(a, x.bz || 1), 1) + 1; n.bz = z; c.style.zIndex = String(z); }
+        const cw = c.offsetWidth;
+        n.bx = Math.max(0, Math.min(1 - cw / r.width, ox + dx / r.width));
+        n.by = Math.max(4, Math.min(2400, oy + dy));
+        c.style.left = (n.bx * 100) + '%'; c.style.top = n.by + 'px'; fit();
+      };
+      const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.classList.remove('dragging'); if (go) { markWN(); setTimeout(() => { moved = false; }, 0); } };
+      c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    });
+  }
+  $('#wnBoard').addEventListener('click', () => { wnBoardSet(!wnBoardOn()); renderWN(); });
   $('#wnPrev').addEventListener('click', () => { stkClose(); wnOff--; renderWN(); });
   $('#wnNext').addEventListener('click', () => { stkClose(); wnOff++; renderWN(); });
   $('#wnToday').addEventListener('click', () => { stkClose(); wnOff = 0; renderWN(); });
