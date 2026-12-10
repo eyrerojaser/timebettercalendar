@@ -614,6 +614,7 @@
   .stk-rot { position: absolute; left: 50%; top: -42px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: #fff; color: var(--accent); border: 3px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; line-height: 1; }
   .stk-rot::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; margin-left: -1px; background: var(--accent); }
   .stk-ang { position: absolute; left: 50%; top: -72px; transform: translateX(-50%); padding: 2px 8px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
+  .stk-del { position: absolute; left: -16px; top: -16px; width: 28px; height: 28px; border-radius: 50%; background: #D64545; color: #fff; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; touch-action: none; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; line-height: 1; z-index: 3; }
   .stk-h { position: absolute; right: -14px; bottom: -14px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); cursor: nwse-resize; touch-action: none; }
   .stk-btn { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .stk-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -4062,14 +4063,14 @@
     ctx.layer.replaceChildren();
     ctx.get().forEach(st => {
       const n = stkNode(st, true); if (!n) return;
-      if (stk.sel === st.id && stk.ctx && stk.ctx.layer === ctx.layer) { n.classList.add('sel'); const h = el('span', { class: 'stk-h', 'aria-label': 'Cambiar tamaño' }); n.append(h); bindResize(h, n, st, ctx); const rh = el('span', { class: 'stk-rot', 'aria-label': 'Girar', text: '⟳' }); n.append(rh); bindRotate(rh, n, st, ctx); }
+      if (stk.sel === st.id && stk.ctx && stk.ctx.layer === ctx.layer) { n.classList.add('sel'); const h = el('span', { class: 'stk-h', 'aria-label': 'Cambiar tamaño' }); n.append(h); bindResize(h, n, st, ctx); const rh = el('span', { class: 'stk-rot', 'aria-label': 'Girar', text: '⟳' }); n.append(rh); bindRotate(rh, n, st, ctx); const dx = el('span', { class: 'stk-del', 'aria-label': 'Quitar sticker', role: 'button', text: '✕' }); n.append(dx); dx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const arr = ctx.arr(), i = arr.indexOf(st); if (i >= 0) arr.splice(i, 1); stk.sel = null; ctx.commit(); stkRender(ctx); stkBar(); }); }
       bindDrag(n, st, ctx);
       ctx.layer.append(n);
     });
   }
   function bindDrag(n, st, ctx) {
     n.addEventListener('pointerdown', e => {
-      if (!ctx.zone.classList.contains('stk-edit') || e.target.classList.contains('stk-h') || e.target.classList.contains('stk-rot')) return;
+      if (!ctx.zone.classList.contains('stk-edit') || e.target.classList.contains('stk-h') || e.target.classList.contains('stk-rot') || e.target.classList.contains('stk-del')) return;
       e.preventDefault(); e.stopPropagation();
       if (stk.sel !== st.id) { stk.sel = st.id; stkRender(ctx); stkBar(); const nn = ctx.layer.querySelector('.stk[data-id="' + st.id + '"]'); if (nn) { startDrag(nn, e); } return; }
       startDrag(n, e);
