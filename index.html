@@ -367,6 +367,29 @@
   .wk-in::placeholder { color: color-mix(in srgb, var(--pc) 55%, #6b6b6b); font-weight: 600; }
   @keyframes prIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
   @keyframes prPop { 40% { transform: scale(1.35) rotate(-8deg); } }
+  /* ---- Saludo con vida + ventanita de hoy ---- */
+  .greet { cursor: pointer; position: relative; user-select: none; transition: transform .2s, box-shadow .2s; }
+  .greet:active { transform: scale(.97); }
+  .greet.has { background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 10%, var(--surface)), color-mix(in srgb, var(--accent) 22%, var(--surface)), color-mix(in srgb, var(--accent) 10%, var(--surface))); background-size: 220% 100%; animation: prIn .6s cubic-bezier(.2,.9,.3,1.2) backwards, gshine 6s ease-in-out infinite; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .greet.has b { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; margin: 0 1px; border-radius: 99px; background: var(--accent); color: #fff; animation: gpulse 2.2s ease-out infinite; }
+  .gchev { font-style: normal; font-size: 20px; line-height: 1; color: var(--accent); animation: gnudge 1.8s ease-in-out infinite; }
+  @keyframes gshine { 0%,100% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+  @keyframes gpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); } 70%,100% { box-shadow: 0 0 0 9px transparent; } }
+  @keyframes gnudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+  .tdscrim { position: fixed; inset: 0; z-index: 90; background: rgba(30,24,40,.42); backdrop-filter: blur(3px); display: flex; align-items: flex-end; justify-content: center; opacity: 0; transition: opacity .22s; }
+  .tdscrim.in { opacity: 1; }
+  .tdcard { width: min(520px, 100%); max-height: 82vh; overflow: auto; background: var(--surface); border-radius: 30px 30px 0 0; padding: 20px 18px 26px; box-shadow: 0 -14px 50px rgba(0,0,0,.25); transform: translateY(40px); transition: transform .3s cubic-bezier(.2,.9,.3,1.1); }
+  .tdscrim.in .tdcard { transform: none; }
+  @media (min-width: 640px) { .tdscrim { align-items: center; } .tdcard { border-radius: 30px; } }
+  .tdhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .tdhead h3 { font-size: 26px; font-weight: 800; margin: 0; }
+  .tdkick { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 2px; }
+  .tdbar { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, transparent); overflow: hidden; margin-bottom: 14px; }
+  .tdbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff)); transition: width .5s cubic-bezier(.2,.9,.3,1.1); }
+  .tdlist { display: grid; gap: 8px; margin-bottom: 14px; }
+  .tdempty { text-align: center; padding: 18px 8px; font-weight: 700; color: var(--ink); opacity: .7; }
+  @media (prefers-reduced-motion: reduce) { .greet.has, .greet.has b, .gchev { animation: none !important; } .tdcard, .tdscrim { transition: none; } }
+
   /* ---- Modal del día: actividades arriba, foto compacta, fondo plegable ---- */
   #m-day .photo-add { width: auto; height: 44px; padding: 0 20px; margin: 0 0 14px; font-size: 15px; border-radius: 99px; }
   #m-day .fold { margin: 14px 0 4px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 6%, #fff); border: 1.5px solid color-mix(in srgb, var(--accent) 20%, transparent); }
@@ -1741,8 +1764,54 @@
     const hi = h < 12 ? (en ? 'Good morning ☀️' : 'Buenos días ☀️') : h < 19 ? (en ? 'Good afternoon 🌷' : 'Buenas tardes 🌷') : (en ? 'Good evening 🌙' : 'Buenas noches 🌙');
     let pend = 0; try { pend = actsOn(dstr(n.getFullYear(), n.getMonth(), n.getDate())).filter(a => !a.done).length; } catch (e) { }
     const msg = pend === 0 ? (en ? 'Nothing pending today: a day for you 💗' : 'Hoy no tienes nada pendiente: ¡día para ti! 💗') : pend === 1 ? (en ? 'You have <b>1</b> activity today' : 'Hoy tienes <b>1</b> actividad') : (en ? 'You have <b>' + pend + '</b> activities today' : 'Hoy tienes <b>' + pend + '</b> actividades');
-    g.innerHTML = '<span>' + hi + '</span><span>' + msg + '</span>';
+    g.innerHTML = '<span>' + hi + '</span><span>' + msg + '</span><i class="gchev" aria-hidden="true">›</i>';
+    g.classList.toggle('has', pend > 0);
+    g.setAttribute('role', 'button'); g.tabIndex = 0;
+    g.setAttribute('aria-label', (en ? 'See my activities for today' : 'Ver mis actividades de hoy'));
   }
+  // Ventanita con las actividades de hoy: se abre al tocar el saludo.
+  function openGreetSheet() {
+    if ($('#tdsheet')) return;
+    const n = new Date(), ds = dstr(n.getFullYear(), n.getMonth(), n.getDate()), en = I18N.lang() === 'en';
+    const scrim = el('div', { class: 'tdscrim', id: 'tdsheet' }), card = el('div', { class: 'tdcard', role: 'dialog', 'aria-modal': 'true' });
+    const close = () => { scrim.classList.remove('in'); setTimeout(() => scrim.remove(), 220); document.removeEventListener('keydown', onKey); try { renderGreet(); } catch (e) { } };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    scrim.addEventListener('click', e => { if (e.target === scrim) close(); });
+    const draw = () => {
+      card.replaceChildren();
+      const list = actsOn(ds), pend = list.filter(a => !a.done).length;
+      const head = el('div', { class: 'tdhead' });
+      const ht = el('div'); ht.append(el('p', { class: 'tdkick', text: en ? 'Today' : 'Hoy' }), el('h3', { text: !list.length ? (en ? 'Free day ✨' : 'Día libre ✨') : pend ? (en ? pend + ' to go' : 'Te quedan ' + pend) : (en ? 'All done 🎉' : '¡Todo listo! 🎉') }));
+      const x = el('button', { class: 'icon-btn close', type: 'button', 'aria-label': en ? 'Close' : 'Cerrar' }); x.innerHTML = svg('x', 20, 2.2); x.addEventListener('click', close);
+      head.append(ht, x); card.append(head);
+      if (list.length) {
+        const pct = Math.round(100 * (list.length - pend) / list.length);
+        const bar = el('div', { class: 'tdbar' }); const fill = el('i'); fill.style.width = pct + '%'; bar.append(fill); card.append(bar);
+      }
+      const box = el('div', { class: 'tdlist' });
+      if (!list.length) box.append(el('p', { class: 'tdempty', text: en ? 'Nothing scheduled. A day for you 💗' : 'No tienes nada programado. ¡Día para ti! 💗' }));
+      list.forEach(a => {
+        const row = el('div', { class: 'arow' + (a.done ? ' done' : '') });
+        const chk = el('button', { class: 'chk', type: 'button', role: 'checkbox', 'aria-checked': String(!!a.done), 'aria-label': en ? 'Mark as done' : 'Marcar como hecha' });
+        chk.innerHTML = a.done ? svg('check', 14, 3.4) : '';
+        chk.addEventListener('click', () => { const was = !!a.done; toggleActDone(a); saveActs(); try { renderCalendar(); } catch (e) { } if (!was) { celebrate(false, lastPtr); cheer(); } draw(); });
+        const body = el('button', { class: 'abody', type: 'button' });
+        if (a.icon) { const ai = el('span', { class: 'aico' }); ai.innerHTML = icoHtml(a.icon, isDeco(a.icon) ? 24 : 16); if (a.color) ai.style.color = actColorHex(a.color); body.append(ai); }
+        if (a.color) { const dot = el('span', { class: 'adot' }); dot.style.setProperty('--dot', actColorHex(a.color)); if (paperStyle(dot, a.color, '16px 16px')) dot.classList.add('pap'); body.append(dot); }
+        body.append(el('span', { class: 'atime', text: a.time ? fmtTime(a.time) : (en ? 'All day' : 'Todo el día') }), el('span', { class: 'atitle', text: a.title }));
+        body.addEventListener('click', () => { close(); openActModal({ id: a.id, from: body }); });
+        row.append(chk, body); box.append(row);
+      });
+      card.append(box);
+      const add = el('button', { class: 'ghost-btn add-act', type: 'button' }); add.innerHTML = svg('plus', 16, 2.4) + '<span></span>'; add.lastChild.textContent = en ? 'Add activity' : 'Agregar actividad';
+      add.addEventListener('click', () => { close(); openActModal({ date: ds, from: add }); });
+      card.append(add);
+    };
+    draw(); scrim.append(card); document.body.append(scrim); requestAnimationFrame(() => scrim.classList.add('in'));
+  }
+  document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('#greet'); if (g) openGreetSheet(); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'greet') { e.preventDefault(); openGreetSheet(); } });
   const TODAY_POOLS = { primavera: ['jardin', 'monos', 'estilo', 'bienestar'], verano: ['playa', 'jardin', 'estilo', 'bienestar'], otono: ['otono2', 'bienestar', 'estilo', 'monos'], invierno: ['invierno2', 'bienestar', 'estilo', 'monos'] };
   function todayStickerKey(ds) {
     const pool = TODAY_POOLS[seasonOfMonth(new Date().getMonth())] || TODAY_POOLS.primavera;
