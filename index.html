@@ -404,13 +404,18 @@
   .wn-paper { animation: prIn .5s cubic-bezier(.2,.9,.3,1.2) backwards; }
   .wn-grid { column-gap: 16px; padding-top: 6px; }
   .wn-paper { margin-bottom: 18px; }
-  #nSheet[data-paper] .stk-zone textarea { background-color: #FFFEFA; border-radius: 12px; line-height: 23px; }
-  #nSheet[data-paper="puntos"] .stk-zone textarea { background-image: radial-gradient(color-mix(in srgb, var(--nc) 55%, #8a8a8a) 1.1px, transparent 1.5px); background-size: 15px 15px; background-position: 7px 7px; }
-  #nSheet[data-paper="rayas"] .stk-zone textarea { background-image: repeating-linear-gradient(transparent 0 22px, color-mix(in srgb, var(--nc) 60%, #bcd) 22px 23px); background-attachment: local; }
-  #nSheet[data-paper="cuadros"] .stk-zone textarea { background-image: linear-gradient(color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px); background-size: 16px 16px; }
-  #nSheet[data-paper="blanca"] .stk-zone textarea { background: #fff; }
-  #nSheet[data-paper="postit"] .stk-zone textarea { background: linear-gradient(170deg, color-mix(in srgb, var(--nc) 55%, #fff), color-mix(in srgb, var(--nc) 72%, #fff)); }
-  #nSheet[data-paper="kraft"] .stk-zone textarea { background-color: #E4CBA0; background-image: radial-gradient(rgba(120,80,40,.22) 1px, transparent 1.4px); background-size: 9px 9px; color: #4a331d; }
+  #nSheet[data-paper] .stk-zone.nsheet { background-color: #FFFEFA; border-radius: 14px; }
+  #nSheet .stk-zone.nsheet textarea { background: transparent !important; line-height: 23px; position: relative; z-index: 2; }
+  #nSheet .stk-zone.nsheet .stk-layer { z-index: 1; border-radius: 14px; }
+  #nSheet .stk-zone.nsheet.stk-edit .stk-layer { z-index: 6; }
+  #nSheet[data-paper="kraft"] .stk-zone.nsheet textarea { color: #4a331d; }
+  #nSheet .nfold .wp-pick { flex-wrap: wrap; overflow: visible; }
+  #nSheet[data-paper="puntos"] .stk-zone.nsheet { background-image: radial-gradient(color-mix(in srgb, var(--nc) 55%, #8a8a8a) 1.1px, transparent 1.5px); background-size: 15px 15px; background-position: 7px 7px; }
+  #nSheet[data-paper="rayas"] .stk-zone.nsheet { background-image: repeating-linear-gradient(transparent 0 22px, color-mix(in srgb, var(--nc) 60%, #bcd) 22px 23px); background-attachment: local; }
+  #nSheet[data-paper="cuadros"] .stk-zone.nsheet { background-image: linear-gradient(color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--nc) 50%, #cde) 1px, transparent 1px); background-size: 16px 16px; }
+  #nSheet[data-paper="blanca"] .stk-zone.nsheet { background: #fff; }
+  #nSheet[data-paper="postit"] .stk-zone.nsheet { background: linear-gradient(170deg, color-mix(in srgb, var(--nc) 55%, #fff), color-mix(in srgb, var(--nc) 72%, #fff)); }
+  #nSheet[data-paper="kraft"] .stk-zone.nsheet { background-color: #E4CBA0; background-image: radial-gradient(rgba(120,80,40,.22) 1px, transparent 1.4px); background-size: 9px 9px; color: #4a331d; }
   @media (prefers-reduced-motion: reduce) { .wn-paper { animation: none; } .wn-card.wn-paper { transition: none; } }
 
   /* ---- Saludo con vida + ventanita de hoy ---- */
@@ -4175,7 +4180,8 @@
       mk('Recto', 'Enderezar', () => stkTweak(s => { s.r = 0; }), 'wide'),
       mk('⧉', 'Duplicar', () => { const s = stkSelected(); if (!s) return; const c = Object.assign({}, s, { id: uid(), x: Math.min(95, s.x + 6), y: Math.min(95, s.y + 6) }); ctx.arr().push(c); stk.sel = c.id; ctx.commit(); stkRender(); stkBar(); }),
       mk('🗑', 'Quitar sticker', () => { const s = stkSelected(); if (!s) return; const a = ctx.arr(); a.splice(a.indexOf(s), 1); stk.sel = null; ctx.commit(); stkRender(); stkBar(); }, 'del'),
-      mk('✓', 'Listo', () => { stk.sel = null; stkRender(); stkBar(); })
+      mk('✏️ Escribir', 'Escribir encima', () => { const ta = ctx.zone.querySelector('textarea'); stkClose(); if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} } }, 'wide'),
+      mk('✓', 'Listo', () => { stkClose(); })
     );
     t.append(tabs, grid, bar); stkBar();
   }
