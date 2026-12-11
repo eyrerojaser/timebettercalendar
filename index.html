@@ -616,7 +616,9 @@
   .wn-day::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: var(--line); }
   .wn-day.today { color: var(--ink); }
   .wn-grid { column-count: 1; column-gap: 12px; }
-  @media (min-width: 560px) { .wn-grid { column-count: 2; } } @media (min-width: 980px) { .wn-grid { column-count: 3; } }
+  @media (min-width: 560px) { .wn-grid { column-count: 2; } } @media (min-width: 980px) { .wn-grid { column-count: 3; } } @media (min-width: 1160px) { .wn-grid { column-count: 4; } }
+  .wn-card.has-stk { aspect-ratio: 1 / .9; min-height: 150px; }
+  @media (min-width: 560px) { .wn-card:not(.has-stk) { min-height: 96px; } }
   .wn-card { position: relative; display: block; width: 100%; margin: 0 0 12px; padding: 14px 14px 12px; text-align: left; cursor: pointer; break-inside: avoid; border: 2px solid var(--nc); border-radius: 18px; background: color-mix(in srgb, var(--nc) 38%, #fff); color: #3A2A24; box-shadow: 0 3px 8px color-mix(in srgb, var(--nc) 35%, transparent); overflow: hidden; font: inherit; }
   .wn-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--nc); }
   .wn-kind { display: inline-flex; align-items: center; gap: 5px; margin: 6px 0 4px; padding: 2px 9px; border-radius: 99px; background: rgba(255,255,255,.75); font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
@@ -4268,7 +4270,7 @@
     });
     if (lines.filter(l => l.trim()).length > 14) card.append(el('div', { class: 'wn-ln', text: '…' }));
     if (n.photos && n.photos.length) { const ps = el('div', { class: 'wn-ph' }); n.photos.slice(0, 3).forEach((src, i) => { const f = el('span', { class: 'wn-pol' }); f.style.setProperty('--pr', ((i % 2 ? 1 : -1) * (2 + i)) + 'deg'); const im = el('img', { alt: '', decoding: 'async' }); im.src = src; f.append(im); ps.append(f); }); if (n.photos.length > 3) ps.append(el('span', { class: 'wn-pmore', text: '+' + (n.photos.length - 3) })); card.append(ps); }
-    if (n.stk && n.stk.length) card.append(stkOverlay(n.stk));
+    if (n.stk && n.stk.length) { card.append(stkOverlay(n.stk)); card.classList.add('has-stk'); }
     const open = () => openWNote(n.id, card);
     card.addEventListener('click', open); card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); open(); } });
     return card;
