@@ -630,7 +630,11 @@
   .wn-ln.imp { font-weight: 800; }
   .wn-ln.done .tx { text-decoration: line-through; opacity: .6; }
   .wn-chk { flex: none; width: 20px; height: 20px; margin-top: 1px; padding: 0; display: grid; place-items: center; border: 2px solid #3A2A24; border-radius: 6px; background: rgba(255,255,255,.85); color: #3A2A24; cursor: pointer; }
-  .wn-card .stk-ov { z-index: 3; }
+  .wn-card .stk-ov { z-index: 0; }
+  .wn-card > .wn-t, .wn-card > .wn-kind { position: relative; z-index: 1; }
+  .wn-card .wn-ln, .wn-card .wn-ph { position: relative; z-index: 1; }
+  .wn-card .wn-t, .wn-card .wn-ln .tx { text-shadow: 0 0 5px rgba(255,255,255,.85), 0 0 2px rgba(255,255,255,.7); }
+  .wn-board .wn-card { min-height: 96px; }
   .wn-empty { margin: 22px 8px; text-align: center; color: var(--ink-soft); font-weight: 700; }
   .wn-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .wn-tools button { padding: 6px 11px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 800; cursor: pointer; color: var(--ink); }
