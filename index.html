@@ -638,6 +638,41 @@
   .wn-empty { margin: 22px 8px; text-align: center; color: var(--ink-soft); font-weight: 700; }
   .wn-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .wn-tools button { padding: 6px 11px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 800; cursor: pointer; color: var(--ink); }
+  /* ---- Notas: hoja de tamaño fijo (la misma proporción en la hoja, la lista y el corcho) ---- */
+  .wn-card { container-type: inline-size; aspect-ratio: 1 / 1.15; padding: 0; width: 100%; max-width: 300px; margin: 0 auto 4px; }
+  .wn-card::before { border-radius: 16px 16px 0 0; }
+  .wn-card .wn-in { position: relative; height: 100%; padding: 6cqw; overflow: hidden; border-radius: inherit; box-sizing: border-box; }
+  .wn-card .wn-t { font-size: calc(100cqw / 16.5); line-height: 1.25; margin: 0 0 .3em; position: relative; z-index: 1; }
+  .wn-card .wn-ln, .wn-card .wn-rich { font-size: calc(100cqw / 19); line-height: 1.4; margin: 0; }
+  .wn-card .wn-ln.gap { min-height: 1.4em; }
+  .wn-card .wn-rich { position: relative; z-index: 1; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .wn-card .wn-rich div { min-height: 1.4em; }
+  .wn-card .wn-ph { position: absolute; right: 4cqw; bottom: 4cqw; margin: 0; z-index: 0; gap: 2cqw; }
+  .wn-card .wn-pol { width: 20cqw; height: 20cqw; padding: 1.2cqw 1.2cqw 3cqw; }
+  .wn-card.has-stk { aspect-ratio: 1 / 1.15; min-height: 0; }
+  .wn-board .wn-card { min-height: 0; }
+  .wn-grid { column-count: unset !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 18px 16px; justify-items: center; }
+  .wn-grid .wn-card { margin: 0; }
+  @media (min-width: 560px) { .wn-card:not(.has-stk) { min-height: 0; } }
+  /* resaltar, subrayar y líneas de colores */
+  .hl-rosa, .ul-rosa, .cl-rosa { --c: #F4A6C0; } .hl-durazno, .ul-durazno, .cl-durazno { --c: #F6B98F; } .hl-amarillo, .ul-amarillo, .cl-amarillo { --c: #F3DC7A; }
+  .hl-menta, .ul-menta, .cl-menta { --c: #9ED7B9; } .hl-azul, .ul-azul, .cl-azul { --c: #9DB9EE; } .hl-lila, .ul-lila, .cl-lila { --c: #C7B1EC; }
+  .nrte mark.hl, .wn-rich mark.hl { color: inherit; background: linear-gradient(180deg, transparent 38%, var(--c) 38% 94%, transparent 94%); border-radius: .25em; padding: 0 .08em; }
+  .nrte .ul, .wn-rich .ul { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: .17em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
+  .nrte hr.cl, .wn-rich hr.cl { border: 0; height: .3em; border-radius: 99px; background: var(--c); margin: .45em 0; opacity: .95; }
+  .nsheet.nsheet { width: min(100%, 360px); margin-left: auto; margin-right: auto; aspect-ratio: 1 / 1.15; container-type: inline-size; }
+  #nSheet .nrte { position: absolute; inset: 0; z-index: 2; overflow-y: auto; box-sizing: border-box; padding: 15.2cqw 6cqw 6cqw; font: inherit; font-size: calc(100cqw / 19); line-height: 1.4; color: var(--ink); background: transparent; outline: none; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+  #nSheet[data-paper="kraft"] .nrte { color: #4a331d; }
+  #nSheet .nrte:empty::before { content: attr(data-ph); opacity: .5; pointer-events: none; }
+  #nSheet .nrte div { min-height: 1.4em; }
+  .rt-tools { padding: 4px 14px 12px; display: grid; gap: 10px; }
+  .rt-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rt-lb { width: 76px; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+  .rt-sw { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--line, rgba(0,0,0,.18)); cursor: pointer; padding: 0; display: grid; place-items: center; font-weight: 900; font-size: 15px; background: var(--c); color: #3A2A24; }
+  .rt-sw.u { background: #fff; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+  .rt-sw.l::after { content: ''; width: 20px; height: 5px; border-radius: 9px; background: #3A2A24; opacity: 0; }
+  .rt-sw.l { background: #fff; position: relative; } .rt-sw.l i { display: block; width: 22px; height: 5px; border-radius: 99px; background: var(--c); }
+  .rt-clear { margin-left: auto; padding: 6px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); font-weight: 800; font-size: 13px; cursor: pointer; color: var(--ink); }
   .stk-rot { position: absolute; left: 50%; top: -42px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: #fff; color: var(--accent); border: 3px solid var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; line-height: 1; }
   .stk-rot::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 14px; margin-left: -1px; background: var(--accent); }
   .stk-ang { position: absolute; left: 50%; top: -72px; transform: translateX(-50%); padding: 2px 8px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; pointer-events: none; }
@@ -1132,10 +1167,10 @@
     <label class="lbl" for="nTitle">Título</label>
     <input class="field" id="nTitle" type="text" maxlength="70" placeholder="Ej. Ideas para esta semana">
     <div class="stk-zone nsheet" id="nZone">
-      <textarea id="nText" maxlength="4000" placeholder="Escribe aquí lo que quieras: listas, ideas, recordatorios, reflexiones…"></textarea>
+      <div id="nText" class="nrte" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Escribe tu nota" data-ph="Escribe aquí lo que quieras…" spellcheck="true"></div>
       <div class="stk-layer" id="nLayer"></div>
     </div>
-    <details class="fold nfold" id="nToolsFold"><summary>✏️ Insertar</summary><div class="wn-tools" id="nTools" role="group" aria-label="Insertar"></div></details>
+    <details class="fold nfold" id="nToolsFold"><summary>🖍️ Subrayar y líneas de colores</summary><div class="rt-tools" id="nTools" role="group" aria-label="Colores y líneas"></div></details>
     <details class="fold nfold"><summary>🎨 Hoja y color</summary>
       <p class="lbl">Tipo de hoja</p>
       <div class="wp-pick" id="nPapers" role="radiogroup" aria-label="Tipo de hoja"></div>
@@ -4207,7 +4242,7 @@
       mk('Recto', 'Enderezar', () => stkTweak(s => { s.r = 0; }), 'wide'),
       mk('⧉', 'Duplicar', () => { const s = stkSelected(); if (!s) return; const c = Object.assign({}, s, { id: uid(), x: Math.min(95, s.x + 6), y: Math.min(95, s.y + 6) }); ctx.arr().push(c); stk.sel = c.id; ctx.commit(); stkRender(); stkBar(); }),
       mk('🗑', 'Quitar sticker', () => { const s = stkSelected(); if (!s) return; const a = ctx.arr(); a.splice(a.indexOf(s), 1); stk.sel = null; ctx.commit(); stkRender(); stkBar(); }, 'del'),
-      mk('✏️ Escribir', 'Escribir encima', () => { const ta = ctx.zone.querySelector('textarea'); stkClose(); if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} } }, 'wide'),
+      mk('✏️ Escribir', 'Escribir encima', () => { const ta = ctx.zone.querySelector('textarea, [contenteditable]'); stkClose(); if (ta) { ta.focus(); try { if (ta.isContentEditable) { const rg = document.createRange(); rg.selectNodeContents(ta); rg.collapse(false); const sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(rg); } else ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} } }, 'wide'),
       mk('✓', 'Listo', () => { stkClose(); })
     );
     t.append(tabs, grid, bar); stkBar();
@@ -4233,7 +4268,6 @@
   const wnImg = id => (WN_COLORS.find(c => c[0] === id) || [])[3] || null;
   const WN_PAPERS = [['blanca', 'En blanco', 'Blank'], ['puntos', 'Puntos', 'Dots'], ['rayas', 'Rayas', 'Lined'], ['cuadros', 'Cuadros', 'Grid'], ['postit', 'Post-it', 'Sticky'], ['kraft', 'Kraft', 'Kraft'], ['clasica', 'Clásica', 'Classic']];
   const wnTilt = id => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return ((h % 31) - 15) / 10; };   // -1.5° a 1.5°
-  const WN_TOOLS = [['[ ] ', '☐ Tarea'], ['- ', '• Punto'], ['* ', '★ Idea'], ['! ', '❗ Importante'], ['> ', '💭 Reflexión']];
   let wn = { items: [], pages: {} }, wnDirty = false, wnTimer = null, wnOff = 0, openWN = null, wnDelArm = null;
   async function loadWN() { const v = await kvGet('wnotes'); wn = v && Array.isArray(v.items) ? v : { items: [] }; if (!wn.pages || typeof wn.pages !== 'object') wn.pages = {}; }
   function markWN() { wn._u = Date.now(); wnDirty = true; setStatus('saving'); clearTimeout(wnTimer); wnTimer = setTimeout(flushWN, 400); }
@@ -4247,6 +4281,23 @@
   const wnColor = id => (WN_COLORS.find(c => c[0] === id) || WN_COLORS[0])[2];
   const wnKind = id => WN_KINDS.find(k => k.id === id) || WN_KINDS[0];
   function wnWeekOf(ds) { const d = parseDs(ds); d.setHours(12, 0, 0, 0); const back = (d.getDay() - prefs.weekStart + 7) % 7; d.setDate(d.getDate() - back); return dstr(d.getFullYear(), d.getMonth(), d.getDate()); }
+  const RT_COLORS = [['rosa', 'Rosa'], ['durazno', 'Durazno'], ['amarillo', 'Amarillo'], ['menta', 'Menta'], ['azul', 'Azul'], ['lila', 'Lila']];
+  function rtCls(nd) { return (nd.getAttribute('class') || '').trim().split(/\s+/).filter(x => /^(hl|ul|cl)(-(rosa|durazno|amarillo|menta|azul|lila))?$/.test(x)).join(' '); }
+  function rtClean(html) {
+    const doc = new DOMParser().parseFromString('<body>' + (html || '') + '</body>', 'text/html'), out = document.createElement('div');
+    (function walk(src, dst) {
+      src.childNodes.forEach(nd => {
+        if (nd.nodeType === 3) { dst.append(document.createTextNode(nd.nodeValue)); return; }
+        if (nd.nodeType !== 1) return;
+        const t = nd.tagName;
+        if (t === 'SCRIPT' || t === 'STYLE') return;
+        if (t === 'BR' || t === 'HR') { const e = document.createElement(t.toLowerCase()), c = rtCls(nd); if (c) e.className = c; dst.append(e); return; }
+        if (['DIV', 'P', 'SPAN', 'MARK', 'B', 'STRONG', 'I', 'EM', 'U'].indexOf(t) >= 0) { const e = document.createElement(t === 'P' ? 'div' : t.toLowerCase()), c = rtCls(nd); if (c) e.className = c; walk(nd, e); dst.append(e); }
+        else walk(nd, dst);
+      });
+    })(doc.body, out);
+    return out.innerHTML;
+  }
   function wnLine(raw) {
     const m = /^(\[( |x|X)\] |- |\* |! |> )(.*)$/.exec(raw);
     if (!m) return { t: 'p', tx: raw };
@@ -4259,20 +4310,23 @@
     const card = el('div', { class: 'wn-card' + (pp ? ' wn-paper wp-' + pp : ''), role: 'button', tabindex: '0', 'aria-label': 'Abrir nota ' + (n.title || '') });
     card.style.setProperty('--nc', wnColor(n.color));
     if (pp) { card.style.setProperty('--tilt', wnTilt(n.id) + 'deg'); card.append(el('i', { class: 'wn-tape', 'aria-hidden': 'true' })); }
-    if (n.kind && n.kind !== 'nota') { const kd = wnKind(n.kind), kb = el('span', { class: 'wn-kind' }); kb.innerHTML = svg(kd.ic, 13, 2.4) + '<span></span>'; kb.lastChild.textContent = kd.n; card.append(kb); }
-    if (n.title) card.append(el('h3', { class: 'wn-t', text: n.title }));
-    const lines = (n.text || '').split('\n'); let shown = 0;
-    lines.forEach((raw, i) => {
-      if (!raw.trim() || shown >= 14) return; shown++;
-      const L = wnLine(raw), row = el('div', { class: 'wn-ln' + (L.t === 'q' ? ' q' : '') + (L.t === 'imp' ? ' imp' : '') + (L.t === 'chk' && L.on ? ' done' : '') });
-      if (L.t === 'chk') {
-        const c = el('button', { type: 'button', class: 'wn-chk', role: 'checkbox', 'aria-checked': String(L.on), 'aria-label': 'Tarea' }); c.innerHTML = L.on ? svg('check', 13, 3.4) : '';
-        c.addEventListener('click', e => { e.stopPropagation(); const ls = (n.text || '').split('\n'); ls[i] = (L.on ? '[ ] ' : '[x] ') + L.tx; n.text = ls.join('\n'); n.updated = Date.now(); markWN(); renderWN(); });
-        row.append(c);
-      } else if (L.t !== 'p' && L.t !== 'q') row.append(el('span', { class: 'mk', text: L.t === 'dot' ? '•' : L.t === 'star' ? '★' : '❗' }));
-      row.append(el('span', { class: 'tx', text: L.tx })); card.append(row);
-    });
-    if (lines.filter(l => l.trim()).length > 14) card.append(el('div', { class: 'wn-ln', text: '…' }));
+    const inner = el('div', { class: 'wn-in' }); card.append(inner);
+    if (n.kind && n.kind !== 'nota') { const kd = wnKind(n.kind), kb = el('span', { class: 'wn-kind' }); kb.innerHTML = svg(kd.ic, 13, 2.4) + '<span></span>'; kb.lastChild.textContent = kd.n; inner.append(kb); }
+    if (n.title) inner.append(el('h3', { class: 'wn-t', text: n.title }));
+    if (typeof n.html === 'string') { const rc = el('div', { class: 'wn-rich' }); rc.innerHTML = rtClean(n.html); inner.append(rc); }
+    else {
+      const lines = (n.text || '').split('\n');
+      lines.forEach((raw, i) => {
+        if (!raw.trim()) { inner.append(el('div', { class: 'wn-ln gap' })); return; }
+        const L = wnLine(raw), row = el('div', { class: 'wn-ln' + (L.t === 'q' ? ' q' : '') + (L.t === 'imp' ? ' imp' : '') + (L.t === 'chk' && L.on ? ' done' : '') });
+        if (L.t === 'chk') {
+          const c = el('button', { type: 'button', class: 'wn-chk', role: 'checkbox', 'aria-checked': String(L.on), 'aria-label': 'Tarea' }); c.innerHTML = L.on ? svg('check', 13, 3.4) : '';
+          c.addEventListener('click', e => { e.stopPropagation(); const ls = (n.text || '').split('\n'); ls[i] = (L.on ? '[ ] ' : '[x] ') + L.tx; n.text = ls.join('\n'); n.updated = Date.now(); markWN(); renderWN(); });
+          row.append(c);
+        } else if (L.t !== 'p' && L.t !== 'q') row.append(el('span', { class: 'mk', text: L.t === 'dot' ? '•' : L.t === 'star' ? '★' : '❗' }));
+        row.append(el('span', { class: 'tx', text: L.tx })); inner.append(row);
+      });
+    }
     if (n.photos && n.photos.length) { const ps = el('div', { class: 'wn-ph' }); n.photos.slice(0, 3).forEach((src, i) => { const f = el('span', { class: 'wn-pol' }); f.style.setProperty('--pr', ((i % 2 ? 1 : -1) * (2 + i)) + 'deg'); const im = el('img', { alt: '', decoding: 'async' }); im.src = src; f.append(im); ps.append(f); }); if (n.photos.length > 3) ps.append(el('span', { class: 'wn-pmore', text: '+' + (n.photos.length - 3) })); card.append(ps); }
     if (n.stk && n.stk.length) { card.append(stkOverlay(n.stk)); card.classList.add('has-stk'); }
     const open = () => openWNote(n.id, card);
@@ -4307,12 +4361,12 @@
     const items = list.slice().sort((a, b) => (a.created || 0) - (b.created || 0));
     body.append(el('div', { class: 'wn-bdhint', text: 'Arrastra cada nota (de la chincheta 📌 en el celular) para acomodarla como quieras. Toca una nota para abrirla.' }));
     const bd = el('div', { class: 'wn-board' });
-    const CH = 230, W = body.clientWidth || 360, cols = W < 600 ? 2 : 3, cwf = Math.min(220, W * 0.44) / (W - 20);
-    items.forEach((n, i) => { if (typeof n.bx !== 'number' || n.bauto || n.bx + cwf > 1.02) { n.bx = 0.03 + (i % cols) * (cols === 2 ? 0.47 : 0.32); n.by = 18 + Math.floor(i / cols) * (CH + 10); n.bauto = true; } });
+    const W = body.clientWidth || 360, cardW = Math.min(250, Math.round(W * 0.66)), CH = Math.round(cardW * 1.15) + 16, cols = W < 600 ? 1 : 3, cwf = cardW / (W - 20);
+    items.forEach((n, i) => { if (typeof n.bx !== 'number' || n.bauto || n.bx + cwf > 1.02) { n.bx = cols === 1 ? (i % 2 ? 0.3 : 0.03) : 0.03 + (i % cols) * 0.32; n.by = 18 + Math.floor(i / cols) * (CH + 8); n.bauto = true; } });
     const fit = () => { let mx = 0; items.forEach(n => { mx = Math.max(mx, n.by + CH + 24); }); bd.style.height = Math.max(520, mx) + 'px'; };
     items.forEach(n => {
       const c = wnCard(n); c.classList.add('bd');
-      c.style.left = (n.bx * 100) + '%'; c.style.top = n.by + 'px'; c.style.zIndex = String(n.bz || 1);
+      c.style.width = cardW + 'px'; c.style.left = (n.bx * 100) + '%'; c.style.top = n.by + 'px'; c.style.zIndex = String(n.bz || 1);
       const pin = el('span', { class: 'wn-pin', 'aria-hidden': 'true', text: '📌' }); c.append(pin);
       bindBoardDrag(c, pin, n, bd, items, fit);
       bd.append(c);
@@ -4458,18 +4512,29 @@
     $('#nHead').textContent = isNew ? 'Nueva nota' : 'Editar nota';
     const w = wnWeekOf(n.date), f = ds => parseDs(ds).toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'short' }), wd = habWeekDays(0);
     $('#nWeek').textContent = 'Semana del ' + f(w);
-    $('#nTitle').value = n.title || ''; $('#nText').value = n.text || ''; $('#nDate').value = n.date;
+    $('#nTitle').value = n.title || ''; rtLoad(n); $('#nDate').value = n.date;
     renderWNPickers(); renderNPhotos(); stkClose(); stkRender(stkCtxNote());
     openModal('m-wn', { from: trigger, focus: isNew ? '#nTitle' : '#nText' });
   }
   onClose['m-wn'] = () => {
     stkClose();
     const n = wnById(openWN);
-    if (n && !(n.title || '').trim() && !(n.text || '').trim() && !(n.stk && n.stk.length) && !(n.photos && n.photos.length)) { wn.items = wn.items.filter(x => x !== n); markWN(); }
+    if (n && !(n.title || '').trim() && !(n.text || '').trim() && !/<hr/.test(n.html || '') && !(n.stk && n.stk.length) && !(n.photos && n.photos.length)) { wn.items = wn.items.filter(x => x !== n); markWN(); }
     openWN = null; wnDelArm = null; renderWN();
   };
   $('#nTitle').addEventListener('input', e => { const n = wnById(openWN); if (n) { n.title = e.target.value; n.updated = Date.now(); markWN(); } });
-  $('#nText').addEventListener('input', e => { const n = wnById(openWN); if (n) { n.text = e.target.value; n.updated = Date.now(); markWN(); } });
+  function rtLoad(n) {
+    const ed = $('#nText'); ed.replaceChildren();
+    if (typeof n.html === 'string') ed.innerHTML = rtClean(n.html);
+    else if ((n.text || '').length) (n.text || '').split('\n').forEach(l => { const d = document.createElement('div'); if (l) d.textContent = l; else d.append(document.createElement('br')); ed.append(d); });
+  }
+  $('#nText').addEventListener('input', () => {
+    const ed = $('#nText'), n = wnById(openWN); if (!n) return;
+    if (!ed.textContent && !ed.querySelector('hr')) ed.replaceChildren();
+    if (ed.textContent.length > 4000) { toast('La nota llegó al límite de texto'); }
+    n.html = rtClean(ed.innerHTML); n.text = ed.innerText.replace(/\u00a0/g, ' ').replace(/\s+$/, ''); n.updated = Date.now(); markWN();
+  });
+  $('#nText').addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
   $('#nDate').addEventListener('change', e => {
     const n = wnById(openWN); if (!n || !/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
     n.date = e.target.value; n.updated = Date.now(); markWN();
@@ -4484,21 +4549,50 @@
   });
   $('#nStkBtn').addEventListener('click', () => stkToggle(stkCtxNote));
   (function () {
-    const box = $('#nTools'), ta = $('#nText');
-    const ins = pre => {
-      const v = ta.value, s0 = ta.selectionStart, ls = v.lastIndexOf('\n', s0 - 1) + 1; let le = v.indexOf('\n', s0); if (le < 0) le = v.length;
-      const line = v.slice(ls, le), old = /^(\[( |x|X)\] |- |\* |! |> )/.exec(line), body = old ? line.slice(old[0].length) : line;
-      ta.value = v.slice(0, ls) + pre + body + v.slice(le); const pos = ls + pre.length + body.length; ta.setSelectionRange(pos, pos); ta.focus(); ta.dispatchEvent(new Event('input'));
+    const box = $('#nTools'), ed = $('#nText'); let saved = null;
+    document.addEventListener('selectionchange', () => { const sl = window.getSelection(); if (sl && sl.rangeCount) { const r = sl.getRangeAt(0); if (ed.contains(r.commonAncestorContainer)) saved = r.cloneRange(); } });
+    const sync = () => ed.dispatchEvent(new Event('input'));
+    const pick = () => { const sl = window.getSelection(); if (saved) { sl.removeAllRanges(); sl.addRange(saved); } return saved; };
+    function wrap(kind, color) {
+      const r = pick(); if (!r || r.collapsed) { toast('Primero selecciona las palabras'); return; }
+      const sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset, nodes = [], tw = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+      while (tw.nextNode()) { if (r.intersectsNode(tw.currentNode) && tw.currentNode.nodeValue.length) nodes.push(tw.currentNode); }
+      nodes.forEach(nd => {
+        let a = nd === sc ? so : 0, b = nd === ec ? eo : nd.nodeValue.length; if (b <= a) return;
+        if (b < nd.nodeValue.length) nd.splitText(b);
+        let tn = nd; if (a > 0) tn = nd.splitText(a);
+        const par = tn.parentNode, same = kind === 'hl' ? 'MARK' : 'SPAN';
+        if (par !== ed && par.tagName === same && par.classList.contains(kind) && par.childNodes.length === 1) { par.className = kind + ' ' + kind + '-' + color; return; }
+        const w = document.createElement(same.toLowerCase()); w.className = kind + ' ' + kind + '-' + color; tn.replaceWith(w); w.append(tn);
+      });
+      const sl = window.getSelection(); sl.removeAllRanges(); saved = null; sync();
+    }
+    function clearFmt() {
+      const r = pick(); if (!r) return;
+      ed.querySelectorAll('mark.hl, span.ul').forEach(w => { if (r.intersectsNode(w)) { while (w.firstChild) w.parentNode.insertBefore(w.firstChild, w); w.remove(); } });
+      sync();
+    }
+    function line(color) {
+      const r = pick(); let blk = r ? r.endContainer : null; while (blk && blk.parentNode !== ed) blk = blk.parentNode;
+      const hr = document.createElement('hr'), after = document.createElement('div'); hr.className = 'cl cl-' + color; after.append(document.createElement('br'));
+      if (blk) blk.after(hr); else ed.append(hr);
+      hr.after(after); const sl = window.getSelection(), nr = document.createRange(); nr.setStart(after, 0); nr.collapse(true); sl.removeAllRanges(); sl.addRange(nr); saved = nr.cloneRange(); sync();
+    }
+    const row = (label, kind) => {
+      const w = el('div', { class: 'rt-row' }); w.append(el('span', { class: 'rt-lb', text: label }));
+      RT_COLORS.forEach(c => {
+        const b = el('button', { type: 'button', class: 'rt-sw' + (kind === 'ul' ? ' u' : kind === 'cl' ? ' l' : ''), 'aria-label': label + ' ' + c[1].toLowerCase() });
+        b.dataset.noi18n = '1'; b.style.setProperty('--c', ({ rosa: '#F4A6C0', durazno: '#F6B98F', amarillo: '#F3DC7A', menta: '#9ED7B9', azul: '#9DB9EE', lila: '#C7B1EC' })[c[0]]);
+        if (kind === 'ul') b.textContent = 'A'; else if (kind === 'cl') b.append(document.createElement('i')); else b.textContent = 'A';
+        b.addEventListener('pointerdown', e => e.preventDefault());
+        b.addEventListener('click', () => { kind === 'cl' ? line(c[0]) : wrap(kind, c[0]); });
+        w.append(b);
+      });
+      box.append(w); return w;
     };
-    WN_TOOLS.forEach(t => { const b = el('button', { type: 'button', text: t[1] }); b.dataset.noi18n = '1'; b.addEventListener('click', () => ins(t[0])); box.append(b); });
-    ta.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-      const v = ta.value, s0 = ta.selectionStart, ls = v.lastIndexOf('\n', s0 - 1) + 1, line = v.slice(ls, s0), m = /^(\[( |x|X)\] |- |\* |! |> )/.exec(line);
-      if (!m) return; e.preventDefault();
-      if (line.length === m[0].length) { ta.value = v.slice(0, ls) + v.slice(s0); ta.setSelectionRange(ls, ls); }
-      else { const pre = m[0][0] === '[' ? '[ ] ' : m[0]; ta.value = v.slice(0, s0) + '\n' + pre + v.slice(s0); const pos = s0 + 1 + pre.length; ta.setSelectionRange(pos, pos); }
-      ta.dispatchEvent(new Event('input'));
-    });
+    row('Resaltar', 'hl'); row('Subrayar', 'ul'); row('Línea', 'cl');
+    const clr = el('button', { type: 'button', class: 'rt-clear', text: 'Quitar color' }); clr.dataset.noi18n = '1';
+    clr.addEventListener('pointerdown', e => e.preventDefault()); clr.addEventListener('click', clearFmt); box.append(clr);
   })();
   loadWN().then(() => { if (view === 'wn') renderWN(); });
   document.addEventListener('keydown', e => { if ((e.key === 'Delete' || e.key === 'Backspace') && stk.ctx && stkSelected() && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); const s = stkSelected(), a = stk.ctx.arr(); a.splice(a.indexOf(s), 1); stk.sel = null; stk.ctx.commit(); stkRender(); stkBar(); } });
