@@ -771,8 +771,8 @@
   .day.drop { outline: 3px dashed var(--accent); outline-offset: -3px; background-color: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
   /* ventanas flotantes */
   .fw-open { display: none; margin-left: auto; width: 28px; height: 28px; border-radius: 9px; align-items: center; justify-content: center; font-size: 15px; background: color-mix(in srgb, currentColor 12%, transparent); flex: none; }
-  @media (min-width: 700px) { .mp-grid .nav-btn:has(.fw-open) .fw-open { display: inline-flex; } }
-  .fwin { position: fixed; z-index: 45; display: flex; flex-direction: column; min-width: 300px; min-height: 240px; border-radius: 20px; background: var(--surface, #fff); color: var(--ink-l, var(--ink)); box-shadow: 0 18px 50px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; }
+  .mp-grid .nav-btn:has(.fw-open) .fw-open { display: inline-flex; }
+  .fwin { position: fixed; z-index: 45; display: flex; flex-direction: column; min-width: min(300px, calc(100vw - 16px)); min-height: 240px; border-radius: 20px; background: var(--surface, #fff); color: var(--ink-l, var(--ink)); box-shadow: 0 18px 50px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; }
   .fwin-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; background: var(--soft, #f3eef0); font-weight: 700; font-size: 14px; flex: none; }
   .fwin-bar:active { cursor: grabbing; }
   .fwin-bar b { flex: 1; font-weight: 700; }
@@ -1053,8 +1053,8 @@
         <button class="nav-btn" type="button" data-nav="week"><i data-ic="calendar"></i><span>Semana</span><span class="fw-open" role="button" tabindex="0" data-fw="week" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
         <button class="nav-btn" type="button" data-nav="wn"><i data-ic="note"></i><span>Weekly Notes</span><span class="fw-open" role="button" tabindex="0" data-fw="wn" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
         <button class="nav-btn" type="button" data-nav="habits"><i data-ic="check"></i><span>Hábitos</span><span class="fw-open" role="button" tabindex="0" data-fw="habits" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
-        <button class="nav-btn" type="button" data-nav="gallery"><i data-ic="image"></i><span>Galería</span></button>
-        <button class="nav-btn" type="button" data-nav="vision"><i data-ic="eye"></i><span>My Vision</span></button>
+        <button class="nav-btn" type="button" data-nav="gallery"><i data-ic="image"></i><span>Galería</span><span class="fw-open" role="button" tabindex="0" data-fw="gallery" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
+        <button class="nav-btn" type="button" data-nav="vision"><i data-ic="eye"></i><span>My Vision</span><span class="fw-open" role="button" tabindex="0" data-fw="vision" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
         <button class="nav-btn" type="button" id="profBtn"><i data-ic="user"></i><span>Mi perfil</span></button>
         <button class="nav-btn" type="button" id="setBtn"><i data-ic="sliders"></i><span>Configuración</span></button>
       </div>
@@ -1390,7 +1390,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 93</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 94</p>
   </div>
 </div>
 
@@ -2381,13 +2381,13 @@
   /* ===== Ventanas flotantes ===== */
   (function () {
     const MAP = { goals: ['#goalsSec', 'Metas', () => renderGoals()], week: ['#weekView', 'Semana', () => renderWeek()],
-      wn: ['#wnView', 'Weekly Notes', () => renderWN()], habits: ['#habitsView', 'Hábitos', () => renderHabits()] };
+      wn: ['#wnView', 'Weekly Notes', () => renderWN()], gallery: ['#galleryView', 'Galería', () => { renderGallery(); loadGallery().then(renderGallery); }], vision: ['#visionView', 'My Vision', () => renderVision()], habits: ['#habitsView', 'Hábitos', () => renderHabits()] };
     const wins = {}; let zTop = 45, n = 0;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem('time-fw') || '{}'); } catch (e) {}
     const persist = () => { try { localStorage.setItem('time-fw', JSON.stringify(saved)); } catch (e) {} };
     const clampR = r => {
       const W = innerWidth, H = innerHeight;
-      r.w = Math.max(300, Math.min(r.w, W - 16)); r.h = Math.max(240, Math.min(r.h, H - 16));
+      r.w = Math.max(Math.min(300, W - 16), Math.min(r.w, W - 16)); r.h = Math.max(240, Math.min(r.h, H - 16));
       r.x = Math.max(8 - r.w + 80, Math.min(r.x, W - 80)); r.y = Math.max(8, Math.min(r.y, H - 60));
       return r;
     };
@@ -2418,7 +2418,7 @@
       el.querySelector('b').textContent = m[1];
       const ph = document.createComment('fw-' + k); host.parentNode.insertBefore(ph, host);
       const W = innerWidth, H = innerHeight, i = n++ % 5;
-      const r = clampR(saved[k] ? { ...saved[k] } : { w: Math.min(520, W - 40), h: Math.min(640, H - 80), x: Math.max(16, W - 560 - i * 28), y: 70 + i * 28 });
+      const r = clampR(saved[k] ? { ...saved[k] } : { w: Math.min(520, W - 40), h: Math.min(640, H - 80), x: Math.max(8, W - 560 - i * 28), y: 70 + i * 28 });
       const w = { k, el, host, ph, r }; wins[k] = w;
       el.querySelector('.fwin-body').appendChild(host); host.hidden = false;
       document.body.appendChild(el); apply(w); front(w);
