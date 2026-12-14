@@ -760,6 +760,11 @@
   .tp-caret { color: var(--ink-soft); font-size: 13px; }
   .tp { margin: -4px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); }
   .tp[hidden] { display: none; }
+  .day { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .day.dragsrc { opacity: .4; }
+  .day.drop { outline: 3px dashed var(--accent); outline-offset: -3px; background-color: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+  .drag-ghost { position: fixed; z-index: 400; pointer-events: none; max-width: 190px; padding: 10px 14px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; line-height: 1.2; box-shadow: 0 12px 28px rgba(0,0,0,.3); transform: translate(-50%, -120%) rotate(-3deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (pointer: coarse) { .chk { width: 32px; height: 32px; } .tl-legend .lg { width: 16px; height: 16px; } }
   .tpc-top { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
   .tpc-disp { display: flex; align-items: center; gap: 6px; font-size: 40px; font-weight: 800; color: var(--ink); }
   .tpc-n { min-width: 70px; height: 74px; padding: 0 8px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 46px; font-weight: 800; line-height: 1; cursor: pointer; }
@@ -5348,6 +5353,60 @@
     }
     if (!body.children.length) body.append(el('p', { class: 'g-empty', text: 'Todavía no hay fotos aquí. Las fotos que agregues en tus días y en My Vision van a aparecer en esta galería.' }));
   }
+
+  /* ================= Mover una actividad a otro día arrastrando (dedo, lápiz o mouse) ================= */
+  (function () {
+    const grid = $('#grid'); let st = null, swallow = false;
+    const dayOf = n => n && n.closest ? n.closest('.day') : null;
+    function clear() {
+      if (!st) return; clearTimeout(st.lp); if (st.ghost) st.ghost.remove();
+      grid.querySelectorAll('.drop, .dragsrc').forEach(x => x.classList.remove('drop', 'dragsrc')); st = null;
+    }
+    function begin() {
+      st.active = true; st.b.classList.add('dragsrc');
+      st.ghost = el('div', { class: 'drag-ghost', text: (st.a.time ? fmtTime(st.a.time) + ' ' : '') + st.a.title }); document.body.append(st.ghost); place(st.x, st.y);
+      try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+    }
+    function place(x, y) {
+      st.ghost.style.left = x + 'px'; st.ghost.style.top = y + 'px';
+      const t = dayOf(document.elementFromPoint(x, y));
+      grid.querySelectorAll('.drop').forEach(n => { if (n !== t) n.classList.remove('drop'); });
+      if (t && t !== st.b) t.classList.add('drop');
+    }
+    grid.addEventListener('pointerdown', e => {
+      if (e.button > 0 || st) return;
+      const inner = e.target.closest && e.target.closest('.inner'), b = dayOf(inner); if (!inner || !b || inner.classList.contains('ghost')) return;
+      const d = +b.dataset.d, info = data.days[d] || {}, a = actsOn(dstr(cur.y, cur.m, d))[0];
+      if (!a || (info.text || '').trim() || catById(info.cat) || info.photo) return;     // el cuadro muestra otra cosa (nota, categoría o foto)
+      st = { a, from: d, b, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, type: e.pointerType, active: false };
+      if (e.pointerType !== 'mouse') st.lp = setTimeout(() => { if (st && !st.active) begin(); }, 380);
+    });
+    document.addEventListener('pointermove', e => {
+      if (!st) return; st.x = e.clientX; st.y = e.clientY;
+      const dist = Math.hypot(e.clientX - st.sx, e.clientY - st.sy);
+      if (!st.active) {
+        if (st.type === 'mouse') { if (dist > 6) begin(); }
+        else if (dist > 10) clear();       // se movió antes de tiempo: es un desplazamiento normal de la pantalla
+        return;
+      }
+      place(e.clientX, e.clientY);
+    });
+    document.addEventListener('touchmove', e => { if (st && st.active && e.cancelable) e.preventDefault(); }, { passive: false });
+    const finish = e => {
+      if (!st) return; if (!st.active) { clear(); return; }
+      swallow = true; setTimeout(() => { swallow = false; }, 400);
+      const t = dayOf(document.elementFromPoint(e.clientX, e.clientY)), a = st.a, from = st.from, to = t ? +t.dataset.d : null;
+      clear();
+      if (to == null || to === from) return;
+      if (a.rep) { toast('Las actividades que se repiten se cambian desde adentro: toca el día y elige Editar.'); return; }
+      a.date = dstr(cur.y, cur.m, to); saveActs(); repaintDay(from); repaintDay(to);
+      toast('Moví «' + a.title + '» al día ' + to);
+    };
+    document.addEventListener('pointerup', finish);
+    document.addEventListener('pointercancel', () => clear());
+    grid.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+    grid.addEventListener('contextmenu', e => { if (st) e.preventDefault(); });
+  })();
 
   /* ================= Inicio ================= */
   Promise.all([kvGet('prefs'), kvGet('sync-cfg'), kvGet('push-cfg'), loadActs(), loadHabits(), loadVision(), loadNotified(), loadDates()]).then(([p, sc, pc]) => {
