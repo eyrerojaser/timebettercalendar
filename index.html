@@ -2615,8 +2615,21 @@
       openFromDate(dq); return true;
     } catch (e) { return false; }
   }
+  /* Respaldo del aviso tocado: el service worker deja anotada la tarea; aquí se lee al abrir o al volver a la app */
+  const pendClear = () => { try { if (window.caches) caches.open('time-pending').then(c => c.delete('./__pending')).catch(() => {}); } catch (e) {} };
+  async function checkPending() {
+    try {
+      if (!window.caches) return;
+      const c = await caches.open('time-pending'), r = await c.match('./__pending'); if (!r) return;
+      await c.delete('./__pending');
+      const j = await r.json(); if (j && j.u && Date.now() - j.t < 5 * 60 * 1000) openFromUrl(j.u);
+    } catch (e) {}
+  }
+  window.addEventListener('pageshow', () => setTimeout(checkPending, 400));
+  window.addEventListener('focus', () => setTimeout(checkPending, 300));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(checkPending, 300); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => {
-    if (ev.data && ev.data.type === 'open-url') { const ok = openFromUrl(ev.data.url); if (ok && ev.ports && ev.ports[0]) ev.ports[0].postMessage('ok'); }
+    if (ev.data && ev.data.type === 'open-url') { pendClear(); const ok = openFromUrl(ev.data.url); if (ok && ev.ports && ev.ports[0]) ev.ports[0].postMessage('ok'); }
   });
   document.addEventListener('visibilitychange', async () => {      // al volver a esta ventana, lee el estado real guardado
     if (document.hidden) return;
@@ -5354,7 +5367,7 @@
     const qs = new URLSearchParams(location.search), dq = qs.get('d');
     if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
       const aq = qs.get('a'); if (aq && /^[\w-]{1,40}$/.test(aq)) { spotId = aq; spotTimer = setTimeout(() => { spotId = null; if (openDay != null) renderDayActs(); }, 20000); }
-      openFromDate(dq); }
+      pendClear(); openFromDate(dq); }
     else if (qs.get('add') === 'today') $('#addBtn').click();
   });
 })();

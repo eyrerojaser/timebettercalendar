@@ -1,7 +1,7 @@
 /* TIME · service worker
    Guarda la app en el dispositivo para que abra al instante y funcione sin Internet.
    Si cambias algún archivo de la app, sube el número de VERSION para que se actualice. */
-const VERSION = 'time-v86';
+const VERSION = 'time-v87';
 const ASSETS = [
   './', './index.html', './i18n.js', './ref.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/badge-96.png',
@@ -73,8 +73,10 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const target = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
-  e.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (wins) => {
+  e.waitUntil((async () => {
+    // Respaldo: se anota a qué tarea ir; la app lo lee al abrirse o al volver al frente (en iPhone la dirección a veces se pierde).
+    try { const pc = await caches.open('time-pending'); await pc.put('./__pending', new Response(JSON.stringify({ u: target, t: Date.now() }))); } catch (_) {}
+    return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (wins) => {
       const w = wins.find((c) => c.url.indexOf(self.registration.scope) === 0);
       if (w) {
         try { await w.focus(); } catch (_) {}
@@ -91,6 +93,6 @@ self.addEventListener('notificationclick', (e) => {
         return;
       }
       return self.clients.openWindow(target);
-    })
-  );
+    });
+  })());
 });
