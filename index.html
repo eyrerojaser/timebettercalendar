@@ -91,6 +91,15 @@
     --accent: var(--accent-d); --soft: var(--soft-d);
     --on-accent: #1E120D; --ok: #7BC493; --scrim: rgba(8, 4, 6, .65);
   }
+  /* El fondo elegido solo cambia el fondo de la página: el calendario y las secciones conservan los colores de la estación */
+  @media (prefers-color-scheme: light) { :root[data-bgc="1"]:not([data-theme="dark"]) :is(#calPanel, #goalsSec, #visionView, #galleryView, #habitsView, #weekView, #wnView, .sheet) {
+    color: var(--ink-l); --ink: var(--ink-l); --ink-soft: var(--ink-soft-l); --accent: var(--accent-l); --soft: var(--soft-l); --on-accent: #FFFFFF; --ok: #4E8F63; --scrim: rgba(50, 30, 24, .5);
+    --bg-a: var(--cover-fade); --surface: color-mix(in srgb, var(--cover-fade) 80%, #fff); --line: color-mix(in srgb, var(--accent-l) 18%, transparent); --panel: color-mix(in srgb, var(--surface) 55%, var(--cover-fade));
+  } }
+  :root[data-bgc="1"][data-theme="light"] :is(#calPanel, #goalsSec, #visionView, #galleryView, #habitsView, #weekView, #wnView, .sheet) {
+    color: var(--ink-l); --ink: var(--ink-l); --ink-soft: var(--ink-soft-l); --accent: var(--accent-l); --soft: var(--soft-l); --on-accent: #FFFFFF; --ok: #4E8F63; --scrim: rgba(50, 30, 24, .5);
+    --bg-a: var(--cover-fade); --surface: color-mix(in srgb, var(--cover-fade) 80%, #fff); --line: color-mix(in srgb, var(--accent-l) 18%, transparent); --panel: color-mix(in srgb, var(--surface) 55%, var(--cover-fade));
+  }
   html { scroll-padding-top: env(safe-area-inset-top, 0px); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body { background-image: linear-gradient(180deg, var(--bg-a), var(--bg-b)); background-size: auto; } }
   body::before { content: ''; position: fixed; z-index: 40; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg-a); pointer-events: none; }
