@@ -14,7 +14,7 @@
 
 import { recordCommission, cancelCommissionByPayment } from './affiliate-core.mjs';
 
-export const MAX_DEVICES = 4;
+export const MAX_DEVICES = 6;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';      // sin 0/O/1/I para no confundir al escribir
 const SESSION_OK = /^cs_(live|test)_[A-Za-z0-9]{10,250}$/;
 const DEVICE_OK = /^[A-Za-z0-9_-]{8,64}$/;
@@ -249,8 +249,8 @@ function giftMail(name, code, lang, origin) {
   const hi = en ? `Hi${first ? ' ' + first : ''}!` : `¡Hola${first ? ' ' + first : ''}!`;
   const intro = en ? 'I am giving you TIME · Better Calendar so you can try it. Here is your access code:' : 'Te regalo TIME · Better Calendar para que lo pruebes. Este es tu código de acceso:';
   const how = en
-    ? 'Open the app, enter this code once and you are in. It works on up to 4 devices.'
-    : 'Abre la app, escribe este código una vez y listo. Funciona en hasta 4 dispositivos.';
+    ? 'Open the app, enter this code once and you are in. It works on up to 6 devices.'
+    : 'Abre la app, escribe este código una vez y listo. Funciona en hasta 6 dispositivos.';
   const link = origin ? `${origin}/?code=${code}` : '';
   const linkTxt = en ? 'Or open this link to activate it automatically:' : 'O abre este enlace para activarla automáticamente:';
   const text = `${hi}\n\n${intro}\n\n${pc}\n\n${how}${link ? `\n\n${linkTxt}\n${link}` : ''}\n\nEyre Digital Studio`;
@@ -265,8 +265,8 @@ function recoveryMail(codes, lang, origin) {
   const subject = en ? 'Your TIME · Better Calendar code' : 'Tu código de TIME · Better Calendar';
   const intro = en ? 'Here is your purchase code for TIME · Better Calendar:' : 'Este es tu código de compra de TIME · Better Calendar:';
   const how = en
-    ? 'Open the app, enter this code once and you are in. It works on up to 4 devices. If you did not ask for this email, you can ignore it.'
-    : 'Abre la app, escribe este código una vez y listo. Funciona en hasta 4 dispositivos. Si tú no pediste este correo, puedes ignorarlo.';
+    ? 'Open the app, enter this code once and you are in. It works on up to 6 devices. If you did not ask for this email, you can ignore it.'
+    : 'Abre la app, escribe este código una vez y listo. Funciona en hasta 6 dispositivos. Si tú no pediste este correo, puedes ignorarlo.';
   const link = origin ? `${origin}/?code=${codes[0]}` : '';
   const linkTxt = en ? 'Or open this link to activate it automatically:' : 'O abre este enlace para activarla automáticamente:';
   const text = `${intro}\n\n${list.join('\n')}\n\n${how}${link ? `\n\n${linkTxt}\n${link}` : ''}\n\nEyre Digital Studio`;
