@@ -392,7 +392,9 @@
   .hab-card { position: relative; }
   .hab-grip { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; display: grid; place-items: center; font-size: 17px; font-weight: 800; letter-spacing: -2px; color: var(--ink-soft); opacity: .55; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 2; }
   .sorting { position: relative; z-index: 50; box-shadow: 0 16px 34px rgba(40,20,30,.3); transform-origin: center; opacity: .96; cursor: grabbing; transition: none !important; }
-  .chip, .hab-card { -webkit-touch-callout: none; }
+  .chip, .hab-card, .chip *, .hab-card * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .chip { -webkit-tap-highlight-color: transparent; }
+  .chips .sorting { outline: 3px solid var(--accent); }
   .hab-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
   .hab-ring { flex: none; color: var(--ink); }
   .hab-info { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; border: 0; background: none; cursor: pointer; padding: 0; }
@@ -1377,7 +1379,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 91</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 92</p>
   </div>
 </div>
 
@@ -5425,7 +5427,7 @@
     const items = () => [...box.querySelectorAll(itemSel)];
     function clear() { if (!st) return; clearTimeout(st.lp); clearInterval(loop); if (st.it) { st.it.classList.remove('sorting'); st.it.style.transform = ''; } st = null; }
     function place() {
-      const it = st.it; it.style.transform = '';
+      const it = st.it; it.style.transform = 'none';
       let r = it.getBoundingClientRect();
       const others = items().filter(x => x !== it);
       let best = null, bd = 1e9;
@@ -5436,7 +5438,7 @@
         if (before && idxI !== idxO - 1) best.o.before(it); else if (!before && idxI !== idxO + 1) best.o.after(it);
         r = it.getBoundingClientRect();
       }
-      it.style.transform = 'translate(' + (st.x - st.gx - r.left) + 'px,' + (st.y - st.gy - r.top) + 'px)';
+      it.style.transform = 'translate(' + (st.x - st.gx - r.left) + 'px,' + (st.y - st.gy - r.top) + 'px) scale(1.1)';
     }
     function begin() {
       st.active = true; const r = st.it.getBoundingClientRect(); st.gx = st.x - r.left; st.gy = st.y - r.top; st.it.classList.add('sorting');
