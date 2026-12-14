@@ -187,7 +187,8 @@
   .hero-nav { position: absolute; z-index: 4; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; color: var(--ink); background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: 0 4px 14px rgba(0,0,0,.2); }
   .hero-nav.prev { left: 10px; }
   .hero-nav.next { right: 10px; }
-  .cover-acts { position: absolute; z-index: 4; left: 10px; top: 10px; display: flex; gap: 6px; }
+  .cover-acts { display: none !important; }
+  .cover-acts-old { position: absolute; z-index: 4; left: 10px; top: 10px; display: flex; gap: 6px; }
   .cover-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 99px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--surface) 92%, transparent); }
 
   /* ============ Panel: metas + calendario ============ */
@@ -1837,7 +1838,7 @@
     });
     // portada
     const hb = $('#heroBg'); hb.replaceChildren();
-    const photo = (prefs.hero || {})[s];
+    const photo = null;   // la portada cambia sola con el mes; ya no se sube foto propia
     if (photo) { const im = el('img', { class: 'hero-photo', alt: '' }); im.src = photo; hb.append(im); }
     else hb.innerHTML = ART[s]();
     $('#coverDel').hidden = !photo;
