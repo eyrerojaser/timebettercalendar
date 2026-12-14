@@ -70,7 +70,7 @@
     'El otoño me recuerda que soltar también es crecer.': 'Autumn reminds me that letting go is also growing.',
     'El invierno me recuerda que descansar también es avanzar.': 'Winter reminds me that resting is also moving forward.',
     // ---- Metas ----
-    'Agrega tu primera meta': 'Add your first goal', 'Nueva meta': 'New goal', 'Escribe tu meta': 'Write your goal',
+    'Agrega tu primera meta': 'Add your first goal', 'Nueva meta': 'New goal', 'metas cumplidas': 'goals done', 'Escribe tu meta': 'Write your goal',
     'Ya tienes el máximo de metas este mes': "You've reached the goal limit for this month",
     'Foto de la meta': 'Goal photo', 'Eliminar meta': 'Delete goal', 'Marcar como cumplida': 'Mark as done', 'Meta cumplida': 'Goal done',
     '¿Qué quieres lograr?': 'What do you want to achieve?', 'Escribe lo que quieres lograr. Una cosa por línea.': 'Write what you want to achieve. One thing per line.',

@@ -211,6 +211,29 @@
   .gphoto { flex: none; width: 36%; height: 100%; position: relative; }
   .gphoto img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
   .gphoto.empty { display: grid; place-items: center; color: var(--accent); opacity: .35; }
+  /* Metas: tarjetas grandes en cuadrícula, con foto arriba y el texto debajo */
+  .goals-sec .goals-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; padding: 0; }
+  @media (min-width: 700px) { .goals-sec .goals-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+  .goals-sec .gcard { flex: none; max-width: none; height: auto; aspect-ratio: 4 / 5; padding: 0; flex-direction: column; align-items: stretch; gap: 0; border-radius: 22px; box-shadow: 0 6px 18px rgba(60,30,40,.08); transition: transform .15s ease, box-shadow .15s ease; }
+  @media (min-width: 700px) { .goals-sec .gcard { aspect-ratio: 5 / 4; } }
+  @media (hover: hover) { .goals-sec .gcard:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(60,30,40,.14); } }
+  .goals-sec .gphoto { order: 1; width: 100%; height: 56%; flex: none; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+  .goals-sec .gphoto img { -webkit-mask-image: none; mask-image: none; }
+  .goals-sec .gphoto.empty { opacity: 1; color: color-mix(in srgb, var(--accent) 55%, transparent); }
+  .goals-sec .gphoto.empty svg { width: 56px; height: 56px; }
+  .goals-sec .gtext { order: 2; flex: 1; padding: 10px 14px 12px; font-size: clamp(21px, 5.6vw, 26px); line-height: 1.05; display: flex; align-items: center; }
+  @media (min-width: 700px) { .goals-sec .gtext { font-size: 28px; padding: 12px 18px 14px; } }
+  .goals-sec .gtext > * { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .goals-sec .gnum { position: absolute; z-index: 3; top: 10px; left: 10px; width: 32px; height: 32px; font-size: 16px; box-shadow: 0 0 0 3px var(--surface), 0 3px 8px rgba(0,0,0,.2); }
+  .goals-sec .gcard.done .gtext { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .goals-sec .gcard.add { order: 9; aspect-ratio: auto; min-height: 120px; grid-column: 1 / -1; justify-content: center; align-items: center; gap: 8px; box-shadow: none; font-size: 16px; }
+  .goals-sec .gcard.add svg { width: 34px; height: 34px; }
+  .gprog { display: flex; align-items: center; gap: 12px; margin: 0 2px 16px; }
+  .gprog[hidden] { display: none; }
+  .gprog-t { flex: none; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+  .gprog-t b { color: var(--accent); font-size: 18px; font-weight: 800; }
+  .gprog-bar { flex: 1; height: 10px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+  .gprog-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .4s ease; }
   .gcard.add { flex-direction: column; justify-content: center; gap: 6px; padding: 0 12px; border: 2px dashed var(--accent); background: transparent; color: var(--accent); font-weight: 800; font-size: 14px; text-align: center; }
 
   .wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 16px 0 8px; padding: 9px 4px; border-radius: 99px; background: var(--soft); text-align: center; font-size: clamp(10px, 2.7vw, 14px); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); scroll-margin-top: 12px; }
@@ -1037,6 +1060,7 @@
       <h2 class="sec-title" id="goalsHead"><span class="sec-ico" id="goalIco"></span>Mis metas de este mes</h2>
       <p class="dream" aria-hidden="true">Sueña · Planifica · Hazlo</p>
     </div>
+    <div class="gprog" id="gProg" hidden><span class="gprog-t"><b id="gProgN">0 / 0</b> <span>metas cumplidas</span></span><div class="gprog-bar"><i id="gProgBar"></i></div></div>
     <div class="goals-row" id="goals"></div>
   </section>
 
@@ -1872,6 +1896,7 @@
   /* ================= Render: metas ================= */
   function renderGoals() {
     const row = $('#goals'); row.replaceChildren();
+    { const tot = data.goals.length, dn = data.goals.filter(g => g.done).length; $('#gProg').hidden = !tot; $('#gProgN').textContent = dn + ' / ' + tot; $('#gProgBar').style.width = (tot ? Math.round(dn / tot * 100) : 0) + '%'; }
     data.goals.forEach((g, i) => {
       const c = el('button', { class: 'gcard' + (g.done ? ' done' : ''), type: 'button', 'aria-label': 'Meta ' + (i + 1) + ': ' + (g.text || 'sin título') });
       const n = el('span', { class: 'gnum' });
