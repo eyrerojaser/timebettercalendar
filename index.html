@@ -780,6 +780,20 @@
   .fwin-body { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 10px; }
   .fwin-body > * { margin-top: 0 !important; max-width: 100% !important; width: auto; }
   .fwin-rz { position: absolute; right: 0; bottom: 0; width: 34px; height: 34px; cursor: nwse-resize; touch-action: none; display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px 7px; font-size: 16px; opacity: .6; user-select: none; }
+  .priv-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; padding: 10px 12px; border-radius: 14px; background: var(--soft); font-size: 14px; cursor: pointer; }
+  .priv-row input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+  .shdots { position: absolute; right: 6px; bottom: 6px; display: flex; gap: 3px; pointer-events: none; z-index: 2; }
+  .shdots i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff; }
+  #dShared:not(:empty) { margin-top: 12px; }
+  .sh-head2 { font-size: 13px; font-weight: 700; margin: 10px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .sh-head2 i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .sh-row { display: flex; gap: 10px; align-items: baseline; padding: 9px 12px; border-radius: 14px; background: var(--soft); margin-bottom: 6px; border-left: 4px solid var(--c, var(--accent)); font-size: 14px; }
+  .sh-row .t { font-weight: 700; min-width: 70px; font-size: 13px; }
+  .sh-fol { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--soft); margin-top: 8px; font-size: 14px; }
+  .sh-fol .dot { width: 22px; height: 22px; border-radius: 50%; border: 0; flex: none; cursor: pointer; }
+  .sh-fol b { flex: 1; font-weight: 700; word-break: break-word; }
+  .sh-fol small { display: block; font-weight: 400; opacity: .7; }
+  .sh-fol button.rm { all: unset; cursor: pointer; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, currentColor 10%, transparent); font-size: 13px; }
   .drag-ghost { position: fixed; z-index: 400; pointer-events: none; max-width: 190px; padding: 10px 14px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; line-height: 1.2; box-shadow: 0 12px 28px rgba(0,0,0,.3); transform: translate(-50%, -120%) rotate(-3deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (pointer: coarse) { .chk { width: 32px; height: 32px; } .tl-legend .lg { width: 16px; height: 16px; } }
   .tpc-top { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
@@ -1201,6 +1215,7 @@
     </div>
     <p class="lbl" style="margin:4px 0 8px">⏰ Actividades con hora</p>
     <div class="acts" id="dActs"></div>
+    <div id="dShared"></div>
     <button class="ghost-btn add-act" id="dActAdd" type="button"><i data-ic="plus"></i>Agregar actividad</button>
     <button class="ghost-btn" id="dHours" type="button"><i data-ic="calendar"></i>Ver mi día por horas</button>
 
@@ -1351,6 +1366,26 @@
       </div>
     </div>
 
+    <div id="shareSec">
+      <p class="lbl sec-gap">Compartir mi calendario</p>
+      <p class="hint" id="shHint"></p>
+      <div id="shOff" hidden>
+        <input class="field" id="shName" type="text" autocomplete="off" maxlength="30" placeholder="Tu nombre (así te verán)">
+        <button class="done-btn solid" id="shStart" type="button" style="margin-top:0">Compartir mi calendario</button>
+      </div>
+      <div id="shOn" hidden>
+        <div class="codebox"><code id="shCode"></code><button type="button" id="shCopy">Copiar</button></div>
+        <div class="seg">
+          <button type="button" id="shNew">Cambiar código</button>
+          <button type="button" id="shStop">Dejar de compartir</button>
+        </div>
+      </div>
+      <p class="lbl sec-gap">Ver el calendario de otra persona</p>
+      <input class="field" id="shIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Pega el código que te mandaron">
+      <button class="done-btn solid" id="shAdd" type="button" style="margin-top:0">Agregar</button>
+      <div id="shList"></div>
+    </div>
+
     <div id="demoSec" hidden>
       <p class="lbl sec-gap">Mes de ejemplo</p>
       <p class="hint">Llenamos este mes con datos de ejemplo para que veas cómo funciona. Cuando quieras, bórralo: se borran solo los datos de ejemplo, no lo que tú agregues nuevo.</p>
@@ -1390,7 +1425,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 94</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 95</p>
   </div>
 </div>
 
@@ -1447,6 +1482,7 @@
     <div class="catpick" id="aRep" role="radiogroup" aria-label="Repetir"></div>
     <div class="acolors" id="aRepDays" role="group" aria-label="Días de la semana" hidden></div>
     <div id="aUntilBox" hidden><label class="lbl" for="aUntil">Hasta (opcional)</label><input class="field" id="aUntil" type="date"></div>
+    <label class="priv-row" id="aPrivBox" hidden><input type="checkbox" id="aPriv"><span>🔒 Privada: no se muestra a quien comparte mi calendario</span></label>
     <p class="hint" id="aRepHint" hidden>Los cambios y la eliminación se aplican a toda la serie.</p>
     <p class="lbl">Color</p>
     <div class="acolors" id="aColor" role="radiogroup" aria-label="Color de la cita"></div>
@@ -1761,7 +1797,7 @@
     prefsDirty = false;
     return kvSet('prefs', prefs).then(ok => { if (!ok) persistent = false; setStatus('saved'); scheduleSync(); });
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); flushPrefs(); flushVision(); flushWN(); } else { scheduleSync(600); localTick(); schedulePushSync(1500); if (leadPending) sendLead(leadPending); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); flushPrefs(); flushVision(); flushWN(); } else { scheduleSync(600); localTick(); schedulePushSync(1500); } });
   window.addEventListener('pagehide', () => { flush(); flushPrefs(); flushVision(); flushWN(); });
   window.addEventListener('online', () => { scheduleSync(600); schedulePushSync(800); });
 
@@ -2043,6 +2079,7 @@
   }
   function paintDay(b, d, pop) {
     paintDay0(b, d, pop);
+    if (window.shareDots) window.shareDots(b, d);
     if (!b.classList.contains('today')) return;
     renderGreet();
     try {
@@ -2224,7 +2261,7 @@
     $('#dDow').textContent = DOW_FULL[new Date(cur.y, cur.m, d).getDay()];
     $('#dDate').textContent = d + ' de ' + MONTHS[cur.m];
     $('#dText').value = (data.days[d] && data.days[d].text) || '';
-    renderDayPhoto(); renderCatPick(); renderDayPaper(); updateDoneBtn(); renderDayActs(); renderDaySpecials(); stkShowDay();
+    renderDayPhoto(); renderCatPick(); renderDayPaper(); updateDoneBtn(); renderDayActs(); renderDaySpecials(); stkShowDay(); if (window.shareDay) window.shareDay(d);
     openModal('m-day', { from: trigger, focus: '#dText' });
   }
   onClose['m-day'] = () => { stkClose(); openDay = null; spotId = null; clearTimeout(spotTimer); };
@@ -2318,7 +2355,7 @@
   function openSettings(from, focus, mode) {
     $('#grpProf').hidden = mode === 'set'; $('#grpSet').hidden = mode === 'prof';
     $('#sTitle').textContent = mode === 'prof' ? 'Mi perfil' : 'Configuración';
-    $('#sName').value = prefs.name || ''; $('#sPhrase').value = prefs.phrase || ''; syncSeg(); renderSync(); checkSync(); renderRem();
+    $('#sName').value = prefs.name || ''; $('#sPhrase').value = prefs.phrase || ''; syncSeg(); renderSync(); checkSync(); renderRem(); if (window.shareRender) window.shareRender();
     openModal('m-set', { from: from, focus: focus || undefined });
   }
   $('#profBtn').addEventListener('click', e => openSettings(e.currentTarget, '#sName', 'prof'));
@@ -2634,7 +2671,7 @@
         if (prefs.season && !SEASONS[prefs.season]) prefs.season = null;
         renderTheme(); renderChips(); syncSeg();
       }
-      if (refreshActs) { await loadActs(); schedulePushSync(); }
+      if (refreshActs) { await loadActs(); schedulePushSync(); if (window.sharePublish) window.sharePublish(); }
       if (refreshVis) { await loadVision(); renderVision(); }
       if (refresh || refreshPrefs || refreshActs) await showMonth();
       { const st = await kvGet('sync-cfg'); if (!st || st.code !== syncCfg.code) { syncCfg = st && st.code ? st : null; syncMsg = ''; renderSync(); return false; } }
@@ -2700,6 +2737,137 @@
     catch (e) { toast('Selecciona el código y cópialo'); }
   });
   setInterval(() => { if (syncCfg && !document.hidden) syncNow(); }, 120000);
+
+  /* ===== Compartir mi calendario (solo ver) ===== */
+  (function () {
+    const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', PAL = ['#4f7fd1', '#3f9a6c', '#c9822b', '#8a5bc4', '#d1507a'];
+    let own = null, fol = [], avail = false, pubT = null, busy = false, msg = '';
+    const gen = () => { const a = new Uint32Array(24); crypto.getRandomValues(a); return Array.from(a, x => ALPHA[x % ALPHA.length]).join(''); };
+    const norm = t => (t || '').toUpperCase().replace(/[^A-Z2-9]/g, '');
+    const fmt = c => (c.match(/.{1,4}/g) || []).join('-');
+    async function call(method, v, o, body) {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 30000);
+      try {
+        const h = { 'x-share-view': v, 'content-type': 'application/json' }; if (o) h['x-share-own'] = o;
+        return await fetch('/api/share', { method, cache: 'no-store', signal: ac.signal, headers: h, body: body ? JSON.stringify(body) : undefined });
+      } finally { clearTimeout(to); }
+    }
+    function collect() {
+      const out = [], t0 = new Date(); t0.setHours(0, 0, 0, 0); t0.setDate(t0.getDate() - 30);
+      for (let i = 0; i < 430 && out.length < 4000; i++) {
+        const d = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i), ds = dstr(d.getFullYear(), d.getMonth(), d.getDate());
+        actsOn(ds).forEach(a => { if (!a.priv) out.push({ d: ds, t: a.title, m: a.time || '', n: a.dur || 0, c: (a.color && actColorHex(a.color)) || '' }); });
+      }
+      return out;
+    }
+    async function publish() {
+      if (!own || busy) return; busy = true;
+      try {
+        const r = await call('PUT', own.v, own.o, { name: own.name || prefs.name || '', items: collect() });
+        msg = r.ok ? 'Compartiendo. Se actualiza solo.' : r.status === 403 ? 'Este código ya no es tuyo. Cámbialo.' : 'No se pudo actualizar. Se reintenta.';
+        if (!r.ok && r.status !== 403) { clearTimeout(pubT); pubT = setTimeout(publish, 30000); }
+      } catch (e) { msg = 'Sin conexión. Se actualiza al volver.'; clearTimeout(pubT); pubT = setTimeout(publish, 30000); }
+      busy = false; render();
+    }
+    window.sharePublish = () => { if (!own) return; clearTimeout(pubT); pubT = setTimeout(publish, 4000); };
+    window.shareOn = () => !!own;
+    const idxOf = f => { f.idx = {}; (f.items || []).forEach(i => { (f.idx[i.d] = f.idx[i.d] || []).push(i); }); };
+    const saveFol = () => kvSet('share-follow', fol.map(f => ({ v: f.v, name: f.name, color: f.color, items: f.items, u: f.u, gone: f.gone })));
+    const repaint = () => { document.querySelectorAll('.day[data-d]').forEach(b => { try { paintDay(b, +b.dataset.d, false); } catch (e) {} }); };
+    async function refresh() {
+      if (!fol.length) return;
+      let ch = false;
+      for (const f of fol) {
+        try {
+          const r = await call('GET', f.v);
+          if (r.status === 404) { if (!f.gone) { f.gone = true; ch = true; } continue; }
+          if (!r.ok) continue;
+          const j = await r.json();
+          if (f.u !== j.u || f.gone) { f.items = j.items || []; f.u = j.u; f.gone = false; if (j.name) f.name = j.name; idxOf(f); ch = true; }
+        } catch (e) { /* sin conexión: se queda lo último que vimos */ }
+      }
+      if (ch) { saveFol(); repaint(); render(); if (openDay != null && window.shareDay) window.shareDay(openDay); }
+    }
+    window.shareDots = (b, d) => {
+      if (!fol.length) return;
+      const ds = dstr(cur.y, cur.m, d), cs = fol.filter(f => f.idx && f.idx[ds] && !f.gone).map(f => f.color).slice(0, 4);
+      if (!cs.length) return;
+      const w = el('span', { class: 'shdots', 'aria-hidden': 'true' }); cs.forEach(c => { const i = el('i'); i.style.background = c; w.append(i); }); b.append(w);
+    };
+    window.shareDay = d => {
+      const box = $('#dShared'); if (!box) return; box.replaceChildren();
+      const ds = dstr(cur.y, cur.m, d);
+      fol.forEach(f => {
+        const l = f.idx && f.idx[ds]; if (!l || !l.length || f.gone) return;
+        const h = el('p', { class: 'sh-head2' }); const dot = el('i'); dot.style.background = f.color; h.append(dot, document.createTextNode('Calendario de ' + (f.name || 'otra persona'))); box.append(h);
+        l.slice().sort((a, b) => (a.m || '99:99').localeCompare(b.m || '99:99')).forEach(i => {
+          const r = el('div', { class: 'sh-row' }); r.style.setProperty('--c', i.c || f.color);
+          r.append(el('span', { class: 't', text: i.m ? fmtTime(i.m) + (i.n ? ' – ' + fmtTime(endTimeOf({ time: i.m, dur: i.n })) : '') : 'Todo el día' }), el('span', { text: i.t })); box.append(r);
+        });
+      });
+    };
+    function render() {
+      const sec = $('#shareSec'); if (!sec) return;
+      sec.hidden = !avail;
+      $('#shOff').hidden = !!own; $('#shOn').hidden = !own;
+      $('#shHint').textContent = own ? (msg || 'Compartiendo') + '. Manda este código a quien quieras. Solo pueden ver, no cambiar. Marca una actividad como privada para que no se vea.' : 'Deja que tu esposo, tu hijo o quien tú quieras vea tu calendario. Solo ven, no pueden cambiar nada, y tú decides qué actividades son privadas.';
+      if (own) { const g = fmt(own.v).split('-'); $('#shCode').textContent = g.slice(0, 3).join('-') + '\n' + g.slice(3).join('-'); }
+      const box = $('#shList'); box.replaceChildren();
+      fol.forEach(f => {
+        const r = el('div', { class: 'sh-fol' });
+        const dot = el('button', { class: 'dot', type: 'button', 'aria-label': 'Cambiar color' }); dot.style.background = f.color;
+        dot.addEventListener('click', () => { f.color = PAL[(PAL.indexOf(f.color) + 1) % PAL.length]; saveFol(); repaint(); render(); });
+        const nm = el('b', { text: f.name || 'Calendario compartido' });
+        if (f.gone) nm.append(el('small', { text: 'Ya no se comparte' })); else if (!f.u) nm.append(el('small', { text: 'Buscando…' }));
+        const rm = el('button', { class: 'rm', type: 'button', text: 'Quitar' });
+        rm.addEventListener('click', () => { fol = fol.filter(x => x !== f); saveFol(); repaint(); render(); });
+        r.append(dot, nm, rm); box.append(r);
+      });
+    }
+    window.shareRender = () => { $('#shName').value = $('#shName').value || prefs.name || ''; render(); refresh(); };
+    window.shareInit = async () => {
+      const [o, f] = await Promise.all([kvGet('share-own'), kvGet('share-follow')]);
+      if (o && o.v && o.o) own = o;
+      fol = Array.isArray(f) ? f.filter(x => x && x.v) : []; fol.forEach(idxOf);
+      try { const r = await fetch('/api/share?ping=1', { headers: { 'x-share-view': 'X' }, cache: 'no-store' }); const j = r.ok ? await r.json() : null; avail = !!(j && j.ok && window.crypto && crypto.subtle); } catch (e) { avail = false; }
+      render(); repaint();
+      if (own) publish();
+      refresh();
+    };
+    $('#shStart').addEventListener('click', async () => {
+      const name = $('#shName').value.trim() || prefs.name || '';
+      if (!name) { toast('Escribe tu nombre'); $('#shName').focus(); return; }
+      own = { v: gen(), o: gen(), name: name }; await kvSet('share-own', own);
+      msg = 'Publicando…'; render(); publish(); toast('Listo. Copia el código y mándalo');
+    });
+    $('#shCopy').addEventListener('click', async () => {
+      const t = 'Te comparto mi calendario de TIME. En TIME ve a Menú → Configuración → "Ver el calendario de otra persona" y pega este código:\n' + fmt(own.v);
+      try { await navigator.clipboard.writeText(t); toast('Copiado. Pégalo en WhatsApp'); } catch (e) { toast('Selecciona el código y cópialo'); }
+    });
+    async function stop() { if (!own) return; try { await call('DELETE', own.v, own.o); } catch (e) {} clearTimeout(pubT); }
+    $('#shStop').addEventListener('click', async () => { await stop(); own = null; await kvSet('share-own', null); render(); toast('Dejaste de compartir'); });
+    $('#shNew').addEventListener('click', async () => {
+      const name = own.name; await stop(); own = { v: gen(), o: gen(), name: name }; await kvSet('share-own', own);
+      msg = 'Código nuevo. El anterior ya no funciona.'; render(); publish(); toast('Código nuevo');
+    });
+    $('#shAdd').addEventListener('click', async () => {
+      const c = norm($('#shIn').value);
+      if (c.length !== 24) { toast('El código tiene 24 letras y números'); return; }
+      if (own && own.v === c) { toast('Ese es tu propio código'); return; }
+      if (fol.some(f => f.v === c)) { toast('Ya la tienes agregada'); return; }
+      if (fol.length >= 5) { toast('Puedes ver hasta 5 calendarios'); return; }
+      try {
+        const r = await call('GET', c);
+        if (r.status === 404) { toast('Ese código no existe o ya no se comparte'); return; }
+        if (!r.ok) { toast('No se pudo. Intenta de nuevo'); return; }
+        const j = await r.json();
+        const f = { v: c, name: j.name || '', color: PAL.find(x => !fol.some(y => y.color === x)) || PAL[0], items: j.items || [], u: j.u }; idxOf(f);
+        fol.push(f); await saveFol(); $('#shIn').value = ''; render(); repaint(); toast('Calendario agregado');
+      } catch (e) { toast('Sin conexión. Intenta de nuevo'); }
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    setInterval(() => { if (!document.hidden) refresh(); }, 300000);
+  })();
   /* Notificación tocada con la app ya abierta: abre ese día y resalta la tarea */
   function openFromUrl(u) {
     try {
@@ -2859,7 +3027,7 @@
     reindexActs();
   }
   function saveActs() {
-    actsRec._u = Date.now(); reindexActs(); setStatus('saving'); if (view === 'week') renderWeek();
+    actsRec._u = Date.now(); reindexActs(); setStatus('saving'); if (view === 'week') renderWeek(); if (window.sharePublish) window.sharePublish();
     kvSet('acts', actsRec).then(ok => { if (!ok) persistent = false; setStatus('saved'); scheduleSync(); });
     schedulePushSync();
   }
@@ -3074,6 +3242,7 @@
     actColorId = a ? (a.color || null) : null; actIconId = a ? (a.icon || null) : null;
     actIconTab = null; actIconTabAuto = true;
     actDur = a ? (a.dur || null) : null; actRep = a && a.rep ? a.rep.t : 'none'; actRepDays = a && a.rep && a.rep.days ? a.rep.days.slice() : []; $('#aUntil').value = a && a.rep && a.rep.until ? a.rep.until : '';
+    $('#aPriv').checked = !!(a && a.priv); $('#aPrivBox').hidden = !(window.shareOn && window.shareOn());
     $('#aDel').hidden = !a; $('#aDelTxt').textContent = 'Eliminar actividad';
     renderRemindPick(); renderActColors(); renderActIcons(); renderDurRep();
     openModal('m-act', { from: o.from, focus: '#aTitle' });
@@ -3095,6 +3264,7 @@
     if (a) { Object.assign(a, { title: title, date: date, time: time, remind: remind, color: actColorId, icon: actIconId, dur: dur }); }
     else { a = { id: uid(), title: title, date: date, time: time, remind: remind, color: actColorId, icon: actIconId, dur: dur, done: false, created: Date.now() }; actsRec.list.push(a); }
     if (repObj) a.rep = repObj; else { delete a.rep; delete a.doneOn; delete a.skip; }
+    if ($('#aPriv').checked) a.priv = true; else delete a.priv;
     saveActs(); renderCalendar(); closeModal();
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';
     toast(remind != null && perm !== 'granted' ? 'Actividad guardada. Activa las notificaciones para recibir el aviso.' : 'Actividad guardada');
@@ -5568,6 +5738,7 @@
   }).then(() => {
     setStatus('saved');
     if (syncCfg) { syncAvail = true; syncNow(); }
+    if (window.shareInit) window.shareInit();
     initGate();
     localTick();
     checkPush().then(() => { if (notifOK() && Notification.permission === 'granted') pushConnect(); renderRem(); });
