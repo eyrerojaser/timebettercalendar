@@ -5,6 +5,27 @@
 (function () {
   'use strict';
   var EN = {
+    'Compartir mi calendario': 'Share my calendar',
+    'Deja que tu esposo, tu hijo o quien tú quieras vea tu calendario. Solo ven, no pueden cambiar nada, y tú decides qué actividades son privadas.': 'Let your spouse, your child or anyone you choose see your calendar. They can only view it, not change anything, and you decide which activities are private.',
+    'Cambiar código': 'Change code',
+    'Dejar de compartir': 'Stop sharing',
+    'Ver el calendario de otra persona': "View someone else's calendar",
+    'Pega el código que te mandaron': 'Paste the code you were sent',
+    'Agregar': 'Add',
+    'Quitar': 'Remove',
+    'Tu nombre (así te verán)': 'Your name (how they will see you)',
+    'Traer mi Google, Apple o Samsung Calendar': 'Bring in my Google, Apple or Samsung Calendar',
+    'Pega el enlace de tu calendario, o sube el archivo .ics. Tus citas aparecen aquí en otro color, solo para ver.': 'Paste your calendar link, or upload the .ics file. Your events show up here in another color, view-only.',
+    'Pega el enlace de tu calendario': 'Paste your calendar link',
+    'Agregar enlace': 'Add link',
+    'Subir un archivo .ics': 'Upload an .ics file',
+    '¿Dónde encuentro el enlace?': 'Where do I find the link?',
+    '🔒 Privada: no se muestra a quien comparte mi calendario': '🔒 Private: hidden from people I share my calendar with',
+    'Importado · se actualiza solo': 'Imported · updates automatically',
+    'Importado de archivo': 'Imported from file',
+    'Ya no se comparte': 'No longer shared',
+    'Calendario importado': 'Imported calendar',
+    'Calendario compartido': 'Shared calendar',
     // ---- Pantalla de código y marca ----
     'Ej. Crecer en tecnología': 'e.g. Grow in tech',
     'Todavía no hay fotos aquí. Las fotos que agregues en tus días y en My Vision van a aparecer en esta galería.': 'No photos here yet. The photos you add to your days and to My Vision will appear in this gallery.',

@@ -794,6 +794,9 @@
   .sh-fol b { flex: 1; font-weight: 700; word-break: break-word; }
   .sh-fol small { display: block; font-weight: 400; opacity: .7; }
   .sh-fol button.rm { all: unset; cursor: pointer; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, currentColor 10%, transparent); font-size: 13px; }
+  .ics-help { margin-top: 10px; padding: 10px 14px; border-radius: 14px; background: var(--soft); font-size: 13.5px; line-height: 1.5; }
+  .ics-help summary { cursor: pointer; font-weight: 700; }
+  .ics-help p { margin: 8px 0 0; }
   .drag-ghost { position: fixed; z-index: 400; pointer-events: none; max-width: 190px; padding: 10px 14px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; line-height: 1.2; box-shadow: 0 12px 28px rgba(0,0,0,.3); transform: translate(-50%, -120%) rotate(-3deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (pointer: coarse) { .chk { width: 32px; height: 32px; } .tl-legend .lg { width: 16px; height: 16px; } }
   .tpc-top { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
@@ -1384,6 +1387,20 @@
       <input class="field" id="shIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Pega el código que te mandaron">
       <button class="done-btn solid" id="shAdd" type="button" style="margin-top:0">Agregar</button>
       <div id="shList"></div>
+      <p class="lbl sec-gap">Traer mi Google, Apple o Samsung Calendar</p>
+      <p class="hint">Pega el enlace de tu calendario, o sube el archivo .ics. Tus citas aparecen aquí en otro color, solo para ver.</p>
+      <input class="field" id="icsUrl" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega el enlace de tu calendario">
+      <button class="done-btn solid" id="icsAdd" type="button" style="margin-top:0">Agregar enlace</button>
+      <button class="ghost-btn" id="icsFileBtn" type="button">Subir un archivo .ics</button>
+      <input type="file" id="icsFile" accept=".ics,text/calendar" hidden>
+      <details class="ics-help">
+        <summary>¿Dónde encuentro el enlace?</summary>
+        <p><b>Google Calendar</b> (también Samsung, si usas tu cuenta de Google): abre calendar.google.com en una computadora. Toca ⚙ → Configuración. A la izquierda elige tu calendario → "Integrar el calendario" → copia la "Dirección secreta en formato iCal".</p>
+        <p><b>iPhone o iCloud:</b> entra a icloud.com → Calendario. Toca el ícono de compartir junto a tu calendario, activa "Calendario público" y copia el enlace.</p>
+        <p><b>Outlook:</b> outlook.com → Configuración → Calendario → Calendarios compartidos → Publicar un calendario → copia el enlace ICS.</p>
+        <p><b>Archivo .ics:</b> casi todos los calendarios tienen "Exportar". Descarga el archivo y súbelo aquí. Con el archivo no se actualiza solo: súbelo otra vez cuando quieras ponerlo al día.</p>
+        <p>Importante: el enlace de Google a veces tarda unas horas en mostrar los cambios nuevos. Así lo maneja Google.</p>
+      </details>
     </div>
 
     <div id="demoSec" hidden>
@@ -1425,7 +1442,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 95</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 96</p>
   </div>
 </div>
 
@@ -2738,6 +2755,105 @@
   });
   setInterval(() => { if (syncCfg && !document.hidden) syncNow(); }, 120000);
 
+
+  /* ===== Lector de calendarios .ics (Google, Apple, Samsung, Outlook) ===== */
+  (function () {
+    const unesc = v => (v || '').replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+    const offs = (ms, tz) => {
+      const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }), p = {};
+      f.formatToParts(new Date(ms)).forEach(x => { p[x.type] = +x.value; });
+      return Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute, p.second) - ms;
+    };
+    function zoneInstant(y, mo, d, h, mi, tz) {
+      try { const w = Date.UTC(y, mo - 1, d, h, mi); let g = w; for (let k = 0; k < 2; k++) g = w - offs(g, tz); return g; }
+      catch (e) { return new Date(y, mo - 1, d, h, mi).getTime(); }
+    }
+    function pdt(o) {
+      if (!o) return null; const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(o.v.trim()); if (!m) return null;
+      return { y: +m[1], mo: +m[2], d: +m[3], h: +(m[4] || 0), mi: +(m[5] || 0), allDay: m[4] == null, utc: !!m[7], tz: (o.p && o.p.TZID) || '' };
+    }
+    const ymd = (y, mo, d) => y + '-' + pad2(mo) + '-' + pad2(d);
+    function local(o, y, mo, d) {             // fecha y hora de ESTE aparato
+      if (o.allDay) return { ds: ymd(y, mo, d), m: '' };
+      let t;
+      if (o.utc) t = Date.UTC(y, mo - 1, d, o.h, o.mi); else if (o.tz) t = zoneInstant(y, mo, d, o.h, o.mi, o.tz); else t = new Date(y, mo - 1, d, o.h, o.mi).getTime();
+      const L = new Date(t); return { ds: ymd(L.getFullYear(), L.getMonth() + 1, L.getDate()), m: pad2(L.getHours()) + ':' + pad2(L.getMinutes()), t: t };
+    }
+    const DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    function rule(v) { const r = {}; (v || '').split(';').forEach(x => { const q = x.split('='); if (q[0]) r[q[0].toUpperCase()] = q[1] || ''; }); return r; }
+    // fechas (en la hora del evento) donde ocurre una serie
+    function occ(st, r, limit) {
+      const iv = Math.max(1, +r.INTERVAL || 1), cnt = +r.COUNT || Infinity;
+      const until = r.UNTIL ? /^(\d{4})(\d{2})(\d{2})/.exec(r.UNTIL) : null, untilN = until ? +(until[1] + until[2] + until[3]) : Infinity;
+      const base = new Date(Date.UTC(st.y, st.mo - 1, st.d)); let n = 0, guard = 0;
+      const emit = dt => { const N = dt.getUTCFullYear() * 10000 + (dt.getUTCMonth() + 1) * 100 + dt.getUTCDate(); return N; };
+      const byday = (r.BYDAY || '').split(',').filter(Boolean).map(x => { const m = /^([+-]?\d+)?([A-Z]{2})$/.exec(x); return m ? { n: m[1] ? +m[1] : 0, w: DAYS.indexOf(m[2]) } : null; }).filter(x => x && x.w >= 0);
+      const f = r.FREQ;
+      const out = [];
+      const push = dt => { if (dt < base) return true; const N = emit(dt); if (N > untilN || dt.getTime() > limit) return false; if (++n > cnt) return false; out.push(dt); return true; };
+      if (f === 'DAILY') { for (let k = 0; guard++ < 6000; k++) { const dt = new Date(base.getTime() + k * iv * 864e5); if (!push(dt)) break; } }
+      else if (f === 'WEEKLY') {
+        const wd = byday.length ? byday.map(x => x.w) : [base.getUTCDay()], ws = base.getTime() - base.getUTCDay() * 864e5;
+        loop: for (let k = 0; guard++ < 3000; k++) { for (const w of wd.slice().sort((a, b) => a - b)) { const dt = new Date(ws + (k * iv * 7 + w) * 864e5); if (dt < base) continue; if (!push(dt)) break loop; } }
+      } else if (f === 'MONTHLY') {
+        const md = (r.BYMONTHDAY || '').split(',').filter(Boolean).map(Number);
+        loop2: for (let k = 0; guard++ < 800; k++) {
+          const y = base.getUTCFullYear(), mo = base.getUTCMonth() + k * iv, first = new Date(Date.UTC(y, mo, 1)), dim = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), days = [];
+          if (byday.length) byday.forEach(b => {
+            if (!b.n) { for (let d = 1; d <= dim; d++) if (new Date(Date.UTC(y, mo, d)).getUTCDay() === b.w) days.push(d); }
+            else if (b.n > 0) { const d = 1 + ((b.w - first.getUTCDay() + 7) % 7) + (b.n - 1) * 7; if (d <= dim) days.push(d); }
+            else { const lastW = new Date(Date.UTC(y, mo, dim)).getUTCDay(), d = dim - ((lastW - b.w + 7) % 7) + (b.n + 1) * 7; if (d >= 1) days.push(d); }
+          });
+          else if (md.length) md.forEach(d => { const dd = d < 0 ? dim + 1 + d : d; if (dd >= 1 && dd <= dim) days.push(dd); });
+          else if (st.d <= dim) days.push(st.d);
+          for (const d of days.sort((a, b) => a - b)) if (!push(new Date(Date.UTC(y, mo, d)))) break loop2;
+        }
+      } else if (f === 'YEARLY') {
+        for (let k = 0; guard++ < 200; k++) { const dt = new Date(Date.UTC(st.y + k * iv, st.mo - 1, st.d)); if (dt.getUTCDate() !== st.d) continue; if (!push(dt)) break; }
+      } else out.push(base);
+      return out;
+    }
+    window.icsParse = function (text, fromMs, toMs) {
+      const lines = []; String(text).replace(/\r\n?/g, '\n').split('\n').forEach(l => { if (/^[ \t]/.test(l) && lines.length) lines[lines.length - 1] += l.slice(1); else lines.push(l); });
+      let name = '', ev = null; const evs = [];
+      for (const l of lines) {
+        if (l === 'BEGIN:VEVENT') { ev = { x: [] }; continue; }
+        if (l === 'END:VEVENT') { if (ev) evs.push(ev); ev = null; continue; }
+        const i = l.indexOf(':'); if (i < 0) continue;
+        const parts = l.slice(0, i).split(';'), nm = parts[0].toUpperCase(), val = l.slice(i + 1), params = {};
+        parts.slice(1).forEach(p => { const q = p.split('='); params[(q[0] || '').toUpperCase()] = (q[1] || '').replace(/"/g, ''); });
+        if (!ev) { if (nm === 'X-WR-CALNAME') name = unesc(val); continue; }
+        if (nm === 'EXDATE') val.split(',').forEach(v => ev.x.push({ v: v, p: params })); else if (nm === 'DTSTART' || nm === 'DTEND' || nm === 'RECURRENCE-ID') ev[nm] = { v: val, p: params }; else if (nm === 'SUMMARY' || nm === 'RRULE' || nm === 'UID' || nm === 'STATUS') ev[nm] = val;
+      }
+      const over = new Set(); evs.forEach(e => { if (e['RECURRENCE-ID'] && e.UID) { const r = pdt(e['RECURRENCE-ID']); if (r) over.add(e.UID + '|' + ymd(r.y, r.mo, r.d)); } });
+      const items = [];
+      for (const e of evs) {
+        if (items.length >= 4000) break;
+        if (/CANCELLED/i.test(e.STATUS || '')) continue;
+        const st = pdt(e.DTSTART); if (!st) continue;
+        const title = unesc(e.SUMMARY) || '(Sin título)', en = pdt(e.DTEND);
+        let dur = 0, span = 1;
+        if (en) {
+          if (st.allDay) span = Math.max(1, Math.min(31, Math.round((Date.UTC(en.y, en.mo - 1, en.d) - Date.UTC(st.y, st.mo - 1, st.d)) / 864e5)));
+          else { const a = local(st, st.y, st.mo, st.d), b = local(en, en.y, en.mo, en.d); if (a.t && b.t && b.t > a.t) dur = Math.min(1440, Math.round((b.t - a.t) / 60000)); }
+        }
+        const ex = new Set(e.x.map(x => { const q = pdt(x); return q ? ymd(q.y, q.mo, q.d) : ''; }));
+        const dates = e.RRULE ? occ(st, rule(e.RRULE), toMs + 2 * 864e5) : [new Date(Date.UTC(st.y, st.mo - 1, st.d))];
+        for (const dt of dates) {
+          const y = dt.getUTCFullYear(), mo = dt.getUTCMonth() + 1, d = dt.getUTCDate(), k = ymd(y, mo, d);
+          if (e.RRULE && (ex.has(k) || (e.UID && over.has(e.UID + '|' + k)))) continue;
+          for (let s = 0; s < span; s++) {
+            const dd = new Date(Date.UTC(y, mo - 1, d + s)), L = local(st, dd.getUTCFullYear(), dd.getUTCMonth() + 1, dd.getUTCDate());
+            const lt = L.t != null ? L.t : Date.UTC(dd.getUTCFullYear(), dd.getUTCMonth(), dd.getUTCDate());
+            if (lt < fromMs || lt > toMs) continue;
+            items.push({ d: L.ds, t: title.slice(0, 120), m: L.m, n: s === 0 ? dur : 0, c: '' });
+          }
+        }
+      }
+      return { name: name, items: items.slice(0, 4000) };
+    };
+  })();
+
   /* ===== Compartir mi calendario (solo ver) ===== */
   (function () {
     const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', PAL = ['#4f7fd1', '#3f9a6c', '#c9822b', '#8a5bc4', '#d1507a'];
@@ -2772,12 +2888,24 @@
     window.sharePublish = () => { if (!own) return; clearTimeout(pubT); pubT = setTimeout(publish, 4000); };
     window.shareOn = () => !!own;
     const idxOf = f => { f.idx = {}; (f.items || []).forEach(i => { (f.idx[i.d] = f.idx[i.d] || []).push(i); }); };
-    const saveFol = () => kvSet('share-follow', fol.map(f => ({ v: f.v, name: f.name, color: f.color, items: f.items, u: f.u, gone: f.gone })));
+    const saveFol = () => kvSet('share-follow', fol.map(f => ({ v: f.v, name: f.name, color: f.color, items: f.items, u: f.u, gone: f.gone, kind: f.kind, url: f.url, at: f.at })));
+    const win = () => { const a = new Date(); a.setHours(0, 0, 0, 0); return [a.getTime() - 30 * 864e5, a.getTime() + 400 * 864e5]; };
+    async function loadIcs(url) {
+      const r = await fetch('/api/ics?u=' + encodeURIComponent(url), { cache: 'no-store' });
+      if (!r.ok) { let e = ''; try { e = (await r.json()).error; } catch (x) {} throw new Error(e || 'http_' + r.status); }
+      const w = win(); return window.icsParse(await r.text(), w[0], w[1]);
+    }
+    const icsErr = e => /not_calendar/.test(e.message) ? 'Ese enlace no es un calendario. Revisa que sea el enlace .ics' : /bad_url/.test(e.message) ? 'El enlace no es válido. Debe empezar con https:// o webcal://' : /too_large/.test(e.message) ? 'Ese calendario es muy grande' : 'No se pudo traer el calendario. Revisa el enlace';
     const repaint = () => { document.querySelectorAll('.day[data-d]').forEach(b => { try { paintDay(b, +b.dataset.d, false); } catch (e) {} }); };
     async function refresh() {
       if (!fol.length) return;
       let ch = false;
       for (const f of fol) {
+        if (f.kind === 'ics') {
+          if (!f.url || Date.now() - (f.at || 0) < 20 * 60000) continue;
+          try { const j = await loadIcs(f.url); f.items = j.items; f.at = Date.now(); idxOf(f); ch = true; } catch (e) { /* se queda lo último */ }
+          continue;
+        }
         try {
           const r = await call('GET', f.v);
           if (r.status === 404) { if (!f.gone) { f.gone = true; ch = true; } continue; }
@@ -2799,7 +2927,7 @@
       const ds = dstr(cur.y, cur.m, d);
       fol.forEach(f => {
         const l = f.idx && f.idx[ds]; if (!l || !l.length || f.gone) return;
-        const h = el('p', { class: 'sh-head2' }); const dot = el('i'); dot.style.background = f.color; h.append(dot, document.createTextNode('Calendario de ' + (f.name || 'otra persona'))); box.append(h);
+        const h = el('p', { class: 'sh-head2' }); const dot = el('i'); dot.style.background = f.color; h.append(dot, document.createTextNode(f.kind === 'ics' ? (f.name || 'Calendario importado') : 'Calendario de ' + (f.name || 'otra persona'))); box.append(h);
         l.slice().sort((a, b) => (a.m || '99:99').localeCompare(b.m || '99:99')).forEach(i => {
           const r = el('div', { class: 'sh-row' }); r.style.setProperty('--c', i.c || f.color);
           r.append(el('span', { class: 't', text: i.m ? fmtTime(i.m) + (i.n ? ' – ' + fmtTime(endTimeOf({ time: i.m, dur: i.n })) : '') : 'Todo el día' }), el('span', { text: i.t })); box.append(r);
@@ -2818,7 +2946,7 @@
         const dot = el('button', { class: 'dot', type: 'button', 'aria-label': 'Cambiar color' }); dot.style.background = f.color;
         dot.addEventListener('click', () => { f.color = PAL[(PAL.indexOf(f.color) + 1) % PAL.length]; saveFol(); repaint(); render(); });
         const nm = el('b', { text: f.name || 'Calendario compartido' });
-        if (f.gone) nm.append(el('small', { text: 'Ya no se comparte' })); else if (!f.u) nm.append(el('small', { text: 'Buscando…' }));
+        if (f.kind === 'ics') nm.append(el('small', { text: f.url ? 'Importado · se actualiza solo' : 'Importado de archivo' })); else if (f.gone) nm.append(el('small', { text: 'Ya no se comparte' })); else if (!f.u) nm.append(el('small', { text: 'Buscando…' }));
         const rm = el('button', { class: 'rm', type: 'button', text: 'Quitar' });
         rm.addEventListener('click', () => { fol = fol.filter(x => x !== f); saveFol(); repaint(); render(); });
         r.append(dot, nm, rm); box.append(r);
@@ -2864,6 +2992,27 @@
         const f = { v: c, name: j.name || '', color: PAL.find(x => !fol.some(y => y.color === x)) || PAL[0], items: j.items || [], u: j.u }; idxOf(f);
         fol.push(f); await saveFol(); $('#shIn').value = ''; render(); repaint(); toast('Calendario agregado');
       } catch (e) { toast('Sin conexión. Intenta de nuevo'); }
+    });
+    async function addIcs(name, j, url) {
+      if (fol.length >= 8) { toast('Ya tienes muchos calendarios agregados'); return; }
+      const f = { v: 'ics-' + Date.now(), kind: 'ics', url: url || '', at: Date.now(), name: (j.name || name || 'Calendario importado').slice(0, 40), color: PAL.find(x => !fol.some(y => y.color === x)) || PAL[0], items: j.items, u: 1 }; idxOf(f);
+      fol.push(f); await saveFol(); render(); repaint(); toast('Calendario agregado: ' + j.items.length + ' citas');
+    }
+    $('#icsAdd').addEventListener('click', async () => {
+      const url = $('#icsUrl').value.trim().replace(/^webcal:/i, 'https:');
+      if (!url) { toast('Pega el enlace de tu calendario'); return; }
+      if (fol.some(f => f.url === url)) { toast('Ya la tienes agregada'); return; }
+      toast('Trayendo tu calendario…');
+      try { const j = await loadIcs(url); $('#icsUrl').value = ''; await addIcs('', j, url); } catch (e) { toast(icsErr(e)); }
+    });
+    $('#icsFileBtn').addEventListener('click', () => $('#icsFile').click());
+    $('#icsFile').addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return;
+      if (file.size > 3e6) { toast('Ese archivo es muy grande'); return; }
+      try {
+        const txt = await file.text(); if (!/BEGIN:VCALENDAR/i.test(txt)) { toast('Ese archivo no es un calendario .ics'); return; }
+        const w = win(); await addIcs(file.name.replace(/\.ics$/i, ''), window.icsParse(txt, w[0], w[1]), '');
+      } catch (x) { toast('No se pudo leer el archivo'); }
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     setInterval(() => { if (!document.hidden) refresh(); }, 300000);
