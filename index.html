@@ -131,6 +131,27 @@
   @media (min-width: 420px) { .add-btn span { display: inline; } }
   @media (min-width: 640px) { .nav-btn span { display: inline; } }
 
+  .nav { position: relative; }
+  .nav .nb-home { background: transparent; }
+  .nav .nb-home span { display: inline; }
+  .nav .nb-home.active { background: var(--accent); color: var(--on-accent); }
+  .menu-btn { flex: 1; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; white-space: nowrap; }
+  .menu-btn[aria-expanded="true"], .menu-btn.on { border-color: var(--accent); }
+  .menu-btn.on { background: var(--accent); color: var(--on-accent); }
+  .menu-btn span { overflow: hidden; text-overflow: ellipsis; }
+  .menu-panel { position: absolute; z-index: 60; left: 10px; right: 10px; top: calc(100% + 6px); max-height: min(78vh, 640px); overflow-y: auto; padding: 14px 14px 16px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 18px 44px rgba(40,20,30,.28); }
+  @media (min-width: 640px) { .menu-panel { left: auto; right: 12px; width: 440px; } }
+  .menu-panel[hidden] { display: none; }
+  .mp-h { margin: 14px 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+  .mp-h:first-child { margin-top: 0; }
+  .mp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .mp-grid .nav-btn { width: 100%; justify-content: flex-start; background: var(--soft); border-radius: 16px; }
+  .mp-grid .nav-btn span { display: inline; }
+  .mp-grid .nav-btn.active { background: var(--accent); color: var(--on-accent); }
+  .menu-panel .seasons { justify-content: flex-start; flex-wrap: wrap; padding: 0; }
+  .menu-panel .spill span { display: inline; }
+  .menu-panel .bgpick { justify-content: flex-start; margin: 0; padding: 0; }
+
   /* ============ Selector de estaciones ============ */
   .seasons { display: flex; justify-content: center; gap: 8px; padding: 12px; }
   .spill { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -706,6 +727,17 @@
   .tp-caret { color: var(--ink-soft); font-size: 13px; }
   .tp { margin: -4px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); }
   .tp[hidden] { display: none; }
+  .tpc-top { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
+  .tpc-disp { display: flex; align-items: center; gap: 6px; font-size: 40px; font-weight: 800; color: var(--ink); }
+  .tpc-n { min-width: 70px; height: 74px; padding: 0 8px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 46px; font-weight: 800; line-height: 1; cursor: pointer; }
+  .tpc-n.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .tpc-ap { flex-direction: column; margin: 0 !important; }
+  .tpc-face { position: relative; width: min(100%, 268px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 2px solid var(--line); touch-action: none; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .tpc-face:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .tpc-num { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; display: grid; place-items: center; font-size: 16px; font-weight: 700; color: var(--ink); border-radius: 50%; pointer-events: none; }
+  .tpc-num.on { background: var(--accent); color: var(--on-accent); }
+  .tpc-hand { position: absolute; left: 50%; bottom: 50%; width: 2px; margin-left: -1px; height: 38%; background: var(--accent); transform-origin: 50% 100%; pointer-events: none; }
+  .tpc-dot { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--accent); pointer-events: none; }
   .tp-h { margin: 0 0 6px 4px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
   .tp-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
   .tp-grid button, .tp-ampm button { height: 42px; border: 2px solid transparent; border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; padding: 0; }
@@ -954,25 +986,31 @@
     <p class="phrase" id="phrase"></p>
   </header>
 
-  <nav class="nav" aria-label="Secciones">
-    <div class="nav-items">
-      <button class="nav-btn" type="button" data-nav="goals"><i data-ic="target"></i><span>Metas</span></button>
-      <button class="nav-btn active" type="button" data-nav="cal"><i data-ic="calendar"></i><span>Calendario</span></button>
-      <button class="nav-btn" type="button" data-nav="week"><i data-ic="calendar"></i><span>Semana</span></button>
-      <button class="nav-btn" type="button" data-nav="wn"><i data-ic="note"></i><span>Weekly Notes</span></button>
-      <button class="nav-btn" type="button" data-nav="habits"><i data-ic="check"></i><span>Hábitos</span></button>
-      <button class="nav-btn" type="button" data-nav="gallery"><i data-ic="image"></i><span>Galería</span></button>
-      <button class="nav-btn" type="button" data-nav="vision"><i data-ic="eye"></i><span>My Vision</span></button>
-      <button class="nav-btn" type="button" id="profBtn"><i data-ic="user"></i><span>Mi perfil</span></button>
-      <button class="nav-btn" type="button" id="setBtn"><i data-ic="sliders"></i><span>Configuración</span></button>
-    </div>
+  <nav class="nav" id="nav" aria-label="Secciones">
+    <button class="nav-btn nb-home active" type="button" id="navHome" data-nav="cal"><i data-ic="calendar"></i><span>Calendario</span></button>
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="menuPanel" aria-haspopup="true"><span id="menuTxt">Menú</span><b id="menuCh" aria-hidden="true">▾</b></button>
     <button class="add-btn" id="addBtn" type="button"><i data-ic="plus"></i><span>Agregar</span></button>
+    <div class="menu-panel" id="menuPanel" hidden>
+      <p class="mp-h">Ir a</p>
+      <div class="mp-grid">
+        <button class="nav-btn" type="button" data-nav="goals"><i data-ic="target"></i><span>Metas</span></button>
+        <button class="nav-btn" type="button" data-nav="cal"><i data-ic="calendar"></i><span>Calendario</span></button>
+        <button class="nav-btn" type="button" data-nav="week"><i data-ic="calendar"></i><span>Semana</span></button>
+        <button class="nav-btn" type="button" data-nav="wn"><i data-ic="note"></i><span>Weekly Notes</span></button>
+        <button class="nav-btn" type="button" data-nav="habits"><i data-ic="check"></i><span>Hábitos</span></button>
+        <button class="nav-btn" type="button" data-nav="gallery"><i data-ic="image"></i><span>Galería</span></button>
+        <button class="nav-btn" type="button" data-nav="vision"><i data-ic="eye"></i><span>My Vision</span></button>
+        <button class="nav-btn" type="button" id="profBtn"><i data-ic="user"></i><span>Mi perfil</span></button>
+        <button class="nav-btn" type="button" id="setBtn"><i data-ic="sliders"></i><span>Configuración</span></button>
+      </div>
+      <p class="mp-h">Estación del año</p>
+      <div class="seasons" id="seasons" role="group" aria-label="Estación del año"></div>
+      <p class="mp-h">Color de fondo</p>
+      <div class="bgpick" id="bgPick" role="radiogroup" aria-label="Color de fondo"></div>
+    </div>
   </nav>
 
   <div class="install-bar" id="installBar" hidden><button type="button" id="installBar2"><i data-ic="plus"></i>Instalar app en este dispositivo</button></div>
-
-  <div class="seasons" id="seasons" role="group" aria-label="Estación del año"></div>
-  <div class="bgpick" id="bgPick" role="radiogroup" aria-label="Color de fondo"></div>
 
   <section class="hero" aria-label="Portada del mes">
     <div class="hero-bg" id="heroBg"></div>
@@ -1335,12 +1373,13 @@
         <button class="field tp-btn" id="aTimeBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="aTimePanel"><span id="aTimeTxt">Sin hora</span><span class="tp-caret" aria-hidden="true">▾</span></button></div>
     </div>
     <div class="tp" id="aTimePanel" role="group" aria-label="Elegir hora" hidden>
-      <p class="tp-h">Hora</p>
-      <div class="tp-grid" id="tpH"></div>
-      <p class="tp-h">Minutos</p>
-      <div class="tp-grid" id="tpM"></div>
+      <div class="tpc-top">
+        <div class="tpc-disp"><button type="button" class="tpc-n on" id="tpHb" aria-label="Hora">--</button><span aria-hidden="true">:</span><button type="button" class="tpc-n" id="tpMb" aria-label="Minutos">--</button></div>
+        <div class="tp-ampm tpc-ap" id="tpAP" role="group" aria-label="AM o PM"><button type="button" data-ap="AM">AM</button><button type="button" data-ap="PM">PM</button></div>
+      </div>
+      <div class="tpc-face" id="tpFace" tabindex="0" role="slider" aria-label="Reloj: toca o arrastra para elegir"></div>
       <div class="tp-foot">
-        <div class="tp-ampm" id="tpAP" role="group" aria-label="AM o PM"><button type="button" data-ap="AM">AM</button><button type="button" data-ap="PM">PM</button></div>
+        <span style="margin-right:auto"></span>
         <button type="button" class="tp-clear" id="tpClear">Sin hora</button>
         <button type="button" class="tp-ok" id="tpOk">Listo</button>
       </div>
@@ -2256,10 +2295,17 @@
     document.querySelectorAll('.nav-btn[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === v));
     if (v === 'vision') renderVision();
     if (v === 'gallery') { renderGallery(); loadGallery().then(renderGallery); }
-    const act = $('.nav-btn.active'), box = $('.nav-items');
-    if (act && box) box.scrollTo({ left: Math.max(0, act.offsetLeft - 12), behavior: 'auto' });
+    { const ab = document.querySelector('.mp-grid .nav-btn.active'), mb = $('#menuBtn');
+      mb.classList.toggle('on', v !== 'cal'); $('#menuTxt').textContent = v !== 'cal' && ab ? ab.textContent.trim() : 'Menú'; }
     try { history.replaceState(null, '', v === 'vision' ? '#vision' : location.pathname + location.search); } catch (e) {}
   }
+  const mPanel = $('#menuPanel'), mBtn = $('#menuBtn');
+  function menuOpen(o) { mPanel.hidden = !o; mBtn.setAttribute('aria-expanded', String(o)); $('#menuCh').textContent = o ? '▴' : '▾'; }
+  mBtn.addEventListener('click', () => menuOpen(mPanel.hidden));
+  document.addEventListener('click', e => { if (!mPanel.hidden && !e.composedPath().some(n => n === mPanel || n === mBtn)) menuOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !mPanel.hidden) { menuOpen(false); mBtn.focus(); } });
+  mPanel.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => menuOpen(false)));
+  $('#addBtn').addEventListener('click', () => menuOpen(false));
   document.querySelectorAll('.nav-btn[data-nav]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.nav;
     closeModal(true);
@@ -2736,16 +2782,28 @@
     $('#aTime').value = pad2(h24) + ':' + pad2(m); tpSet($('#aTime').value);
     $('#aTime').dispatchEvent(new Event('input', { bubbles: true })); $('#aTime').dispatchEvent(new Event('change', { bubbles: true }));
   }
+  let tpMode = 'h', tpDrag = false;
   function tpRender() {
-    const cur = tpParse(), H = $('#tpH'), M = $('#tpM');
-    if (!H.childElementCount) {
-      for (let h = 1; h <= 12; h++) { const b = el('button', { type: 'button', text: String(h), 'data-h': String(h) }); H.append(b); }
-      for (let m = 0; m < 60; m += 5) { const b = el('button', { type: 'button', text: pad2(m), 'data-m': String(m) }); M.append(b); }
-    }
-    const h12 = cur ? (cur.h % 12 || 12) : 0, pm = cur ? cur.h >= 12 : false;
-    H.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.h === h12)));
-    M.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(!!cur && +b.dataset.m === cur.m)));
+    const cur = tpParse(), pm = cur ? cur.h >= 12 : false, h12 = cur ? (cur.h % 12 || 12) : 0;
+    $('#tpHb').textContent = cur ? String(h12) : '--'; $('#tpMb').textContent = cur ? pad2(cur.m) : '--';
+    $('#tpHb').classList.toggle('on', tpMode === 'h'); $('#tpMb').classList.toggle('on', tpMode === 'm');
     $('#tpAP').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(!!cur && ((b.dataset.ap === 'PM') === pm))));
+    const f = $('#tpFace'); f.replaceChildren();
+    if (cur) { const hand = el('div', { class: 'tpc-hand' }); hand.style.transform = 'rotate(' + (tpMode === 'h' ? h12 * 30 : cur.m * 6) + 'deg)'; f.append(hand); }
+    f.append(el('div', { class: 'tpc-dot' }));
+    for (let i = 1; i <= 12; i++) {
+      const v = tpMode === 'h' ? i : (i % 12) * 5, a = i * Math.PI / 6;
+      const on = !!cur && (tpMode === 'h' ? h12 === i : cur.m === v);
+      const n = el('span', { class: 'tpc-num' + (on ? ' on' : ''), text: tpMode === 'h' ? String(v) : pad2(v) });
+      n.style.left = (50 + 38 * Math.sin(a)) + '%'; n.style.top = (50 - 38 * Math.cos(a)) + '%'; f.append(n);
+    }
+    f.setAttribute('aria-valuetext', cur ? tpFmt($('#aTime').value) : 'Sin hora');
+  }
+  function tpPoint(e) {
+    const r = $('#tpFace').getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+    let a = Math.atan2(x, -y) * 180 / Math.PI; if (a < 0) a += 360;
+    const k = Math.round(a / 30) % 12;
+    if (tpMode === 'h') tpApply('h', k || 12); else tpApply('m', k * 5);
   }
   function tpApply(part, val) {
     const cur = tpParse() || { h: 9, m: 0 };                       // si no había hora, se empieza en 9:00 AM
@@ -2757,11 +2815,20 @@
   }
   function tpOpen(open) {
     const p = $('#aTimePanel'); p.hidden = !open; $('#aTimeBtn').setAttribute('aria-expanded', String(open));
-    if (open) { tpRender(); setTimeout(() => p.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 30); }
+    if (open) { tpMode = 'h'; tpRender(); setTimeout(() => p.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 30); }
   }
   $('#aTimeBtn').addEventListener('click', () => tpOpen($('#aTimePanel').hidden));
-  $('#tpH').addEventListener('click', e => { const b = e.target.closest('button'); if (b) tpApply('h', +b.dataset.h); });
-  $('#tpM').addEventListener('click', e => { const b = e.target.closest('button'); if (b) tpApply('m', +b.dataset.m); });
+  { const f = $('#tpFace');
+    f.addEventListener('pointerdown', e => { e.preventDefault(); tpDrag = true; try { f.setPointerCapture(e.pointerId); } catch (x) {} tpPoint(e); });
+    f.addEventListener('pointermove', e => { if (tpDrag) tpPoint(e); });
+    const end = () => { if (!tpDrag) return; tpDrag = false; if (tpMode === 'h') { tpMode = 'm'; tpRender(); } };
+    f.addEventListener('pointerup', end); f.addEventListener('pointercancel', end);
+    f.addEventListener('keydown', e => {
+      const c = tpParse() || { h: 9, m: 0 }, d = (e.key === 'ArrowUp' || e.key === 'ArrowRight') ? 1 : (e.key === 'ArrowDown' || e.key === 'ArrowLeft') ? -1 : 0; if (!d) return; e.preventDefault();
+      if (tpMode === 'h') tpApply('h', ((c.h % 12 || 12) - 1 + d + 12) % 12 + 1); else tpApply('m', (c.m + 5 * d + 60) % 60);
+    });
+    $('#tpHb').addEventListener('click', () => { tpMode = 'h'; tpRender(); });
+    $('#tpMb').addEventListener('click', () => { tpMode = 'm'; tpRender(); }); }
   $('#tpAP').addEventListener('click', e => { const b = e.target.closest('button'); if (b) tpApply('ap', b.dataset.ap); });
   $('#tpClear').addEventListener('click', () => { tpSet(''); $('#aTime').dispatchEvent(new Event('input', { bubbles: true })); tpOpen(false); });
   $('#tpOk').addEventListener('click', () => tpOpen(false));
