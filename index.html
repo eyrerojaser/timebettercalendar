@@ -389,6 +389,10 @@
   #habBody { display: grid; gap: 12px; }
   @media (min-width: 900px) { #habBody { grid-template-columns: 1fr 1fr; } .hab-sum, .hab-empty { grid-column: 1 / -1; } }
   .hab-card { padding: 14px 14px 12px; border-radius: 22px; background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--hc) 40%, var(--line)); }
+  .hab-card { position: relative; }
+  .hab-grip { position: absolute; top: 6px; right: 6px; width: 34px; height: 34px; display: grid; place-items: center; font-size: 17px; font-weight: 800; letter-spacing: -2px; color: var(--ink-soft); opacity: .55; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; z-index: 2; }
+  .sorting { position: relative; z-index: 50; box-shadow: 0 16px 34px rgba(40,20,30,.3); transform-origin: center; opacity: .96; cursor: grabbing; transition: none !important; }
+  .chip, .hab-card { -webkit-touch-callout: none; }
   .hab-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
   .hab-ring { flex: none; color: var(--ink); }
   .hab-info { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; border: 0; background: none; cursor: pointer; padding: 0; }
@@ -1674,7 +1678,12 @@
     { id: 'est', name: 'Estudio', color: '#8A63C9', icon: 'book' }
   ];
   const SWATCHES = ['#5B6FD0', '#D89A1E', '#D9506C', '#5A9B5B', '#E0685A', '#8A63C9', '#2A9DA8', '#B0703C'];
-  const allCats = () => CATS_DEFAULT.concat(prefs.cats || []);
+  const allCats = () => {
+    const l = CATS_DEFAULT.concat(prefs.cats || []), o = prefs.catOrder;
+    if (!o || !o.length) return l;
+    const k = c => { const i = o.indexOf(c.id); return i < 0 ? 1000 + l.indexOf(c) : i; };
+    return l.slice().sort((a, b) => k(a) - k(b));
+  };
   const catById = id => allCats().find(c => c.id === id);
   const catIc = (c, px) => { const k = (prefs.catIco || {})[c.id]; if (!k || typeof stkDef !== 'function') return ''; let d; try { d = stkDef(k); } catch (e) { return ''; } return d && d.svg ? '<span class="cat-ico" style="width:' + px + 'px;height:' + px + 'px">' + d.svg + '</span>' : ''; };
 
@@ -2083,7 +2092,7 @@
   function renderChips() {
     const box = $('#chips'); box.replaceChildren();
     allCats().forEach(c => {
-      const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': String(filterCat === c.id) });
+      const b = el('button', { type: 'button', class: 'chip', 'data-id': c.id, 'aria-pressed': String(filterCat === c.id) });
       b.style.setProperty('--cat', c.color);
       b.innerHTML = catIc(c, 24) + '<span></span>'; b.lastChild.textContent = c.name;
       b.addEventListener('click', () => { filterCat = filterCat === c.id ? null : c.id; renderChips(); renderCalendar(); });
@@ -3482,7 +3491,8 @@
     box.append(sum);
     habRec.list.forEach(h => {
       const color = actColorHex(h.color) || 'var(--accent)', pct = habWeekPct(h, days), st = habStreak(h);
-      const card = el('div', { class: 'hab-card' }); card.style.setProperty('--hc', color);
+      const card = el('div', { class: 'hab-card', 'data-id': h.id }); card.style.setProperty('--hc', color);
+      const grip = el('span', { class: 'hab-grip', 'aria-hidden': 'true', title: 'Arrastra para ordenar', text: '⋮⋮' }); card.append(grip);
       const top = el('div', { class: 'hab-top' });
       top.innerHTML = '<div class="hab-ring">' + ringSvg(pct, color, 64) + '</div>';
       const info = el('button', { type: 'button', class: 'hab-info', 'aria-label': 'Editar hábito ' + h.name });
@@ -5407,6 +5417,64 @@
     grid.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
     grid.addEventListener('contextmenu', e => { if (st) e.preventDefault(); });
   })();
+
+  /* ================= Ordenar arrastrando: categorías y hábitos (dedo, lápiz o mouse) ================= */
+  function sortable(box, itemSel, opts) {
+    let st = null, swallow = false, loop = 0;
+    const items = () => [...box.querySelectorAll(itemSel)];
+    function clear() { if (!st) return; clearTimeout(st.lp); clearInterval(loop); if (st.it) { st.it.classList.remove('sorting'); st.it.style.transform = ''; } st = null; }
+    function place() {
+      const it = st.it; it.style.transform = '';
+      let r = it.getBoundingClientRect();
+      const others = items().filter(x => x !== it);
+      let best = null, bd = 1e9;
+      others.forEach(o => { const q = o.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2, d = Math.hypot(st.x - cx, st.y - cy); if (d < bd) { bd = d; best = { o, q, cx, cy }; } });
+      if (best) {
+        const mine = items(), before = opts.axis === 'y' ? st.y < best.cy : (Math.abs(st.y - best.cy) > best.q.height / 2 ? st.y < best.cy : st.x < best.cx);
+        const idxO = mine.indexOf(best.o), idxI = mine.indexOf(it);
+        if (before && idxI !== idxO - 1) best.o.before(it); else if (!before && idxI !== idxO + 1) best.o.after(it);
+        r = it.getBoundingClientRect();
+      }
+      it.style.transform = 'translate(' + (st.x - st.gx - r.left) + 'px,' + (st.y - st.gy - r.top) + 'px)';
+    }
+    function begin() {
+      st.active = true; const r = st.it.getBoundingClientRect(); st.gx = st.x - r.left; st.gy = st.y - r.top; st.it.classList.add('sorting');
+      try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+      place();
+      loop = setInterval(() => {                       // al llegar al borde de la pantalla, se desplaza sola
+        if (!st) return; let moved = false; const H = window.innerHeight;
+        if (opts.axis === 'y') { if (st.y < 70) { window.scrollBy(0, -14); moved = true; } else if (st.y > H - 70) { window.scrollBy(0, 14); moved = true; } }
+        else { const q = box.getBoundingClientRect(); if (box.scrollWidth > box.clientWidth + 2) { if (st.x < q.left + 50) { box.scrollLeft -= 10; moved = true; } else if (st.x > q.right - 50) { box.scrollLeft += 10; moved = true; } } }
+        if (moved) place();
+      }, 16);
+    }
+    box.addEventListener('pointerdown', e => {
+      if (e.button > 0 || st) return;
+      const it = e.target.closest && e.target.closest(itemSel); if (!it || !box.contains(it)) return;
+      const grip = opts.grip && e.target.closest(opts.grip);
+      if (e.pointerType === 'mouse' && !grip && e.target.closest(opts.noMouse || '.__none')) return;
+      st = { it, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, type: e.pointerType, active: false };
+      if (grip) { e.preventDefault(); begin(); }
+      else if (e.pointerType !== 'mouse') st.lp = setTimeout(() => { if (st && !st.active) begin(); }, 420);
+    });
+    document.addEventListener('pointermove', e => {
+      if (!st) return; st.x = e.clientX; st.y = e.clientY;
+      if (!st.active) { const d = Math.hypot(e.clientX - st.sx, e.clientY - st.sy); if (st.type === 'mouse') { if (d > 6) begin(); } else if (d > 10) clear(); return; }
+      place();
+    });
+    document.addEventListener('touchmove', e => { if (st && st.active && e.cancelable) e.preventDefault(); }, { passive: false });
+    const end = () => {
+      if (!st) return; if (!st.active) { clear(); return; }
+      swallow = true; setTimeout(() => { swallow = false; }, 400);
+      const ids = items().map(x => x.dataset.id); clear(); opts.onDone(ids);
+    };
+    document.addEventListener('pointerup', end); document.addEventListener('pointercancel', () => clear());
+    box.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+    box.addEventListener('contextmenu', e => { if (st) e.preventDefault(); });
+  }
+  sortable($('#chips'), '.chip:not(.chip-add)', { axis: 'xy', onDone: ids => { prefs.catOrder = ids; savePrefs(); renderChips(); } });
+  sortable($('#habBody'), '.hab-card', { axis: 'y', grip: '.hab-grip', noMouse: '.hab-d, .hab-info', onDone: ids => {
+    const m = new Map(habRec.list.map(h => [h.id, h])); habRec.list = ids.map(id => m.get(id)).filter(Boolean).concat(habRec.list.filter(h => !ids.includes(h.id))); saveHabits(); renderHabits(); } });
 
   /* ================= Inicio ================= */
   Promise.all([kvGet('prefs'), kvGet('sync-cfg'), kvGet('push-cfg'), loadActs(), loadHabits(), loadVision(), loadNotified(), loadDates()]).then(([p, sc, pc]) => {
