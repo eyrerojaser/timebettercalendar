@@ -477,6 +477,8 @@
   .wn-board .wn-card.wn-paper .wn-tape { display: none; }
   .wn-board .wn-card, .wn-board .wn-card.wn-paper { overflow: visible; }
   .wn-board .wn-card .stk-ov { overflow: hidden; }
+  .wn-card.bd.lifting { transform: scale(1.04); box-shadow: 0 16px 34px rgba(0,0,0,.28); -webkit-user-select: none; user-select: none; }
+  .wn-card.bd { -webkit-touch-callout: none; }
   .wn-pin { position: absolute; top: -12px; left: 50%; width: 26px; height: 26px; margin-left: -13px; display: grid; place-items: center; font-size: 20px; line-height: 1; cursor: grab; touch-action: none; z-index: 5; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
   .wn-rz { position: absolute; right: -2px; bottom: -2px; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #8B1A4A; display: grid; place-items: center; font-size: 17px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.35); cursor: nwse-resize; touch-action: none; z-index: 6; }
   .wn-board .wn-card:not(.wn-paper) { background: color-mix(in srgb, var(--nc) 30%, #fff); }
@@ -718,8 +720,8 @@
   /* resaltar, subrayar y líneas de colores */
   .hl-rosa, .ul-rosa, .cl-rosa { --c: #F4A6C0; } .hl-durazno, .ul-durazno, .cl-durazno { --c: #F6B98F; } .hl-amarillo, .ul-amarillo, .cl-amarillo { --c: #F3DC7A; }
   .hl-menta, .ul-menta, .cl-menta { --c: #9ED7B9; } .hl-azul, .ul-azul, .cl-azul { --c: #9DB9EE; } .hl-lila, .ul-lila, .cl-lila { --c: #C7B1EC; }
-  .nrte mark.hl, .wn-rich mark.hl { color: inherit; background: linear-gradient(180deg, transparent 38%, var(--c) 38% 94%, transparent 94%); border-radius: .25em; padding: 0 .08em; }
-  .nrte .ul, .wn-rich .ul { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: .17em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
+  .nrte mark.hl, .wn-rich mark.hl, .wnb-rte mark.hl { color: inherit; background: linear-gradient(180deg, transparent 38%, var(--c) 38% 94%, transparent 94%); border-radius: .25em; padding: 0 .08em; }
+  .nrte .ul, .wn-rich .ul, .wnb-rte .ul { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: .17em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
   .nrte hr.cl, .wn-rich hr.cl { border: 0; height: .3em; border-radius: 99px; background: var(--c); margin: .45em 0; opacity: .95; }
   .nsheet.nsheet { width: min(100%, 360px); margin-left: auto; margin-right: auto; aspect-ratio: 1 / 1.15; container-type: inline-size; }
   #nSheet .nrte { position: absolute; inset: 0; z-index: 2; overflow-y: auto; box-sizing: border-box; padding: 15.2cqw 6cqw 6cqw; font: inherit; font-size: calc(100cqw / 19); line-height: 1.4; color: var(--ink); background: transparent; outline: none; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
@@ -819,6 +821,23 @@
   .wp-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
   .wp-tools .ghost-btn { margin: 0; width: auto; }
   .wp-empty { position: relative; z-index: 1; text-align: center; padding: 20px; font-weight: 600; color: #6B3A52; }
+  .wp-bar { display: flex; gap: 6px; margin: 12px 0 0; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .wp-tb { all: unset; box-sizing: border-box; cursor: pointer; flex: 1 0 auto; min-width: 62px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 8px; border-radius: 15px; background: var(--soft); font-size: 12px; font-weight: 700; text-align: center; }
+  .wp-tb .e { font-size: 19px; line-height: 1; }
+  .wp-tb[aria-pressed="true"] { background: var(--accent); color: var(--on-accent, #fff); }
+  .wp-drawer { position: fixed; right: 0; top: 110px; z-index: 70; width: 196px; max-height: calc(100dvh - 190px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px 16px; border-radius: 20px 0 0 20px; background: var(--surface); color: var(--ink-l, var(--ink)); box-shadow: -8px 10px 30px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.08); }
+  .wp-drawer[hidden] { display: none; }
+  .wpd-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+  .wpd-head button { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--soft); }
+  .wp-drawer .acolors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .wpd-note { font-size: 12.5px; opacity: .75; margin: 0 0 8px; }
+  .wnb-rte { outline: 0; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; cursor: text; }
+  .wnb-rte:empty::before { content: attr(data-ph); color: #8A7078; opacity: .9; pointer-events: none; }
+  .wnb-rte div { min-height: 1.5em; }
+  .wn-flag { position: absolute; top: 8px; right: 10px; font-size: 14px; z-index: 3; filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); pointer-events: none; }
+  #npList .np-card { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 10px; border-radius: 16px; background: var(--soft); border-left: 5px solid var(--nc, var(--accent)); cursor: pointer; font: inherit; color: inherit; box-sizing: border-box; }
+  #npList .np-card b { display: block; font-size: 15px; margin-bottom: 3px; }
+  #npList .np-card span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; opacity: .85; white-space: pre-line; }
   .drag-ghost { position: fixed; z-index: 400; pointer-events: none; max-width: 190px; padding: 10px 14px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; line-height: 1.2; box-shadow: 0 12px 28px rgba(0,0,0,.3); transform: translate(-50%, -120%) rotate(-3deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (pointer: coarse) { .chk { width: 32px; height: 32px; } .tl-legend .lg { width: 16px; height: 16px; } }
   .tpc-top { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
@@ -1192,11 +1211,18 @@
       </article>
       <div class="stk-layer" id="wpLayer"></div>
     </div>
-    <p class="lbl" style="margin:14px 0 6px">Color</p>
-    <div class="acolors" id="wpColors" role="radiogroup" aria-label="Color de los cuadros"></div>
-    <p class="hint wp-hint">Arrastra cada cuadro con ⠿ (o por el borde), cámbialo de tamaño con ⤡ y escribe encima. Se guarda solo.</p>
-    <div class="wp-tools"><button class="ghost-btn" id="wpAddBox" type="button"><i data-ic="plus"></i>Agregar cuadro</button><button class="ghost-btn" id="wpTidy" type="button">↺ Ordenar cuadros</button></div>
-    <button class="ghost-btn stk-btn" id="wpStkBtn" type="button" aria-pressed="false"><i data-ic="flower"></i>Stickers</button>
+    <div class="wp-bar" role="toolbar" aria-label="Herramientas de la hoja">
+      <button class="wp-tb" id="wpBtnBg" type="button" aria-pressed="false"><span class="e">🎨</span><span>Fondo</span></button>
+      <button class="wp-tb" id="wpBtnMark" type="button" aria-pressed="false"><span class="e">🖍️</span><span>Marcar</span></button>
+      <button class="wp-tb" id="wpAddBox" type="button"><span class="e">＋</span><span>Cuadro</span></button>
+      <button class="wp-tb" id="wpTidy" type="button"><span class="e">↺</span><span>Ordenar</span></button>
+      <button class="wp-tb stk-btn" id="wpStkBtn" type="button" aria-pressed="false"><span class="e">🌸</span><span>Stickers</span></button>
+    </div>
+    <aside class="wp-drawer" id="wpDrawer" hidden aria-label="Fondos y colores">
+      <div class="wpd-head"><b id="wpdTitle">Fondos</b><button type="button" id="wpdX" aria-label="Cerrar">✕</button></div>
+      <div id="wpdBg"><div class="acolors" id="wpColors" role="radiogroup" aria-label="Fondo de la hoja"></div></div>
+      <div id="wpdMark" hidden><p class="wpd-note">Selecciona las palabras y toca un color.</p><div class="rt-tools" id="wpTools"></div></div>
+    </aside>
     </div>
   </section>
 
@@ -1321,9 +1347,24 @@
     <button class="ghost-btn stk-btn" id="nStkBtn" type="button" aria-pressed="false"><i data-ic="flower"></i>Stickers</button>
     <label class="lbl" for="nDate">Fecha de la nota</label>
     <input class="field" id="nDate" type="date">
+    <label class="lbl" for="nRemind">⏰ Recordarme esta nota</label>
+    <input class="field" id="nRemind" type="datetime-local">
+    <label class="priv-row"><input type="checkbox" id="nPin"><span>📌 Mostrarla cada vez que abra la app</span></label>
     <button class="done-btn solid" id="nDone" type="button">Listo</button>
     <button class="ghost-btn" id="nDel" type="button"><i data-ic="trash"></i>Eliminar nota</button>
     <p class="sh-status js-status"></p>
+  </div>
+</div>
+
+<!-- Notas al abrir -->
+<div class="scrim" id="m-npop">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="npHead" tabindex="-1">
+    <div class="sh-head">
+      <div><p class="sh-dow">Tus notas</p><h2 class="sh-date" id="npHead">No lo olvides</h2></div>
+      <button class="icon-btn close" type="button" aria-label="Cerrar"></button>
+    </div>
+    <div id="npList"></div>
+    <button class="done-btn solid" id="npOk" type="button">Entendido</button>
   </div>
 </div>
 
@@ -1467,7 +1508,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 99</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 100</p>
   </div>
 </div>
 
@@ -2423,6 +2464,7 @@
   function setView(v, o) {
     view = v; o = o || {};
     if (window.fwClose && v !== 'cal') window.fwClose(v);
+    if (window.wpDrawerClose && v !== 'wn') window.wpDrawerClose();
     $('.hero').hidden = (v !== 'cal');
     $('#goalsSec').hidden = v !== 'goals';
     $('#calPanel').hidden = v !== 'cal';
@@ -3063,9 +3105,16 @@
     setInterval(() => { if (!document.hidden) refresh(); }, 300000);
   })();
   /* Notificación tocada con la app ya abierta: abre ese día y resalta la tarea */
+  function openNoteById(id) {
+    const n = wnById(id); if (!n) return false;
+    closeModal(true); if (view !== 'wn') setView('wn');
+    wnOff = Math.round((parseDs(wnWeekOf(n.date)) - parseDs(wnWeekOf(todayStr()))) / (7 * 864e5)); wnSetTab('notes'); renderWN();
+    openWNote(id, null, false); return true;
+  }
   function openFromUrl(u) {
     try {
-      const qs = new URL(u, location.href).searchParams, dq = qs.get('d');
+      const qs = new URL(u, location.href).searchParams, dq = qs.get('d'), nq = qs.get('n');
+      if (nq && /^[\w-]{1,40}$/.test(nq)) { (async () => { if (!wn.items.length) await loadWN(); openNoteById(nq); })(); return true; }
       if (!dq || !/^\d{4}-\d{2}-\d{2}$/.test(dq)) return false;
       const aq = qs.get('a'); clearTimeout(spotTimer);
       if (aq && /^[\w-]{1,40}$/.test(aq)) { spotId = aq; spotTimer = setTimeout(() => { spotId = null; if (openDay != null) renderDayActs(); }, 20000); }
@@ -3503,8 +3552,17 @@
       if (notifOK() && Notification.permission === 'granted' && !(pushCfg && pushCfg.off)) showNote(remindTitle(a), { body: remindBody(a), icon: remindIcon(a), tag: 'rem-' + a.id + '-' + f, data: { url: remindUrl(a) } });
       else toast('Recordatorio: ' + a.title + ' · ' + fmtTime(a.time));
     });
+    (wn.items || []).forEach(n => {
+      const f = n.remind; if (!f || n.rseen || now < f || now - f > 30 * 60000) return;
+      const k = 'n' + n.id + '@' + f; if (notified[k]) return;
+      notified[k] = now; changed = true;
+      if (notifOK() && Notification.permission === 'granted' && !(pushCfg && pushCfg.off)) showNote(noteRemTitle(n), { body: noteRemBody(n), tag: 'note-' + n.id + '-' + f, data: { url: './?n=' + encodeURIComponent(n.id) } });
+      else toast('📝 ' + (n.title || 'Tu nota'));
+    });
     if (changed) kvSet('notified', notified);
   }
+  const noteRemTitle = n => '📝 ' + (n.title || 'Tu nota');
+  const noteRemBody = n => ((n.text || '').replace(/\s+/g, ' ').trim() || 'Toca para abrir tu nota').slice(0, 140);
   setInterval(localTick, 20000);
 
   // Con la app cerrada: el servidor de Netlify manda el aviso a la hora exacta (Web Push).
@@ -3525,6 +3583,7 @@
       if (f == null || f < now - 100000) return;
       out.push({ id: a.id, fireAt: f, title: remindTitle(a), body: remindBody(a), url: remindUrl(a) });
     });
+    (wn.items || []).forEach(n => { if (n.remind && !n.rseen && n.remind >= now - 100000 && n.remind < now + 45 * 864e5) out.push({ id: 'n-' + n.id, fireAt: n.remind, title: noteRemTitle(n), body: noteRemBody(n), url: './?n=' + encodeURIComponent(n.id) }); });
     if (pushCfg && pushCfg.test && pushCfg.test > now - 100000) out.push({ id: 'prueba', fireAt: pushCfg.test, title: 'Aviso de prueba', body: '¡Funciona! Este aviso llegó con la app cerrada.', url: './' });
     return out.sort((x, y) => x.fireAt - y.fireAt).slice(0, 300);
   }
@@ -4886,6 +4945,7 @@
     const card = el('div', { class: 'wn-card' + (pp ? ' wn-paper wp-' + pp : ''), role: 'button', tabindex: '0', 'aria-label': 'Abrir nota ' + (n.title || '') });
     card.style.setProperty('--nc', wnColor(n.color));
     if (pp) { card.style.setProperty('--tilt', wnTilt(n.id) + 'deg'); card.append(el('i', { class: 'wn-tape', 'aria-hidden': 'true' })); }
+    if (n.pin || n.remind) card.append(el('span', { class: 'wn-flag', 'aria-hidden': 'true', text: (n.remind ? '⏰' : '') + (n.pin ? '📌' : '') }));
     const inner = el('div', { class: 'wn-in' }); card.append(inner);
     if (n.kind && n.kind !== 'nota') { const kd = wnKind(n.kind), kb = el('span', { class: 'wn-kind' }); kb.innerHTML = svg(kd.ic, 13, 2.4) + '<span></span>'; kb.lastChild.textContent = kd.n; inner.append(kb); }
     if (n.title) inner.append(el('h3', { class: 'wn-t', text: n.title }));
@@ -4928,14 +4988,13 @@
     });
   }
   const wnTab = () => { try { return localStorage.getItem('time.wntab') === 'sheet' ? 'sheet' : 'notes'; } catch (e) { return 'notes'; } };
-  function wnSetTab(t) { try { localStorage.setItem('time.wntab', t); } catch (e) {} if (t !== 'sheet') stkClose(); paintWNTabs(); if (t === 'sheet') renderWNPage(); }
+  function wnSetTab(t) { try { localStorage.setItem('time.wntab', t); } catch (e) {} if (t !== 'sheet') { stkClose(); if (window.wpDrawerClose) window.wpDrawerClose(); } paintWNTabs(); if (t === 'sheet') renderWNPage(); }
   function paintWNTabs() { const t = wnTab(); $('#wnNotesTab').hidden = t !== 'notes'; $('#wnSheetTab').hidden = t !== 'sheet'; document.querySelectorAll('#wnTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t))); }
   document.querySelectorAll('#wnTabs button').forEach(b => b.addEventListener('click', () => wnSetTab(b.dataset.t)));
   const wnBoardOn = () => { try { return localStorage.getItem('time.wnboard') === '1'; } catch (e) { return false; } };
   function wnBoardSet(v) { try { localStorage.setItem('time.wnboard', v ? '1' : '0'); } catch (e) {} const b = $('#wnBoard'); if (b) b.setAttribute('aria-pressed', String(v)); }
   function renderWNBoard(body, list) {
     const items = list.slice().sort((a, b) => (a.created || 0) - (b.created || 0));
-    body.append(el('div', { class: 'wn-bdhint', text: 'Arrastra cada nota (de la chincheta 📌 en el celular) para acomodarla. Usa el círculo ⤡ de la esquina para hacerla más grande o pequeña. Toca una nota para abrirla.' }));
     const bd = el('div', { class: 'wn-board' });
     const W = body.clientWidth || 360, cardW = Math.min(250, Math.round(W * 0.66)), CH = Math.round(cardW * 1.15) + 16, cols = W < 600 ? 1 : 3, cwf = cardW / (W - 20), bsc = n => Math.max(0.5, Math.min(1.6, n.bs || 1));
     items.forEach((n, i) => { if (typeof n.bx !== 'number' || n.bauto || n.bx + cwf > 1.02) { n.bx = cols === 1 ? (i % 2 ? Math.max(0.03, Math.min(0.3, 0.97 - cwf)) : 0.03) : 0.03 + (i % cols) * 0.32; n.by = 18 + Math.floor(i / cols) * (CH + 8); n.bauto = true; } });
@@ -4966,21 +5025,24 @@
   function bindBoardDrag(c, pin, n, bd, items, fit) {
     let moved = false;
     c.addEventListener('click', e => { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
+    let armed = false;
+    c.addEventListener('touchmove', ev => { if (armed && ev.cancelable) ev.preventDefault(); }, { passive: false });
     c.addEventListener('pointerdown', e => {
-      const touch = e.pointerType !== 'mouse';
-      if (touch && e.target !== pin) return;
+      const touch = e.pointerType !== 'mouse', viaPin = e.target === pin;
       if (e.target.closest && e.target.closest('.wn-chk, .wn-rz')) return;
       const r = bd.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = n.bx, oy = n.by; moved = false;
-      let go = false;
+      let go = false, lp = null, held = !touch || viaPin;       // con el dedo: la chincheta mueve en seguida; en el resto, mantén apretado un momento
+      if (!held) lp = setTimeout(() => { held = true; armed = true; c.classList.add('lifting'); if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) {} } }, 320);
       const mv = m => {
         const dx = m.clientX - sx, dy = m.clientY - sy;
+        if (!held) { if (Math.hypot(dx, dy) > 9) { clearTimeout(lp); c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); } return; }
         if (!go) { if (Math.hypot(dx, dy) < 5) return; go = true; moved = true; delete n.bauto; c.classList.add('dragging'); try { c.setPointerCapture(e.pointerId); } catch (x) {} const z = items.reduce((a, x) => Math.max(a, x.bz || 1), 1) + 1; n.bz = z; c.style.zIndex = String(z); }
         const cw = c.offsetWidth;
         n.bx = Math.max(0, Math.min(1 - cw / r.width, ox + dx / r.width));
         n.by = Math.max(4, Math.min(2400, oy + dy));
         c.style.left = (n.bx * 100) + '%'; c.style.top = n.by + 'px'; fit();
       };
-      const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.classList.remove('dragging'); if (go) { markWN(); setTimeout(() => { moved = false; }, 0); } };
+      const up = () => { clearTimeout(lp); armed = false; c.classList.remove('lifting'); c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.classList.remove('dragging'); if (go) { markWN(); setTimeout(() => { moved = false; }, 0); } };
       c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     });
   }
@@ -4998,7 +5060,7 @@
     if (!wn.pages) wn.pages = {};
     const k = wnPageKey();
     if (!wn.pages[k] && create) wn.pages[k] = { b: ['', '', '', '', '', ''], h: ['', '', '', '', '', ''], c: null, stk: [], lay: [], n: 6, gone: [] };
-    const r = wn.pages[k]; if (r && create) { r.lay = r.lay || []; r.gone = r.gone || []; r.n = r.n || 6; r.b = r.b || []; r.h = r.h || []; }
+    const r = wn.pages[k]; if (r && create) { r.lay = r.lay || []; r.gone = r.gone || []; r.bh = r.bh || []; r.n = r.n || 6; r.b = r.b || []; r.h = r.h || []; }
     return r;
   }
   function wpFit() { const g = $('#wpGrid'); if (!g || !g.classList.contains('free')) return; let mx = 0; g.querySelectorAll('.wnb').forEach(b => { mx = Math.max(mx, (parseFloat(b.style.top) || 0) + b.offsetHeight); }); g.style.height = Math.max(mx + 6, 200) + 'px'; }
@@ -5015,6 +5077,13 @@
     });
   }
   const WP_GAP = 14;
+  function wpLoadText(t, rec, i) {
+    const html = rec && rec.bh && typeof rec.bh[i] === 'string' ? rec.bh[i] : null, plain = (rec && rec.b && rec.b[i]) || '';
+    const want = html != null ? rtClean(html) : '';
+    if (html != null) { if (t.innerHTML !== want) t.innerHTML = want; return; }
+    if (t.textContent === plain) return;
+    t.replaceChildren(); if (plain) plain.split('\n').forEach(l => { const d = document.createElement('div'); if (l) d.textContent = l; else d.append(document.createElement('br')); t.append(d); });
+  }
   function wpDefLay(i, W) {
     const cw = Math.max(80, (W - WP_GAP) / 2), fx = (cw + WP_GAP) / W, fw = cw / W, r1 = 190 + WP_GAP, rh = 150 + WP_GAP;
     if (i === 0) return { x: 0, y: 0, w: 1, h: 190 };
@@ -5032,18 +5101,19 @@
     const grip = el('span', { class: 'wnb-grip', 'aria-label': 'Mover el cuadro', title: 'Arrastra para mover', text: '⠿' });
     const h = el('input', { class: 'wnb-h', type: 'text', maxlength: '40', placeholder: 'Título', 'aria-label': 'Título del cuadro' });
     const x = el('button', { class: 'wnb-x', type: 'button', 'aria-label': 'Quitar cuadro', title: 'Quitar cuadro', text: '✕' });
-    const t = el('textarea', { class: 'wnb-t', maxlength: '2000', rows: '3', placeholder: 'Escribe aquí…', 'aria-label': 'Cuadro de notas' });
+    const t = el('div', { class: 'wnb-t wnb-rte', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Cuadro de notas', 'data-ph': 'Escribe aquí…', spellcheck: 'true' });
     const rz = el('span', { class: 'wnb-rz', 'aria-label': 'Cambiar tamaño', text: '⤡' });
-    h.value = (rec && rec.h && rec.h[i]) || ''; t.value = (rec && rec.b && rec.b[i]) || '';
+    h.value = (rec && rec.h && rec.h[i]) || ''; wpLoadText(t, rec, i);
     const touch = () => { const r = wnPageRec(true); r.u = Date.now(); markWN(); };
     const save = () => { const r = wnPageRec(true); r.lay[i] = { x: L.x, y: L.y, w: L.w, h: L.h, z: L.z }; r.u = Date.now(); markWN(); wpBuilt = wpSig(wnPageKey(), r); };
     h.addEventListener('input', () => { const r = wnPageRec(true); r.h[i] = h.value; touch(); });
-    t.addEventListener('input', () => { const r = wnPageRec(true); r.b[i] = t.value; touch(); });
+    t.addEventListener('input', () => { const r = wnPageRec(true); if (!t.textContent && !t.querySelector('br')) t.replaceChildren(); r.bh[i] = rtClean(t.innerHTML); r.b[i] = t.innerText.replace(/\u00a0/g, ' ').replace(/\s+$/, ''); touch(); });
+    t.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
     h.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.focus(); } });
     box.addEventListener('pointerdown', () => { const z = Math.max.apply(null, [1].concat([].map.call(grid.querySelectorAll('.wnb'), b => +b.style.zIndex || 1))) + 1; if ((+box.style.zIndex || 0) < z - 1) { L.z = z; box.style.zIndex = String(z); } }, true);
     x.addEventListener('click', () => {
       wpBlur(); const r = wnPageRec(true); if (((r.b[i] || '') + (r.h[i] || '')).trim() && !confirm('¿Quitar este cuadro y lo que escribiste en él?')) return;
-      r.gone[i] = 1; r.b[i] = ''; r.h[i] = ''; r.u = Date.now(); markWN(); wpBuilt = null; renderWNPage();
+      r.gone[i] = 1; r.b[i] = ''; r.bh[i] = ''; r.h[i] = ''; r.u = Date.now(); markWN(); wpBuilt = null; renderWNPage();
     });
     const startDrag = (e, mode) => {
       if (e.button > 0) return; e.preventDefault(); e.stopPropagation();
@@ -5077,7 +5147,7 @@
       for (let i = 0; i < n; i++) { if (rec && rec.gone && rec.gone[i]) continue; grid.append(wpBox(i, rec, grid)); }
       wpBuilt = sig;
     } else {
-      grid.querySelectorAll('.wnb').forEach(box => { const i = +box.dataset.i; box.querySelector('.wnb-h').value = (rec && rec.h && rec.h[i]) || ''; box.querySelector('.wnb-t').value = (rec && rec.b && rec.b[i]) || ''; });
+      grid.querySelectorAll('.wnb').forEach(box => { const i = +box.dataset.i; box.querySelector('.wnb-h').value = (rec && rec.h && rec.h[i]) || ''; wpLoadText(box.querySelector('.wnb-t'), rec, i); });
     }
     $('#wpEmpty').hidden = grid.children.length > 0;
     wpApplyColor(rec); renderWpColors(rec);
@@ -5088,6 +5158,7 @@
     wpBlur();
     const r = wnPageRec(true); if ((r.n || 6) >= 24) { toast('Ya tienes muchos cuadros'); return; }
     r.n = (r.n || 6) + 1; r.b.length = r.n; r.h.length = r.n; for (let q = 0; q < r.n; q++) { r.b[q] = r.b[q] || ''; r.h[q] = r.h[q] || ''; }
+    r.bh.length = r.n;
     const i = r.n - 1, W = $('#wpGrid').clientWidth || 340; r.lay[i] = wpDefLay(i, W);
     let mb = 0; document.querySelectorAll('#wpGrid .wnb').forEach(b => { mb = Math.max(mb, (parseFloat(b.style.top) || 0) + b.offsetHeight); }); r.lay[i].y = mb + WP_GAP; r.lay[i].x = 0;
     r.u = Date.now(); markWN(); wpBuilt = null; renderWNPage();
@@ -5097,6 +5168,56 @@
     wpBlur();
     const r = wnPageRec(false); if (!r) return; r.lay = []; r.gone = []; r.u = Date.now(); markWN(); wpBuilt = null; renderWNPage(); toast('Cuadros ordenados');
   });
+  /* tablilla lateral: Fondo / Marcar */
+  function wpDrawer(mode) {
+    const dr = $('#wpDrawer'), cur = dr.hidden ? null : dr.dataset.m;
+    const show = mode && cur !== mode; dr.hidden = !show; dr.dataset.m = show ? mode : '';
+    $('#wpdBg').hidden = mode !== 'bg'; $('#wpdMark').hidden = mode !== 'mark'; $('#wpdTitle').textContent = mode === 'mark' ? 'Marcar lo que escribes' : 'Fondos';
+    $('#wpBtnBg').setAttribute('aria-pressed', String(show && mode === 'bg')); $('#wpBtnMark').setAttribute('aria-pressed', String(show && mode === 'mark'));
+  }
+  window.wpDrawerClose = () => { const dr = $('#wpDrawer'); if (dr && !dr.hidden) wpDrawer(null); };
+  $('#wpBtnBg').addEventListener('click', () => wpDrawer('bg'));
+  $('#wpBtnMark').addEventListener('click', () => wpDrawer('mark'));
+  $('#wpdX').addEventListener('click', () => wpDrawer(null));
+  (function () {
+    const box = $('#wpTools'); let saved = null, ed = null;
+    const edOf = r => { const n = r.commonAncestorContainer, e = n.nodeType === 1 ? n : n.parentElement; return e && e.closest ? e.closest('.wnb-rte') : null; };
+    document.addEventListener('selectionchange', () => { const sl = window.getSelection(); if (sl && sl.rangeCount) { const r = sl.getRangeAt(0), e = edOf(r); if (e) { saved = r.cloneRange(); ed = e; } } });
+    const sync = () => { if (ed) ed.dispatchEvent(new Event('input')); };
+    const pick = () => { const sl = window.getSelection(); if (saved) { sl.removeAllRanges(); sl.addRange(saved); } return saved; };
+    function wrap(kind, color) {
+      const r = pick(); if (!r || r.collapsed || !ed) { toast('Primero selecciona las palabras'); return; }
+      const sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset, nodes = [], tw = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+      while (tw.nextNode()) { if (r.intersectsNode(tw.currentNode) && tw.currentNode.nodeValue.length) nodes.push(tw.currentNode); }
+      nodes.forEach(nd => {
+        let a = nd === sc ? so : 0, b = nd === ec ? eo : nd.nodeValue.length; if (b <= a) return;
+        if (b < nd.nodeValue.length) nd.splitText(b);
+        let tn = nd; if (a > 0) tn = nd.splitText(a);
+        const par = tn.parentNode, same = kind === 'hl' ? 'MARK' : 'SPAN';
+        if (par !== ed && par.tagName === same && par.classList.contains(kind) && par.childNodes.length === 1) { par.className = kind + ' ' + kind + '-' + color; return; }
+        const w = document.createElement(same.toLowerCase()); w.className = kind + ' ' + kind + '-' + color; tn.replaceWith(w); w.append(tn);
+      });
+      const sl = window.getSelection(); sl.removeAllRanges(); saved = null; sync();
+    }
+    function clearFmt() {
+      const r = pick(); if (!r || !ed) { toast('Primero selecciona las palabras'); return; }
+      ed.querySelectorAll('mark.hl, span.ul').forEach(w => { if (r.intersectsNode(w)) { while (w.firstChild) w.parentNode.insertBefore(w.firstChild, w); w.remove(); } });
+      sync();
+    }
+    const row = (label, kind) => {
+      const w = el('div', { class: 'rt-row' }); w.append(el('span', { class: 'rt-lb', text: label }));
+      RT_COLORS.forEach(c => {
+        const b = el('button', { type: 'button', class: 'rt-sw' + (kind === 'ul' ? ' u' : ''), 'aria-label': label + ' ' + c[1].toLowerCase() });
+        b.dataset.noi18n = '1'; b.style.setProperty('--c', ({ rosa: '#F4A6C0', durazno: '#F6B98F', amarillo: '#F3DC7A', menta: '#9ED7B9', azul: '#9DB9EE', lila: '#C7B1EC' })[c[0]]); b.textContent = 'A';
+        b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('mousedown', e => e.preventDefault());
+        b.addEventListener('click', () => wrap(kind, c[0])); w.append(b);
+      });
+      box.append(w);
+    };
+    row('Resaltar', 'hl'); row('Subrayar', 'ul');
+    const clr = el('button', { type: 'button', class: 'rt-clear', text: 'Quitar color' }); clr.dataset.noi18n = '1';
+    clr.addEventListener('pointerdown', e => e.preventDefault()); clr.addEventListener('mousedown', e => e.preventDefault()); clr.addEventListener('click', clearFmt); box.append(clr);
+  })();
   function stkCtxPage() {
     return { zone: $('#wpZone'), layer: $('#wpLayer'), btn: $('#wpStkBtn'), get: () => (wnPageRec(false) || {}).stk || [], arr: () => { const r = wnPageRec(true); return r.stk || (r.stk = []); }, commit: () => { const r = wnPageRec(true); r.u = Date.now(); markWN(); } };
   }
@@ -5160,6 +5281,7 @@
     const w = wnWeekOf(n.date), f = ds => parseDs(ds).toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'short' }), wd = habWeekDays(0);
     $('#nWeek').textContent = 'Semana del ' + f(w);
     $('#nTitle').value = n.title || ''; rtLoad(n); $('#nDate').value = n.date;
+    $('#nRemind').value = n.remind ? toLocalInput(n.remind) : ''; $('#nPin').checked = !!n.pin;
     renderWNPickers(); renderNPhotos(); stkClose(); stkRender(stkCtxNote());
     openModal('m-wn', { from: trigger, focus: isNew ? '#nTitle' : '#nText' });
   }
@@ -5187,7 +5309,43 @@
     n.date = e.target.value; n.updated = Date.now(); markWN();
     wnOff = Math.round((parseDs(wnWeekOf(n.date)) - parseDs(wnWeekOf(todayStr()))) / (7 * 864e5)); $('#nWeek').textContent = 'Semana del ' + parseDs(wnWeekOf(n.date)).toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'short' });
   });
+  const toLocalInput = ms => { const d = new Date(ms); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+  $('#nRemind').addEventListener('change', e => {
+    const n = wnById(openWN); if (!n) return;
+    const t = e.target.value ? new Date(e.target.value).getTime() : 0;
+    if (t && isFinite(t)) {
+      n.remind = t; n.rseen = false; n.updated = Date.now(); markWN(); schedulePushSync();
+      if (notifOK() && Notification.permission !== 'granted') toast('Para recibir el aviso, activa los avisos en Configuración');
+      else toast('Te voy a recordar esta nota');
+    } else { delete n.remind; delete n.rseen; n.updated = Date.now(); markWN(); schedulePushSync(); }
+  });
+  $('#nPin').addEventListener('change', e => { const n = wnById(openWN); if (!n) return; if (e.target.checked) n.pin = true; else delete n.pin; n.updated = Date.now(); markWN(); });
   $('#nDone').addEventListener('click', () => closeModal());
+  /* Notas que salen al abrir la app: las fijadas con 📌 y los recordatorios que ya llegaron */
+  let popShown = 0;
+  function notePop(force) {
+    const now = Date.now(); if (!force && now - popShown < 20 * 60000) return;
+    const due = n => n.remind && !n.rseen && n.remind <= now;
+    const list = (wn.items || []).filter(n => n.pin || due(n));
+    if (!list.length) return;
+    if ($('#gate').classList.contains('open') || document.querySelector('.scrim.open')) { return false; }
+    popShown = now; const box = $('#npList'); box.replaceChildren();
+    list.slice(0, 5).forEach(n => {
+      const b = el('button', { type: 'button', class: 'np-card' }); b.style.setProperty('--nc', wnColor(n.color));
+      const tx = (n.text || '').replace(/\n{3,}/g, '\n\n').trim();
+      b.append(el('b', { text: (due(n) ? '⏰ ' : '📌 ') + (n.title || 'Nota') }), el('span', { text: tx.slice(0, 220) || 'Toca para abrir' }));
+      b.addEventListener('click', () => { closeModal(true); openNoteById(n.id); });
+      box.append(b);
+    });
+    if (list.length > 5) box.append(el('p', { class: 'hint', text: 'y ' + (list.length - 5) + ' más en Weekly Notes' }));
+    window.__npDue = list.filter(due).map(n => n.id);
+    openModal('m-npop', { focus: '#npOk' });
+    return true;
+  }
+  onClose['m-npop'] = () => { let ch = false; (window.__npDue || []).forEach(id => { const n = wnById(id); if (n && !n.rseen) { n.rseen = true; ch = true; } }); window.__npDue = []; if (ch) { markWN(); schedulePushSync(); } };
+  $('#npOk').addEventListener('click', () => closeModal());
+  window.notePopStart = () => { let tries = 0; const go = () => { const r = notePop(false); if (r === false && ++tries < 12) setTimeout(go, 1500); }; go(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => notePop(false), 700); });
   $('#nDel').addEventListener('click', () => {
     const n = wnById(openWN); if (!n) return;
     if (!wnDelArm) { wnDelArm = setTimeout(() => { wnDelArm = null; $('#nDel').lastChild.textContent = 'Eliminar nota'; }, 3500); $('#nDel').lastChild.textContent = '¿Seguro? Toca otra vez'; return; }
@@ -5241,7 +5399,7 @@
     const clr = el('button', { type: 'button', class: 'rt-clear', text: 'Quitar color' }); clr.dataset.noi18n = '1';
     clr.addEventListener('pointerdown', e => e.preventDefault()); clr.addEventListener('click', clearFmt); box.append(clr);
   })();
-  loadWN().then(() => { if (view === 'wn') renderWN(); });
+  loadWN().then(() => { if (view === 'wn') renderWN(); setTimeout(() => { if (window.notePopStart && !new URLSearchParams(location.search).get('n')) window.notePopStart(); }, 1200); });
   document.addEventListener('keydown', e => { if ((e.key === 'Delete' || e.key === 'Backspace') && stk.ctx && stkSelected() && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); const s = stkSelected(), a = stk.ctx.arr(); a.splice(a.indexOf(s), 1); stk.sel = null; stk.ctx.commit(); stkRender(); stkBar(); } });
   I18N.onChange(() => { if (stk.tray) stkBuildTray(); if (stk.ctx) stkRender(); });
   // Mostrar los stickers en cuanto se abre el día o la meta (aunque la bandeja esté cerrada)
@@ -5994,8 +6152,9 @@
     localTick();
     checkPush().then(() => { if (notifOK() && Notification.permission === 'granted') pushConnect(); renderRem(); });
     if (location.hash === '#vision') setView('vision');
-    const qs = new URLSearchParams(location.search), dq = qs.get('d');
-    if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    const qs = new URLSearchParams(location.search), dq = qs.get('d'), nq = qs.get('n');
+    if (nq && /^[\w-]{1,40}$/.test(nq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); loadWN().then(() => openNoteById(nq)); }
+    else if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
       const aq = qs.get('a'); if (aq && /^[\w-]{1,40}$/.test(aq)) { spotId = aq; spotTimer = setTimeout(() => { spotId = null; if (openDay != null) renderDayActs(); }, 20000); }
       pendClear(); openFromDate(dq); }
     else if (qs.get('add') === 'today') $('#addBtn').click();
