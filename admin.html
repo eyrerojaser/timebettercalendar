@@ -128,6 +128,8 @@
   </div>
 
   <div id="panel" hidden>
+    <div class="section-head"><div><h2>Visitas</h2><p id="visSub">Cuánta gente entra. Cada persona cuenta una vez al día por aparato.</p></div></div>
+    <div class="card" id="visBox" style="padding:16px;margin-bottom:16px"><p class="empty">Cargando…</p></div>
     <div class="stats" id="stats"></div>
     <div id="notices"></div>
 
@@ -170,6 +172,7 @@
 <script>
 (() => {
   const $ = s => document.querySelector(s);
+  try { localStorage.setItem('time-nostats', '1'); } catch (e) {}      // tus visitas no se cuentan en este aparato
   const KEY = 'mc-admin-key';
   let key = sessionStorage.getItem(KEY) || '';
 
@@ -232,17 +235,59 @@
       h += `<tr><td><div class="who"><div class="av">${esc(nm.trim().charAt(0).toUpperCase())}</div><div><b>${esc(p.name) || '<span class="muted">(sin nombre)</span>'}</b><small>${esc(p.email)}</small></div></div></td>`
         + `<td data-l="Código"><code>${esc(p.code)}</code></td><td data-l="Fecha">${fmt(p.created)}</td>`
         + `<td data-l="Importe">${p.gift ? '<span class="pill gift">Regalo</span>' : '<b>' + money(p) + '</b>'}</td>`
-        + `<td data-l="Estado"><span class="pill ${bad ? 'bad' : 'ok'}">${st[0]}</span></td><td data-l="Dispositivos">${p.devices}/4</td>`
+        + `<td data-l="Estado"><span class="pill ${bad ? 'bad' : 'ok'}">${st[0]}</span></td><td data-l="Dispositivos">${p.devices}/6</td>`
         + `<td><div class="row-actions"><button class="btn ghost sm" data-act="${p.revoked ? 'restore' : 'revoke'}" data-code="${esc(p.code)}">${p.revoked ? 'Restaurar' : 'Desactivar'}</button>`
         + `<button class="btn ghost sm" data-act="reset_devices" data-code="${esc(p.code)}">Liberar dispositivos</button></div></td></tr>`;
     });
     $('#buysWrap').innerHTML = h + '</tbody></table>';
   }
+
+  /* ---- Visitas ---- */
+  let vis = null;
+  const sum = (days, n, f) => days.slice(0, n).reduce((t, x) => t + (f(x) || 0), 0);
+  const SRC_NAMES = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', google: 'Google', youtube: 'YouTube', pinterest: 'Pinterest', whatsapp: 'WhatsApp', afiliada: 'Afiliadas', directo: 'Directo / enlace', otros: 'Otros' };
+  function renderVisits() {
+    const box = $('#visBox'); if (!box) return;
+    if (!vis) { box.innerHTML = '<p class="empty">No se pudieron cargar las visitas.</p>'; return; }
+    const D = vis, U = (p) => x => x.p[p] && x.p[p].u, V = (p) => x => x.p[p] && x.p[p].v;
+    const sales = buys.filter(p => !p.gift && p.status !== 'refunded');
+    const todayKey = D[0] ? D[0].d : '', salesIn = n => { const cut = Date.now() - n * 864e5; return sales.filter(p => p.created >= cut).length; };
+    const salesToday = sales.filter(p => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(p.created)) === todayKey; } catch (e) { return false; } }).length;
+    const rows = [
+      ['Personas que vieron la página de compra', n => sum(D, n, U('comprar'))],
+      ['Personas que abrieron la app', n => sum(D, n, U('app'))],
+      ['Abrieron desde el ícono (app instalada)', n => sum(D, n, x => x.i)],
+      ['Entraron a la página de gracias (compraron)', n => sum(D, n, U('gracias'))]
+    ];
+    let h = '<div style="overflow-x:auto"><table><thead><tr><th>Qué</th><th>Hoy</th><th>7 días</th><th>30 días</th></tr></thead><tbody>';
+    rows.forEach(r => { h += '<tr><td><b>' + r[0] + '</b></td><td data-l="Hoy">' + r[1](1) + '</td><td data-l="7 días">' + r[1](7) + '</td><td data-l="30 días">' + r[1](30) + '</td></tr>'; });
+    h += '<tr><td><b>Compras</b></td><td data-l="Hoy">' + salesToday + '</td><td data-l="7 días">' + salesIn(7) + '</td><td data-l="30 días">' + salesIn(30) + '</td></tr></tbody></table></div>';
+    const v30 = sum(D, 30, U('comprar')), s30 = salesIn(30);
+    h += '<p class="muted" style="margin:10px 0 0">De cada 100 personas que ven la página de compra, compran: <b>' + (v30 ? (s30 / v30 * 100).toFixed(1).replace(/\.0$/, '') : '0') + '</b> (últimos 30 días).</p>';
+    // gráfico 30 días
+    const days = D.slice(0, 30).reverse(), mx = Math.max(1, ...days.map(x => Math.max(U('comprar')(x) || 0, U('app')(x) || 0)));
+    h += '<h3 style="margin:18px 0 8px;font-size:15px">Últimos 30 días</h3><div style="display:flex;align-items:flex-end;gap:3px;height:110px">'
+      + days.map(x => { const a = U('comprar')(x) || 0, b = U('app')(x) || 0; return '<div title="' + x.d + ': compra ' + a + ', app ' + b + '" style="flex:1;display:flex;align-items:flex-end;gap:1px;height:100%"><i style="flex:1;background:var(--accent);height:' + (a / mx * 100) + '%;min-height:' + (a ? 2 : 0) + 'px;border-radius:3px 3px 0 0"></i><i style="flex:1;background:#E5A94A;height:' + (b / mx * 100) + '%;min-height:' + (b ? 2 : 0) + 'px;border-radius:3px 3px 0 0"></i></div>'; }).join('')
+      + '</div><p class="muted" style="margin:6px 0 0"><span style="color:var(--accent)">■</span> Página de compra &nbsp; <span style="color:#E5A94A">■</span> App</p>';
+    // fuentes
+    const src = {}; D.slice(0, 30).forEach(x => { const o = x.s.comprar || {}; Object.keys(o).forEach(k => { src[k] = (src[k] || 0) + o[k]; }); });
+    const ks = Object.keys(src).sort((a, b) => src[b] - src[a]), tot = ks.reduce((t, k) => t + src[k], 0);
+    h += '<h3 style="margin:18px 0 8px;font-size:15px">¿De dónde llegan a la página de compra?</h3>';
+    h += tot ? ks.map(k => '<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:130px;font-weight:700">' + esc(SRC_NAMES[k] || k) + '</span><div style="flex:1;background:var(--soft,#f3eef0);border-radius:99px;overflow:hidden;height:12px"><i style="display:block;height:100%;width:' + (src[k] / tot * 100) + '%;background:var(--accent)"></i></div><b style="width:48px;text-align:right">' + src[k] + '</b></div>').join('') : '<p class="muted">Todavía no hay datos. Empiezan a contarse desde hoy.</p>';
+    box.innerHTML = h;
+  }
+  async function loadVisits() {
+    try {
+      const r = await fetch('/api/license?admin=1', { method: 'POST', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-admin-key': key }, body: JSON.stringify({ action: 'stats' }) });
+      const j = await r.json().catch(() => ({})); vis = r.ok ? j.days : null;
+    } catch (e) { vis = null; }
+    renderVisits();
+  }
   async function loadBuys() {
     const r = await fetch('/api/license?admin=1', { cache: 'no-store', headers: { 'x-admin-key': key } });
     let j = {}; try { j = await r.json(); } catch (e) {}
     if (!r.ok) { $('#buysWrap').innerHTML = '<p class="empty">No se pudieron cargar las compras.</p>'; return; }
-    buys = j.purchases || []; flags = { webhook: j.webhook, mail: j.mail }; diag = j.diag || null; renderBuys();
+    buys = j.purchases || []; flags = { webhook: j.webhook, mail: j.mail }; diag = j.diag || null; renderBuys(); renderVisits();
   }
   function toCSV() {
     const rows = [['Nombre', 'Correo', 'Código', 'Fecha de compra', 'Importe', 'Moneda', 'Estado', 'Dispositivos']].concat(buys.map(p => [p.name, p.email, p.code, new Date(p.created).toISOString(), p.gift ? 'Regalo' : p.amount != null ? (p.amount / 100).toFixed(2) : '', String(p.currency || '').toUpperCase(), p.status, p.devices]));
@@ -290,7 +335,7 @@
   async function boot() {
     if (key) {
       const { status, body } = await loadLeads(key);
-      if (status === 200) { lastLeads = body.leads; renderTable(lastLeads); show('panel'); loadBuys(); return; }
+      if (status === 200) { lastLeads = body.leads; renderTable(lastLeads); show('panel'); loadBuys(); loadVisits(); return; }
       sessionStorage.removeItem(KEY); key = '';
     }
     const { body } = await loadLeads('');
@@ -317,12 +362,12 @@
     $('#lgGo').disabled = true;
     const { status, body } = await loadLeads(p);
     $('#lgGo').disabled = false;
-    if (status === 200) { key = p; sessionStorage.setItem(KEY, key); lastLeads = body.leads; renderTable(lastLeads); show('panel'); loadBuys(); return; }
+    if (status === 200) { key = p; sessionStorage.setItem(KEY, key); lastLeads = body.leads; renderTable(lastLeads); show('panel'); loadBuys(); loadVisits(); return; }
     $('#lgErr').textContent = status === 423 ? `Demasiados intentos. Espera ${body.minutes || 15} minutos.` : status === 401 ? 'Contraseña incorrecta.' : 'No se pudo entrar. Intenta de nuevo.';
   });
   $('#lgPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lgGo').click(); });
 
-  $('#refreshBtn').addEventListener('click', async () => { const { status, body } = await loadLeads(key); if (status === 200) { lastLeads = body.leads; renderTable(lastLeads); } loadBuys(); });
+  $('#refreshBtn').addEventListener('click', async () => { loadVisits(); const { status, body } = await loadLeads(key); if (status === 200) { lastLeads = body.leads; renderTable(lastLeads); } loadBuys(); });
   $('#outBtn').addEventListener('click', () => { sessionStorage.removeItem(KEY); key = ''; $('#lgPass').value = ''; show('loginCard'); });
 
   $('#cpGo').addEventListener('click', async () => {

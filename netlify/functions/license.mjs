@@ -8,6 +8,7 @@ const env = (k) => process.env[k];
 
 export default async (req) =>
   handleLicense(req, getStore({ name: 'calendar-license', consistency: 'strong' }), {
+    statsStore: getStore({ name: 'calendar-stats', consistency: 'strong' }),
     adminStore: getStore({ name: 'calendar-leads', consistency: 'strong' }),   // misma contraseña del panel
     env,
     fetch: (...a) => fetch(...a),

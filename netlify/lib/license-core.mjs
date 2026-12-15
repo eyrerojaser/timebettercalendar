@@ -1,4 +1,5 @@
 // Licencias de TIME: un código único por compra.
+import { report } from './stats-core.mjs';
 //
 // Cómo se crea el código (cualquiera de estas dos vías, sin duplicar):
 //  A) Webhook de Stripe (/api/stripe-webhook): Stripe avisa al servidor cuando alguien paga.
@@ -305,6 +306,10 @@ export async function handleLicense(req, store, deps) {
     }
     if (req.method === 'POST') {
       let body; try { body = JSON.parse(await req.text()); } catch { return json({ error: 'bad_json' }, 400); }
+      if (body && body.action === 'stats') {
+        if (!deps.statsStore) return json({ error: 'not_configured' }, 503);
+        return json({ ok: true, days: await report(deps.statsStore, now, 60) });
+      }
       if (body && body.action === 'sync') {
         const res = await syncFromStripe(store, deps, now);
         if (res.error) return json({ error: res.error }, res.error === 'not_configured' ? 503 : 502);
