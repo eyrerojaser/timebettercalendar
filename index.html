@@ -805,6 +805,20 @@
   .fwin-pad [data-m="0,-1"] { grid-column: 2; grid-row: 1; } .fwin-pad [data-m="-1,0"] { grid-column: 1; grid-row: 2; } .fwin-pad [data-m="1,0"] { grid-column: 3; grid-row: 2; } .fwin-pad [data-m="0,1"] { grid-column: 2; grid-row: 3; }
   .fwin-pad [data-x] { grid-column: 3; grid-row: 1; font-size: 15px; }
   .fwin-pad [data-s="-1"] { grid-column: 1; grid-row: 3; } .fwin-pad [data-s="1"] { grid-column: 3; grid-row: 3; }
+  .wnp-grid.free { display: block; position: relative; height: 200px; }
+  .wnp-grid.free .wnb { position: absolute; box-sizing: border-box; padding: 6px 12px 12px; overflow: hidden; }
+  .wnp-grid.free .wnb .wnb-t { flex: 1; min-height: 0 !important; height: auto; overflow: auto; -webkit-overflow-scrolling: touch; }
+  .wnb-top { display: flex; align-items: center; gap: 4px; margin: 0 -6px 0 -8px; touch-action: none; }
+  .wnb-top .wnb-h { flex: 1; touch-action: manipulation; }
+  .wnb-grip { flex: none; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; color: #6B3A52; opacity: .6; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 10px; }
+  .wnb-grip:active { cursor: grabbing; background: rgba(90, 50, 70, .1); }
+  .wnb-x { all: unset; flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; color: #6B3A52; opacity: .45; cursor: pointer; border-radius: 9px; }
+  .wnb-x:hover, .wnb-x:focus-visible { opacity: 1; background: rgba(90, 50, 70, .1); }
+  .wnb-rz { position: absolute; right: 0; bottom: 0; width: 40px; height: 40px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 5px 9px; font-size: 17px; color: #6B3A52; opacity: .55; cursor: nwse-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .wp-hint { margin: 12px 0 0; }
+  .wp-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .wp-tools .ghost-btn { margin: 0; width: auto; }
+  .wp-empty { position: relative; z-index: 1; text-align: center; padding: 20px; font-weight: 600; color: #6B3A52; }
   .drag-ghost { position: fixed; z-index: 400; pointer-events: none; max-width: 190px; padding: 10px 14px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 14px; line-height: 1.2; box-shadow: 0 12px 28px rgba(0,0,0,.3); transform: translate(-50%, -120%) rotate(-3deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (pointer: coarse) { .chk { width: 32px; height: 32px; } .tl-legend .lg { width: 16px; height: 16px; } }
   .tpc-top { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
@@ -1173,12 +1187,15 @@
         </svg>
         <svg class="wnp-sw wnp-d4" viewBox="0 0 300 200" aria-hidden="true"><path class="sw1" d="M310 150C268 196 226 118 178 156S104 206 52 170"/><path class="sw1" d="M310 124C272 168 232 96 186 130S114 180 66 146" style="opacity:.45"/></svg>
         <h3 class="wnp-title">Notas</h3>
-        <div class="wnp-grid" id="wpGrid"></div>
+        <div class="wnp-grid free" id="wpGrid"></div>
+        <p class="wp-empty" id="wpEmpty" hidden>No hay cuadros. Toca “Agregar cuadro” o “Ordenar cuadros”.</p>
       </article>
       <div class="stk-layer" id="wpLayer"></div>
     </div>
     <p class="lbl" style="margin:14px 0 6px">Color</p>
     <div class="acolors" id="wpColors" role="radiogroup" aria-label="Color de los cuadros"></div>
+    <p class="hint wp-hint">Arrastra cada cuadro con ⠿ (o por el borde), cámbialo de tamaño con ⤡ y escribe encima. Se guarda solo.</p>
+    <div class="wp-tools"><button class="ghost-btn" id="wpAddBox" type="button"><i data-ic="plus"></i>Agregar cuadro</button><button class="ghost-btn" id="wpTidy" type="button">↺ Ordenar cuadros</button></div>
     <button class="ghost-btn stk-btn" id="wpStkBtn" type="button" aria-pressed="false"><i data-ic="flower"></i>Stickers</button>
     </div>
   </section>
@@ -1450,7 +1467,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 98</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 99</p>
   </div>
 </div>
 
@@ -4980,12 +4997,11 @@
   function wnPageRec(create) {
     if (!wn.pages) wn.pages = {};
     const k = wnPageKey();
-    if (!wn.pages[k] && create) wn.pages[k] = { b: ['', '', '', '', '', ''], h: ['', '', '', '', '', ''], c: null, stk: [] };
-    return wn.pages[k];
+    if (!wn.pages[k] && create) wn.pages[k] = { b: ['', '', '', '', '', ''], h: ['', '', '', '', '', ''], c: null, stk: [], lay: [], n: 6, gone: [] };
+    const r = wn.pages[k]; if (r && create) { r.lay = r.lay || []; r.gone = r.gone || []; r.n = r.n || 6; r.b = r.b || []; r.h = r.h || []; }
+    return r;
   }
-  function wpFit() {
-    document.querySelectorAll('#wpGrid .wnb-t').forEach(t => { t.style.height = 'auto'; if (t.scrollHeight > 0) t.style.height = Math.max(t.scrollHeight, 0) + 'px'; });
-  }
+  function wpFit() { const g = $('#wpGrid'); if (!g || !g.classList.contains('free')) return; let mx = 0; g.querySelectorAll('.wnb').forEach(b => { mx = Math.max(mx, (parseFloat(b.style.top) || 0) + b.offsetHeight); }); g.style.height = Math.max(mx + 6, 200) + 'px'; }
   function wpColorId(rec) { const id = (rec && rec.c) || wn.pc || null; return id && id !== 'tema' ? id : null; }
   function wpApplyColor(rec) { const id = wpColorId(rec), pg = $('#wnPage'); if (id) pg.style.setProperty('--wn-c', wnColor(id)); else pg.style.removeProperty('--wn-c');
     const im = id && wnImg(id); if (im) { const v = 'linear-gradient(color-mix(in srgb, var(--surface) 55%, transparent), color-mix(in srgb, var(--surface) 55%, transparent))'; pg.style.backgroundImage = v + ', url("fondos/' + im + '.jpg")'; pg.style.backgroundSize = 'auto, 260px 260px'; } else { pg.style.backgroundImage = ''; pg.style.backgroundSize = ''; } }
@@ -4998,31 +5014,89 @@
       cb.append(b);
     });
   }
+  const WP_GAP = 14;
+  function wpDefLay(i, W) {
+    const cw = Math.max(80, (W - WP_GAP) / 2), fx = (cw + WP_GAP) / W, fw = cw / W, r1 = 190 + WP_GAP, rh = 150 + WP_GAP;
+    if (i === 0) return { x: 0, y: 0, w: 1, h: 190 };
+    if (i <= 4) return { x: (i - 1) % 2 ? fx : 0, y: r1 + Math.floor((i - 1) / 2) * rh, w: fw, h: 150 };
+    if (i === 5) return { x: 0, y: r1 + 2 * rh, w: 1, h: 110 };
+    const k = i - 6; return { x: k % 2 ? fx : 0, y: r1 + 2 * rh + 110 + WP_GAP + Math.floor(k / 2) * rh, w: fw, h: 150 };
+  }
+  const wpSig = (k, rec) => k + '|' + ((rec && rec.n) || 6) + '|' + JSON.stringify((rec && rec.gone) || []) + '|' + JSON.stringify((rec && rec.lay) || []);
+  function wpBox(i, rec, grid) {
+    const W = grid.clientWidth || 340, L = (rec && rec.lay && rec.lay[i]) || wpDefLay(i, W);
+    const box = el('div', { class: 'wnb' }); box.dataset.i = i;
+    const pos = () => { box.style.left = (L.x * 100) + '%'; box.style.top = L.y + 'px'; box.style.width = (L.w * 100) + '%'; box.style.height = L.h + 'px'; box.style.zIndex = String(L.z || (i + 1)); };
+    pos();
+    const head = el('div', { class: 'wnb-top' });
+    const grip = el('span', { class: 'wnb-grip', 'aria-label': 'Mover el cuadro', title: 'Arrastra para mover', text: '⠿' });
+    const h = el('input', { class: 'wnb-h', type: 'text', maxlength: '40', placeholder: 'Título', 'aria-label': 'Título del cuadro' });
+    const x = el('button', { class: 'wnb-x', type: 'button', 'aria-label': 'Quitar cuadro', title: 'Quitar cuadro', text: '✕' });
+    const t = el('textarea', { class: 'wnb-t', maxlength: '2000', rows: '3', placeholder: 'Escribe aquí…', 'aria-label': 'Cuadro de notas' });
+    const rz = el('span', { class: 'wnb-rz', 'aria-label': 'Cambiar tamaño', text: '⤡' });
+    h.value = (rec && rec.h && rec.h[i]) || ''; t.value = (rec && rec.b && rec.b[i]) || '';
+    const touch = () => { const r = wnPageRec(true); r.u = Date.now(); markWN(); };
+    const save = () => { const r = wnPageRec(true); r.lay[i] = { x: L.x, y: L.y, w: L.w, h: L.h, z: L.z }; r.u = Date.now(); markWN(); wpBuilt = wpSig(wnPageKey(), r); };
+    h.addEventListener('input', () => { const r = wnPageRec(true); r.h[i] = h.value; touch(); });
+    t.addEventListener('input', () => { const r = wnPageRec(true); r.b[i] = t.value; touch(); });
+    h.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.focus(); } });
+    box.addEventListener('pointerdown', () => { const z = Math.max.apply(null, [1].concat([].map.call(grid.querySelectorAll('.wnb'), b => +b.style.zIndex || 1))) + 1; if ((+box.style.zIndex || 0) < z - 1) { L.z = z; box.style.zIndex = String(z); } }, true);
+    x.addEventListener('click', () => {
+      wpBlur(); const r = wnPageRec(true); if (((r.b[i] || '') + (r.h[i] || '')).trim() && !confirm('¿Quitar este cuadro y lo que escribiste en él?')) return;
+      r.gone[i] = 1; r.b[i] = ''; r.h[i] = ''; r.u = Date.now(); markWN(); wpBuilt = null; renderWNPage();
+    });
+    const startDrag = (e, mode) => {
+      if (e.button > 0) return; e.preventDefault(); e.stopPropagation();
+      const W2 = grid.clientWidth, sx = e.clientX, sy = e.clientY, o = { ...L }, src = e.currentTarget; let go = false;
+      try { src.setPointerCapture(e.pointerId); } catch (z) {}
+      const mv = m => {
+        const dx = m.clientX - sx, dy = m.clientY - sy; if (!go && Math.hypot(dx, dy) < 4) return; go = true;
+        if (mode === 'move') { L.x = Math.max(0, Math.min(1 - L.w, o.x + dx / W2)); L.y = Math.max(0, Math.min(3000, o.y + dy)); }
+        else { L.w = Math.max(Math.min(110, W2) / W2, Math.min(1 - L.x, o.w + dx / W2)); L.h = Math.max(80, Math.min(1400, o.h + dy)); }
+        pos(); wpFit();
+      };
+      const up = () => { src.removeEventListener('pointermove', mv); src.removeEventListener('pointerup', up); src.removeEventListener('pointercancel', up); if (go) save(); };
+      src.addEventListener('pointermove', mv); src.addEventListener('pointerup', up); src.addEventListener('pointercancel', up);
+    };
+    grip.addEventListener('pointerdown', e => startDrag(e, 'move'));
+    rz.addEventListener('pointerdown', e => startDrag(e, 'size'));
+    box.addEventListener('pointerdown', e => { if (e.target === box || e.target === head) startDrag(e, 'move'); });
+    box.addEventListener('click', e => { if (e.target === box) t.focus(); });
+    head.append(grip, h, x); box.append(head, t, rz);
+    return box;
+  }
+  const wpBlur = () => { const a = document.activeElement; if (a && a.blur && $('#wpGrid').contains(a)) a.blur(); };
   function renderWNPage() {
     const grid = $('#wpGrid'), k = wnPageKey(), rec = wnPageRec(false);
+    grid.classList.add('free');
     if (grid.contains(document.activeElement)) { wpApplyColor(rec); return; }          // no pisar lo que se está escribiendo
-    if (wpBuilt !== k || !grid.children.length) {
+    const sig = wpSig(k, rec);
+    if (wpBuilt !== sig || !grid.children.length) {
       grid.replaceChildren();
-      WP_BOXES.forEach((bx, i) => {
-        const box = el('div', { class: 'wnb' + (bx[0] ? ' ' + bx[0] : '') });
-        const h = el('input', { class: 'wnb-h', type: 'text', maxlength: '40', placeholder: bx[1], 'aria-label': 'Título del cuadro' });
-        const t = el('textarea', { class: 'wnb-t', maxlength: '2000', rows: '3', placeholder: 'Escribe aquí…', 'aria-label': 'Cuadro de notas' });
-        h.value = (rec && rec.h && rec.h[i]) || ''; t.value = (rec && rec.b && rec.b[i]) || '';
-        const touch = () => { const r = wnPageRec(true); r.u = Date.now(); markWN(); };
-        h.addEventListener('input', () => { const r = wnPageRec(true); r.h[i] = h.value; touch(); });
-        t.addEventListener('input', () => { const r = wnPageRec(true); r.b[i] = t.value; touch(); wpFit(); });
-        h.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); t.focus(); } });
-        box.addEventListener('click', e => { if (e.target === box) t.focus(); });
-        box.append(h, t); grid.append(box);
-      });
-      wpBuilt = k;
+      const n = (rec && rec.n) || 6;
+      for (let i = 0; i < n; i++) { if (rec && rec.gone && rec.gone[i]) continue; grid.append(wpBox(i, rec, grid)); }
+      wpBuilt = sig;
     } else {
-      grid.querySelectorAll('.wnb').forEach((box, i) => { box.firstChild.value = (rec && rec.h && rec.h[i]) || ''; box.lastChild.value = (rec && rec.b && rec.b[i]) || ''; });
+      grid.querySelectorAll('.wnb').forEach(box => { const i = +box.dataset.i; box.querySelector('.wnb-h').value = (rec && rec.h && rec.h[i]) || ''; box.querySelector('.wnb-t').value = (rec && rec.b && rec.b[i]) || ''; });
     }
+    $('#wpEmpty').hidden = grid.children.length > 0;
     wpApplyColor(rec); renderWpColors(rec);
     stkRender(stkCtxPage());
     requestAnimationFrame(wpFit);
   }
+  $('#wpAddBox').addEventListener('click', () => {
+    wpBlur();
+    const r = wnPageRec(true); if ((r.n || 6) >= 24) { toast('Ya tienes muchos cuadros'); return; }
+    r.n = (r.n || 6) + 1; r.b.length = r.n; r.h.length = r.n; for (let q = 0; q < r.n; q++) { r.b[q] = r.b[q] || ''; r.h[q] = r.h[q] || ''; }
+    const i = r.n - 1, W = $('#wpGrid').clientWidth || 340; r.lay[i] = wpDefLay(i, W);
+    let mb = 0; document.querySelectorAll('#wpGrid .wnb').forEach(b => { mb = Math.max(mb, (parseFloat(b.style.top) || 0) + b.offsetHeight); }); r.lay[i].y = mb + WP_GAP; r.lay[i].x = 0;
+    r.u = Date.now(); markWN(); wpBuilt = null; renderWNPage();
+    const t = document.querySelector('#wpGrid .wnb[data-i="' + i + '"] .wnb-h'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => t.focus({ preventScroll: true }), 300); }
+  });
+  $('#wpTidy').addEventListener('click', () => {
+    wpBlur();
+    const r = wnPageRec(false); if (!r) return; r.lay = []; r.gone = []; r.u = Date.now(); markWN(); wpBuilt = null; renderWNPage(); toast('Cuadros ordenados');
+  });
   function stkCtxPage() {
     return { zone: $('#wpZone'), layer: $('#wpLayer'), btn: $('#wpStkBtn'), get: () => (wnPageRec(false) || {}).stk || [], arr: () => { const r = wnPageRec(true); return r.stk || (r.stk = []); }, commit: () => { const r = wnPageRec(true); r.u = Date.now(); markWN(); } };
   }
