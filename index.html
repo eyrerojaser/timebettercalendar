@@ -720,8 +720,8 @@
   /* resaltar, subrayar y líneas de colores */
   .hl-rosa, .ul-rosa, .cl-rosa { --c: #F4A6C0; } .hl-durazno, .ul-durazno, .cl-durazno { --c: #F6B98F; } .hl-amarillo, .ul-amarillo, .cl-amarillo { --c: #F3DC7A; }
   .hl-menta, .ul-menta, .cl-menta { --c: #9ED7B9; } .hl-azul, .ul-azul, .cl-azul { --c: #9DB9EE; } .hl-lila, .ul-lila, .cl-lila { --c: #C7B1EC; }
-  .nrte mark.hl, .wn-rich mark.hl, .wnb-rte mark.hl { color: inherit; background: linear-gradient(180deg, transparent 38%, var(--c) 38% 94%, transparent 94%); border-radius: .25em; padding: 0 .08em; }
-  .nrte .ul, .wn-rich .ul, .wnb-rte .ul { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: .17em; text-underline-offset: .2em; text-decoration-skip-ink: none; }
+  .nrte mark.hl, .wn-rich mark.hl, .wnb-rte mark.hl { color: inherit; background: var(--c); border-radius: .3em; padding: .14em .12em; margin: 0 -.04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .nrte .ul, .wn-rich .ul, .wnb-rte .ul { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: .24em; text-underline-offset: .22em; text-decoration-skip-ink: none; }
   .nrte hr.cl, .wn-rich hr.cl { border: 0; height: .3em; border-radius: 99px; background: var(--c); margin: .45em 0; opacity: .95; }
   .nsheet.nsheet { width: min(100%, 360px); margin-left: auto; margin-right: auto; aspect-ratio: 1 / 1.15; container-type: inline-size; }
   #nSheet .nrte { position: absolute; inset: 0; z-index: 2; overflow-y: auto; box-sizing: border-box; padding: 15.2cqw 6cqw 6cqw; font: inherit; font-size: calc(100cqw / 19); line-height: 1.4; color: var(--ink); background: transparent; outline: none; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
@@ -1508,7 +1508,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 102</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 103</p>
   </div>
 </div>
 
