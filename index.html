@@ -1011,6 +1011,13 @@
   }
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 80; max-width: 90vw; padding: 12px 18px; border-radius: 99px; background: var(--ink); color: var(--bg-a); font-size: 14px; font-weight: 700; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  .adorn { margin: 12px 0 4px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
+  .adorn > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; font-weight: 800; font-size: 15px; color: var(--ink); }
+  .adorn > summary::-webkit-details-marker, .adsub > summary::-webkit-details-marker { display: none; }
+  .adorn[open] > summary .tp-caret { transform: rotate(180deg); }
+  .adsub { border-top: 1px solid var(--line); padding: 0 16px; } .adsub > summary { list-style: none; cursor: pointer; padding: 12px 0; font-weight: 800; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); display: flex; justify-content: space-between; }
+  .adsub > summary::after { content: '▸'; } .adsub[open] > summary::after { content: '▾'; } .adsub[open] > .acolors { padding-bottom: 14px; }
 </style>
 </head>
 <body>
@@ -1508,7 +1515,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 104</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 105</p>
   </div>
 </div>
 
@@ -1567,15 +1574,17 @@
     <div id="aUntilBox" hidden><label class="lbl" for="aUntil">Hasta (opcional)</label><input class="field" id="aUntil" type="date"></div>
     <label class="priv-row" id="aPrivBox" hidden><input type="checkbox" id="aPriv"><span>🔒 Privada: no se muestra a quien comparte mi calendario</span></label>
     <p class="hint" id="aRepHint" hidden>Los cambios y la eliminación se aplican a toda la serie.</p>
-    <p class="lbl">Color</p>
-    <div class="acolors" id="aColor" role="radiogroup" aria-label="Color de la cita"></div>
-    <p class="lbl">Papeles estampados</p>
-    <div class="acolors" id="aPaper" role="radiogroup" aria-label="Papel estampado"></div>
-    <p class="lbl">Adorno</p>
-    <div class="acolors" id="aIcon" role="radiogroup" aria-label="Adorno de la cita"></div>
     <p class="lbl">Recordatorio</p>
     <div class="catpick" id="aRemind" role="radiogroup" aria-label="Recordatorio"></div>
     <p class="hint" id="aRemHint"></p>
+    <details class="adorn" id="aAdorn"><summary><span>🎨 Color y adornos</span><span class="tp-caret" aria-hidden="true">▾</span></summary>
+      <details class="adsub" open><summary>Color</summary>
+        <div class="acolors" id="aColor" role="radiogroup" aria-label="Color de la cita"></div></details>
+      <details class="adsub"><summary>Papeles estampados</summary>
+        <div class="acolors" id="aPaper" role="radiogroup" aria-label="Papel estampado"></div></details>
+      <details class="adsub"><summary>Adorno</summary>
+        <div class="acolors" id="aIcon" role="radiogroup" aria-label="Adorno de la cita"></div></details>
+    </details>
     <button class="done-btn solid" id="aSave" type="button" style="margin-top:8px">Guardar actividad</button>
     <button class="ghost-btn" id="aDel" type="button" hidden><i data-ic="trash"></i><span id="aDelTxt">Eliminar actividad</span></button>
   </div>
@@ -3478,6 +3487,7 @@
     const a = o.id ? actsRec.list.find(x => x.id === o.id) : null;
     actEdit = a ? a.id : null; actReturnDay = o.fromDay == null ? null : o.fromDay; actDelArm = null;
     $('#aHeading').textContent = a ? 'Editar actividad' : 'Nueva actividad';
+    { const ad = $('#aAdorn'); if (ad) { ad.open = false; ad.querySelectorAll('.adsub').forEach((x, i) => { x.open = i === 0; }); } }
     $('#aTitle').value = a ? a.title : '';
     const date = a ? a.date : (o.date || todayStr());
     $('#aDate').value = date;
