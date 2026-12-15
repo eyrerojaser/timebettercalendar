@@ -821,8 +821,8 @@
   .wp-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
   .wp-tools .ghost-btn { margin: 0; width: auto; }
   .wp-empty { position: relative; z-index: 1; text-align: center; padding: 20px; font-weight: 600; color: #6B3A52; }
-  .wp-bar { display: flex; gap: 6px; margin: 12px 0 0; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
-  .wp-tb { all: unset; box-sizing: border-box; cursor: pointer; flex: 1 0 auto; min-width: 62px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 8px; border-radius: 15px; background: var(--soft); font-size: 12px; font-weight: 700; text-align: center; }
+  .wp-bar { display: flex; align-items: flex-start; gap: 6px; margin: 12px 0 0; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .wp-tb { all: unset; box-sizing: border-box; cursor: pointer; flex: 1 0 auto; align-self: stretch; min-width: 62px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 8px; border-radius: 15px; background: var(--soft); font-size: 12px; font-weight: 700; text-align: center; }
   .wp-tb .e { font-size: 19px; line-height: 1; }
   .wp-tb[aria-pressed="true"] { background: var(--accent); color: var(--on-accent, #fff); }
   .wp-drawer { position: fixed; right: 0; top: 110px; z-index: 70; width: 196px; max-height: calc(100dvh - 190px); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 12px 16px; border-radius: 20px 0 0 20px; background: var(--surface); color: var(--ink-l, var(--ink)); box-shadow: -8px 10px 30px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.08); }
@@ -1508,7 +1508,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 101</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 102</p>
   </div>
 </div>
 
@@ -4886,7 +4886,7 @@
   function stkOpen(ctx) {
     stkClose();
     stk.ctx = ctx; stk.sel = null; ctx.zone.classList.add('stk-edit'); ctx.btn.setAttribute('aria-pressed', 'true');
-    const t = el('div', { class: 'stk-tray' }); stk.tray = t; ctx.btn.after(t); stkBuildTray(); stkRender();
+    const t = el('div', { class: 'stk-tray' }); stk.tray = t; (ctx.btn.closest('.wp-bar') || ctx.btn).after(t); stkBuildTray(); stkRender();
     setTimeout(() => t.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 60);
   }
   function stkClose() {
