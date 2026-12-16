@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Planner Digital</title>
+<meta name="theme-color" content="#F3E9DF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner">
+<style>
+  @font-face { font-family: 'Nunito'; font-weight: 400; src: url(fonts/nunito-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Nunito'; font-weight: 600; src: url(fonts/nunito-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Nunito'; font-weight: 700; src: url(fonts/nunito-latin-700-normal.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Nunito'; font-weight: 800; src: url(fonts/nunito-latin-800-normal.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Playfair Display'; font-weight: 500; src: url(fonts/playfair-display-latin-500-normal.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Playfair Display'; font-weight: 700; src: url(fonts/playfair-display-latin-700-normal.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Great Vibes'; font-weight: 400; src: url(fonts/great-vibes-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Dancing Script'; font-weight: 700; src: url(fonts/dancing-script-latin-700-normal.woff2) format('woff2'); font-display: swap; }
+
+  :root {
+    --desk: #EADFD3; --desk2: #F7EFE6; --ink: #3A2A24; --soft: #7A6258; --line: #E3D5C8; --accent: #8B1A4A;
+    --paper: #FFFDF9; --shadow: 0 22px 50px rgba(70, 40, 30, .28);
+    --cover-a: #A32358; --cover-b: #6E1238; --cover-ink: #F8E7D0;
+    --rosa: #F4A6C0; --durazno: #F6B98F; --amarillo: #F3DC7A; --menta: #9ED7B9; --azul: #9DB9EE; --lila: #C7B1EC;
+    --pw: min(46vw, calc((100dvh - 210px) * .75), 560px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Nunito', system-ui, sans-serif; color: var(--ink); background: radial-gradient(1200px 700px at 50% 0%, var(--desk2), var(--desk)); overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .app { height: 100dvh; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+
+  /* ---------- barra superior ---------- */
+  .top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 58px; }
+  .top[hidden] { display: none; }
+  .tbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 14px; background: rgba(255,255,255,.7); font-weight: 700; font-size: 14px; box-shadow: 0 1px 0 rgba(0,0,0,.05); }
+  .tbtn:active { transform: scale(.97); }
+  .tname { flex: 1; text-align: center; font: 400 28px 'Great Vibes', cursive; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .marker { display: flex; align-items: center; gap: 6px; padding: 0 14px 8px; overflow-x: auto; scrollbar-width: none; justify-content: center; }
+  .marker[hidden] { display: none; }
+  .marker::-webkit-scrollbar { display: none; }
+  .marker .lb { font-size: 12px; font-weight: 800; color: var(--soft); text-transform: uppercase; letter-spacing: .05em; flex: none; }
+  .sw { all: unset; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.12); cursor: pointer; font-weight: 800; font-size: 13px; }
+  .sw.u { background: #fff; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+  .sw.clr { background: #fff; font-size: 12px; width: auto; padding: 0 10px; border-radius: 99px; height: 30px; }
+  .sep { width: 1px; height: 22px; background: var(--line); flex: none; margin: 0 4px; }
+
+  /* ---------- escritorio / libro ---------- */
+  .desk { flex: 1; min-height: 0; display: grid; place-items: center; position: relative; perspective: 2200px; }
+  .stage { position: relative; display: flex; align-items: stretch; }
+  .book { position: relative; display: flex; filter: drop-shadow(0 24px 30px rgba(60, 30, 20, .3)); }
+  .book[hidden], .cover-wrap[hidden] { display: none; }
+  .pg { position: relative; width: var(--pw); aspect-ratio: 3 / 4; background: var(--paper); container-type: size; font-size: 3.5cqw; overflow: hidden; }
+  .pg.L { border-radius: 14px 0 0 14px; transform-origin: right center; }
+  .pg.R { border-radius: 0 14px 14px 0; transform-origin: left center; }
+  .pg.L::after, .pg.R::after { content: ''; position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; z-index: 5; }
+  .pg.L::after { right: 0; background: linear-gradient(90deg, transparent, rgba(80,50,30,.16)); }
+  .pg.R::after { left: 0; background: linear-gradient(270deg, transparent, rgba(80,50,30,.16)); }
+  :root[data-paper="rayado"] .pg { background-image: repeating-linear-gradient(180deg, transparent 0 4.6cqw, rgba(150,120,100,.16) 4.6cqw calc(4.6cqw + 1px)); background-position: 0 14cqw; }
+  :root[data-paper="puntos"] .pg { background-image: radial-gradient(circle, rgba(140,110,90,.35) 1px, transparent 1.4px); background-size: 4.4cqw 4.4cqw; }
+  :root[data-paper="cuadros"] .pg { background-image: linear-gradient(rgba(150,120,100,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(150,120,100,.14) 1px, transparent 1px); background-size: 4.6cqw 4.6cqw; }
+  .pg-in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 6cqw 6.5cqw 5cqw; }
+  .pg.L .pg-in { padding-right: 9cqw; } .pg.R .pg-in { padding-left: 9cqw; }
+  .pg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 2cqw; margin-bottom: 2.6cqw; flex: none; }
+  .pg-title { font: 400 9.5cqw/1 'Great Vibes', cursive; color: var(--accent); }
+  .pg-title::first-letter { text-transform: uppercase; } .pg-sub { white-space: nowrap; }
+  .pg-num { font-size: 2.8cqw; font-weight: 700; color: var(--soft); letter-spacing: .06em; }
+  .pg-sub { font-size: 2.7cqw; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--soft); }
+  .tabs { position: absolute; right: -2px; top: 9%; display: flex; flex-direction: column; gap: 5px; transform: translateX(100%); }
+  .tab { all: unset; cursor: pointer; writing-mode: vertical-rl; transform: rotate(180deg); padding: 14px 7px; border-radius: 0 9px 9px 0; background: var(--tc); color: #3A2A24; font-weight: 800; font-size: 12.5px; letter-spacing: .06em; box-shadow: 2px 2px 6px rgba(60,30,20,.2); opacity: .86; margin-left: -4px; }
+  .tab[aria-selected="true"] { opacity: 1; padding-left: 12px; box-shadow: 3px 3px 9px rgba(60,30,20,.28); }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 0 14px; }
+  .nav[hidden] { display: none; }
+  .nbtn { all: unset; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.85); display: grid; place-items: center; font-size: 20px; box-shadow: 0 2px 8px rgba(60,30,20,.15); }
+  .nbtn:disabled { opacity: .35; cursor: default; }
+  .cap { min-width: 180px; text-align: center; font-weight: 800; font-size: 15px; }
+  .cap::first-letter { text-transform: uppercase; }
+
+  /* ---------- portada ---------- */
+  .cover-wrap { display: grid; place-items: center; transform-style: preserve-3d; }
+  .cover { all: unset; cursor: pointer; position: relative; width: min(86vw, calc((100dvh - 150px) * .75), 460px); aspect-ratio: 3 / 4; border-radius: 10px 22px 22px 10px; background: linear-gradient(135deg, var(--cover-a), var(--cover-b)); color: var(--cover-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: var(--shadow), inset 0 0 0 2px rgba(255,255,255,.12); transform-origin: left center; overflow: hidden; }
+  .cover::before { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 80% at 20% 0%, rgba(255,255,255,.22), transparent 55%), repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 2px, transparent 2px 5px); pointer-events: none; }
+  .cover::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7%; background: linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.02)); }
+  .cover .band { position: absolute; right: 9%; top: 0; bottom: 0; width: 3.2%; background: rgba(0,0,0,.28); box-shadow: -1px 0 0 rgba(255,255,255,.12); }
+  .cover .frame { position: absolute; inset: 7% 12% 7% 12%; border: 1.5px solid color-mix(in srgb, var(--cover-ink) 55%, transparent); border-radius: 8px; pointer-events: none; }
+  .cover .ct { font: 400 clamp(40px, 15cqw, 74px)/1 'Great Vibes', cursive; padding: 0 16%; word-break: break-word; text-shadow: 0 1px 0 rgba(0,0,0,.2); }
+  .cover .cs { margin-top: 14px; font-size: 12px; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; opacity: .9; }
+  .cover .co { margin-top: 28px; font-size: 13px; font-weight: 800; padding: 10px 22px; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--cover-ink) 70%, transparent); letter-spacing: .08em; }
+  .cover-wrap .hint { margin-top: 16px; font-size: 13px; color: var(--soft); text-align: center; }
+
+  /* ---------- cuadros libres ---------- */
+  .fp { position: relative; flex: 1; min-height: 0; }
+  .fp-add { position: absolute; right: 5cqw; bottom: 4cqw; z-index: 8; all: unset; cursor: pointer; width: 9cqw; min-width: 36px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 5.4cqw; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+  .pg.L .fp-add { right: 9cqw; }
+  .bx { position: absolute; display: flex; flex-direction: column; border-radius: 3cqw; background: rgba(255, 255, 255, .86); box-shadow: 0 0 0 1.5px rgba(139, 26, 74, .18), 0 3px 10px rgba(60, 30, 20, .12); padding: 1.2cqw 2.4cqw 2.4cqw; overflow: hidden; }
+  .bx-top { display: flex; align-items: center; gap: .6cqw; margin: 0 -1cqw 0 -1.6cqw; touch-action: none; }
+  .bx-grip { flex: none; width: 7.5cqw; min-width: 30px; height: 7.5cqw; min-height: 30px; display: grid; place-items: center; font-size: 4.4cqw; color: var(--soft); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 8px; }
+  .bx-h { flex: 1; min-width: 0; border: 0; background: transparent; font: 800 2.9cqw 'Nunito'; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); outline: none; padding: 0; }
+  .bx-h::placeholder { color: var(--soft); opacity: .6; }
+  .bx-x { all: unset; cursor: pointer; flex: none; width: 6.5cqw; min-width: 28px; height: 6.5cqw; min-height: 28px; display: grid; place-items: center; font-size: 3.3cqw; color: var(--soft); opacity: .55; border-radius: 8px; }
+  .bx-x:hover { opacity: 1; background: rgba(0,0,0,.06); }
+  .bx-t { flex: 1; min-height: 0; overflow: auto; outline: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 3.4cqw; line-height: 1.45; -webkit-user-select: text; user-select: text; cursor: text; }
+  .bx-t:empty::before { content: attr(data-ph); color: var(--soft); opacity: .6; pointer-events: none; }
+  .bx-t div { min-height: 1.45em; }
+  .bx-rz { position: absolute; right: 0; bottom: 0; width: 9cqw; min-width: 36px; height: 9cqw; min-height: 36px; display: flex; align-items: flex-end; justify-content: flex-end; padding: 1.2cqw 2cqw; font-size: 4cqw; color: var(--soft); opacity: .6; cursor: nwse-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
+  mark.hl { color: inherit; background: var(--c); border-radius: .3em; padding: .14em .12em; margin: 0 -.04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ul { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: .24em; text-underline-offset: .22em; text-decoration-skip-ink: none; }
+  .hl-rosa, .ul-rosa { --c: var(--rosa); } .hl-durazno, .ul-durazno { --c: var(--durazno); } .hl-amarillo, .ul-amarillo { --c: var(--amarillo); }
+  .hl-menta, .ul-menta { --c: var(--menta); } .hl-azul, .ul-azul { --c: var(--azul); } .hl-lila, .ul-lila { --c: var(--lila); }
+
+  /* ---------- mes ---------- */
+  .mgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: auto; grid-template-rows: auto repeat(6, 1fr); gap: 1cqw; }
+  .mgrid .dw { text-align: center; font-size: 2.6cqw; font-weight: 800; text-transform: uppercase; color: var(--soft); letter-spacing: .06em; padding-bottom: .6cqw; }
+  .cell { all: unset; cursor: pointer; position: relative; border-radius: 1.6cqw; background: rgba(255,255,255,.7); box-shadow: 0 0 0 1px var(--line); padding: .8cqw 1cqw; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .cell.blank { background: transparent; box-shadow: none; cursor: default; }
+  .cell.today { box-shadow: 0 0 0 2px var(--accent); background: #FFF1F6; }
+  .cell b { font-size: 2.8cqw; font-weight: 800; }
+  .cell small { font-size: 2.3cqw; line-height: 1.2; color: var(--soft); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-word; margin-top: .3cqw; }
+  .cell.has::after { content: ''; position: absolute; right: .9cqw; top: .9cqw; width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: var(--accent); }
+
+  /* ---------- semana ---------- */
+  .wk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.2cqw; }
+  .wd { flex: 1; min-height: 0; display: flex; gap: 2cqw; border-top: 1.5px solid var(--line); padding-top: 1cqw; }
+  .wd:first-child { border-top: 0; }
+  .wd .dl { flex: none; width: 11cqw; text-align: center; font-weight: 800; font-size: 2.6cqw; text-transform: uppercase; color: var(--soft); letter-spacing: .05em; }
+  .wd .dl b { display: block; font: 700 6cqw/1.1 'Playfair Display', serif; color: var(--accent); letter-spacing: 0; }
+  .wd.today .dl b { background: var(--accent); color: #fff; border-radius: 50%; width: 8.6cqw; height: 8.6cqw; margin: 0 auto; display: grid; place-items: center; font-size: 4.4cqw; }
+  .wd .rte { flex: 1; min-width: 0; overflow: auto; outline: 0; font-size: 3.3cqw; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .wd .rte:empty::before { content: attr(data-ph); color: var(--soft); opacity: .45; }
+  .wd .rte div { min-height: 1.4em; }
+
+  /* ---------- metas y hábitos ---------- */
+  .goals { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 1.6cqw; }
+  .goal { display: flex; align-items: center; gap: 2.4cqw; padding: 2cqw 2.4cqw; border-radius: 2.6cqw; background: rgba(255,255,255,.78); box-shadow: 0 0 0 1px var(--line); }
+  .chk { all: unset; cursor: pointer; flex: none; width: 6.2cqw; min-width: 26px; height: 6.2cqw; min-height: 26px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; color: #fff; font-size: 3.4cqw; }
+  .chk[aria-checked="true"] { background: var(--accent); }
+  .goal input { flex: 1; min-width: 0; border: 0; background: transparent; font: 600 3.5cqw 'Nunito'; color: var(--ink); outline: none; }
+  .goal.done input { text-decoration: line-through; opacity: .55; }
+  .goal .x { all: unset; cursor: pointer; width: 6cqw; min-width: 28px; text-align: center; opacity: .45; font-size: 3.2cqw; }
+  .addrow { all: unset; cursor: pointer; text-align: center; padding: 2.4cqw; border-radius: 2.6cqw; border: 1.5px dashed var(--accent); color: var(--accent); font-weight: 800; font-size: 3.3cqw; }
+  .prog { height: 2.2cqw; border-radius: 99px; background: var(--line); overflow: hidden; margin-bottom: 2cqw; flex: none; }
+  .prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #E36B9A); border-radius: 99px; transition: width .3s; }
+  .hab { padding: 1.6cqw 2cqw 2cqw; border-radius: 2.6cqw; background: rgba(255,255,255,.78); box-shadow: 0 0 0 1px var(--line); }
+  .hab .hn { display: flex; align-items: center; gap: 2cqw; }
+  .hab .hn input { flex: 1; min-width: 0; border: 0; background: transparent; font: 800 3.3cqw 'Nunito'; color: var(--accent); outline: none; text-transform: uppercase; letter-spacing: .06em; }
+  .hab .hn .x { all: unset; cursor: pointer; opacity: .45; width: 6cqw; min-width: 28px; text-align: center; font-size: 3.2cqw; }
+  .days { display: grid; grid-template-columns: repeat(16, 1fr); gap: .7cqw; margin-top: 1.2cqw; }
+  .dd { all: unset; cursor: pointer; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 2.1cqw; font-weight: 700; color: var(--soft); box-shadow: inset 0 0 0 1.3px var(--line); }
+  .dd.on { background: var(--hc, var(--accent)); color: #fff; box-shadow: none; }
+
+  /* ---------- paneles ---------- */
+  .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(40, 20, 20, .45); padding: 16px; }
+  .modal[hidden] { display: none; }
+  .card { width: min(420px, 100%); max-height: 90dvh; overflow: auto; background: #FFFDF9; border-radius: 22px; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .card h2 { margin: 0 0 10px; font: 400 32px 'Great Vibes', cursive; color: var(--accent); }
+  .card label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 14px 0 6px; }
+  .card input[type=text], .card textarea { width: 100%; padding: 11px 13px; border-radius: 13px; border: 1.5px solid var(--line); font: 600 15px 'Nunito'; color: var(--ink); background: #fff; }
+  .card textarea { min-height: 150px; resize: vertical; line-height: 1.45; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { all: unset; cursor: pointer; padding: 9px 14px; border-radius: 99px; background: #F3E9DF; font-weight: 700; font-size: 13px; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .csw { all: unset; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.18); background: linear-gradient(135deg, var(--a), var(--b)); }
+  .csw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); }
+  .primary { all: unset; cursor: pointer; display: block; text-align: center; margin-top: 16px; padding: 13px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 800; }
+  .link { all: unset; cursor: pointer; color: var(--accent); font-weight: 700; font-size: 13px; text-decoration: underline; }
+  .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #3A2A24; color: #fff; padding: 11px 18px; border-radius: 99px; font-size: 14px; font-weight: 700; z-index: 90; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .toast.on { opacity: 1; }
+
+  /* ---------- teléfono: una página a la vez ---------- */
+  @media (max-width: 819px) {
+    :root { --pw: min(92vw, calc((100dvh - 220px) * .75)); }
+    .pg.L, .pg.R { border-radius: 14px; }
+    .pg.L::after, .pg.R::after { display: none; }
+    .pg.L .pg-in, .pg.R .pg-in { padding: 6cqw; }
+    .pg.L .fp-add { right: 5cqw; }
+    body[data-side="0"] .pg.R, body[data-side="1"] .pg.L { display: none; }
+    .tabs { position: static; transform: none; flex-direction: row; justify-content: center; gap: 6px; padding: 0 10px 6px; flex-wrap: wrap; }
+    .tab { writing-mode: horizontal-tb; transform: none; border-radius: 10px; padding: 8px 12px; margin: 0; }
+    .tab[aria-selected="true"] { padding-left: 12px; box-shadow: 0 2px 6px rgba(60,30,20,.3); }
+    .stage { flex-direction: column; align-items: center; }
+    .tname { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+  @media (min-width: 820px) { .tabs { top: 3%; gap: 4px; } .tab { padding: 8px 7px; font-size: 12px; } }
+  .cc { display: flex; flex-direction: column; gap: 1.2cqw; padding: 2cqw 2.4cqw 2.2cqw; border-radius: 2.6cqw; background: rgba(255,255,255,.8); box-shadow: 0 0 0 1px var(--line); border-left: 1.4cqw solid var(--pc, var(--accent)); flex: none; }
+  .cc .l1 { display: flex; align-items: center; gap: 1.6cqw; }
+  .cc input, .cc select { border: 0; background: transparent; font: 700 3.1cqw 'Nunito'; color: var(--ink); outline: none; min-width: 0; }
+  .cc input[type=date] { width: 25cqw; flex: none; } .cc input[type=time] { width: 17cqw; flex: none; } .cc .l1 { gap: 1cqw; }
+  .cc select { flex: 1; font-weight: 800; color: var(--pc, var(--accent)); text-transform: uppercase; letter-spacing: .05em; font-size: 2.5cqw; letter-spacing: .02em; }
+  .cc .tx { font-weight: 600; font-size: 3.4cqw; width: 100%; }
+  .cc .x { all: unset; cursor: pointer; width: 6cqw; min-width: 28px; text-align: center; opacity: .45; font-size: 3.2cqw; margin-left: auto; }
+  .cc.done .tx { text-decoration: line-through; opacity: .55; }
+  .ppl { display: flex; gap: 1.4cqw; margin-bottom: 2cqw; flex: none; flex-wrap: wrap; }
+  .ppl label { display: flex; align-items: center; gap: 1cqw; background: rgba(255,255,255,.8); border-radius: 99px; padding: .6cqw 2cqw .6cqw 1.4cqw; box-shadow: 0 0 0 1px var(--line); }
+  .ppl i { width: 2.6cqw; height: 2.6cqw; border-radius: 50%; background: var(--pc); flex: none; }
+  .ppl input { border: 0; background: transparent; font: 800 2.7cqw 'Nunito'; color: var(--ink); width: 15cqw; outline: none; }
+  .st { all: unset; cursor: pointer; font: 800 2.5cqw 'Nunito'; text-transform: uppercase; letter-spacing: .06em; padding: .8cqw 2.2cqw; border-radius: 99px; background: #F3E9DF; color: var(--soft); flex: none; }
+  .st[data-s="1"] { background: #FBE9A8; color: #7A5B00; } .st[data-s="2"] { background: #BFE5CC; color: #1F6B3E; }
+  .empty { color: var(--soft); font-size: 3.2cqw; text-align: center; padding: 6cqw 3cqw; font-weight: 600; }
+  .mealwk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.2cqw; }
+  .mealhd, .mrow { display: grid; grid-template-columns: 11cqw repeat(3, 1fr); gap: 1.2cqw; align-items: stretch; }
+  .mealhd span { font-size: 2.3cqw; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); text-align: center; }
+  .mrow { flex: 1; min-height: 0; } .mrow.today .dl { color: var(--accent); }
+  .mrow .dl { display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 2.5cqw; font-weight: 800; text-transform: uppercase; color: var(--soft); } .mrow .dl b { font-size: 4.2cqw; color: var(--ink); }
+  .mrow .mc { background: rgba(255,255,255,.8); box-shadow: 0 0 0 1px var(--line); border-radius: 2cqw; padding: 1.2cqw 1.4cqw; font: 600 2.7cqw/1.25 'Nunito'; outline: none; overflow: hidden; }
+  .mrow .mc:empty::before { content: attr(data-ph); color: #C9B6AA; }
+
+  .moods { display: flex; gap: 2cqw; } .moods button { all: unset; cursor: pointer; font-size: 6.4cqw; min-width: 34px; min-height: 34px; text-align: center; border-radius: 50%; opacity: .45; filter: grayscale(.6); transition: transform .15s; } .moods button[aria-pressed="true"] { opacity: 1; filter: none; transform: scale(1.18); background: rgba(255,255,255,.9); box-shadow: 0 0 0 2px var(--accent); }
+  .cups { display: flex; gap: 1.6cqw; flex-wrap: wrap; } .cups button { all: unset; cursor: pointer; font-size: 6cqw; min-width: 32px; min-height: 34px; text-align: center; opacity: .3; filter: grayscale(1); } .cups button[aria-pressed="true"] { opacity: 1; filter: none; }
+  .sec-h { font: 800 2.6cqw 'Nunito'; text-transform: uppercase; letter-spacing: .1em; color: var(--soft); margin: 2.4cqw 0 1.4cqw; flex: none; }
+  .ta { display: flex; align-items: center; gap: 2cqw; padding: 1.8cqw 2.4cqw; border-radius: 2.4cqw; background: rgba(255,255,255,.8); box-shadow: 0 0 0 1px var(--line); border-left: 1.4cqw solid var(--pc); font-size: 3.2cqw; font-weight: 700; flex: none; } .ta small { color: var(--soft); font-weight: 800; min-width: 12cqw; }
+  .hoybody { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 1.4cqw; }
+
+  .stk { position: absolute; z-index: 20; line-height: 1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; padding: .4cqw; border-radius: 2cqw; }
+  .stk.sel { outline: 2px dashed var(--accent); outline-offset: 1px; background: rgba(255,255,255,.5); }
+  .stk.lbl { font: 800 2.9cqw 'Nunito'; text-transform: uppercase; letter-spacing: .08em; padding: 1.1cqw 3cqw; border-radius: 99px; background: var(--sc); color: #3A2A24; box-shadow: 0 1px 3px rgba(0,0,0,.2); white-space: nowrap; transform: rotate(-3deg); }
+  .stk-bar { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); display: flex; gap: 4px; background: #fff; border-radius: 99px; padding: 3px; box-shadow: 0 3px 10px rgba(0,0,0,.25); z-index: 30; font-size: 14px; }
+  .stk-bar button { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; text-align: center; line-height: 32px; font-weight: 800; font-size: 16px; } .stk-bar button:active { background: #F3E9DF; }
+  .tray { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 20px)); max-height: 46dvh; overflow: auto; background: #fff; border-radius: 20px; box-shadow: 0 14px 40px rgba(60,30,20,.35); padding: 12px 14px 14px; z-index: 40; }
+  .tray[hidden] { display: none; }
+  .tray h4 { margin: 10px 0 6px; font: 800 12px 'Nunito'; letter-spacing: .09em; text-transform: uppercase; color: var(--soft); }
+  .tray .th { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+  .tray .g { display: flex; flex-wrap: wrap; gap: 4px; } .tray .g button { all: unset; cursor: pointer; font-size: 26px; width: 42px; height: 42px; text-align: center; line-height: 42px; border-radius: 12px; } .tray .g button:active { background: #F3E9DF; transform: scale(.92); }
+  .tray .g button.lb2 { width: auto; padding: 0 14px; font: 800 12px/34px 'Nunito'; height: 34px; border-radius: 99px; background: var(--sc); text-transform: uppercase; letter-spacing: .06em; }
+  .tray .x { all: unset; cursor: pointer; width: 34px; height: 34px; text-align: center; line-height: 34px; font-size: 18px; }
+
+  .gridb { flex: 1; min-height: 0; display: grid; gap: 1px; background: #B9A89B; border: 1.5px solid #B9A89B; border-radius: 1.4cqw; overflow: hidden; margin-top: .6cqw; }
+  .gc { background: #FFFEFB; padding: .8cqw 1.3cqw; font: 600 3cqw/1.25 'Nunito'; outline: 0; overflow: hidden; min-width: 0; overflow-wrap: anywhere; }
+  .gk { background: #FFFEFB; display: grid; place-items: center; } .gk button { all: unset; cursor: pointer; width: 3.4cqw; min-width: 18px; height: 3.4cqw; min-height: 18px; border-radius: 50%; border: 1.6px solid var(--accent); text-align: center; line-height: 2.8cqw; font-size: 2.6cqw; color: var(--accent); font-weight: 800; box-sizing: border-box; }
+  .gc.hd { background: #F3E9DF; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: 2.4cqw; }
+  .env { container-type: inline-size; aspect-ratio: 1.32; padding: 0 !important; background: none !important; }
+  .env.sel { background: rgba(255,255,255,.35) !important; }
+  .env .bk { position: absolute; left: 0; right: 0; bottom: 0; top: 22%; background: var(--e2); border-radius: 4cqw; }
+  .env .fl { position: absolute; left: 0; right: 0; top: 0; height: 52%; background: var(--e2); clip-path: polygon(0 100%, 50% 0, 100% 100%); border-radius: 3cqw; filter: brightness(.94); }
+  .env .ls { position: absolute; left: 10%; right: 10%; top: 8%; bottom: 20%; background: #FBF4E8; border-radius: 3cqw; display: grid; place-items: center; text-align: center; padding: 4cqw 6cqw 14cqw; font: 400 17cqw/1.05 'Great Vibes', cursive; color: #5A3A2A; box-shadow: 0 1px 3px rgba(0,0,0,.18); overflow: hidden; overflow-wrap: anywhere; outline: 0; }
+  .env .ls.ed { outline: 2px solid var(--accent); }
+  .env .fr { position: absolute; left: 0; right: 0; bottom: 0; top: 30%; background: var(--e1); clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); border-radius: 0 0 4cqw 4cqw; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
+  .env .sp { position: absolute; left: 50%; top: 62%; transform: translate(-50%, -50%); font-size: 11cqw; z-index: 2; }
+  .tray .g button.gb { width: auto; padding: 0 12px; font: 800 12px/34px 'Nunito'; height: 34px; border-radius: 12px; background: #F6EEE6; }
+  .tray .g button.eb { width: auto; padding: 0 14px 0 10px; font: 800 12px/34px 'Nunito'; height: 34px; border-radius: 99px; background: var(--sc); }
+</style>
+</head>
+<body data-side="0">
+<div class="app">
+  <header class="top" id="top" hidden>
+    <button class="tbtn" id="bClose" type="button"><span aria-hidden="true">📕</span> <span data-t="cover">Portada</span></button>
+    <div class="tname" id="tName"></div>
+    <button class="tbtn" id="bSet" type="button" aria-label="Ajustes">⚙️</button>
+  </header>
+  <div class="marker" id="marker" hidden></div>
+  <main class="desk" id="desk">
+    <div class="cover-wrap" id="coverWrap">
+      <button class="cover" id="cover" type="button" aria-label="Abrir el planner">
+        <i class="band"></i><i class="frame"></i>
+        <div class="ct" id="cTitle"></div>
+        <div class="cs" id="cSub"></div>
+        <div class="co" data-t="open">ABRIR</div>
+      </button>
+    </div>
+    <div class="stage" id="stage" hidden>
+      <div class="book" id="book">
+        <div class="pg L" id="pgL"></div>
+        <div class="pg R" id="pgR"></div>
+      </div>
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+    </div>
+  </main>
+  <div class="nav" id="nav" hidden>
+    <button class="nbtn" id="bPrev" type="button" aria-label="Anterior">‹</button>
+    <div class="cap" id="cap"></div>
+    <button class="nbtn" id="bNext" type="button" aria-label="Siguiente">›</button>
+  </div>
+</div>
+
+<div class="modal" id="mDay" hidden><div class="card" role="dialog" aria-modal="true">
+  <h2 id="dTitle"></h2>
+  <textarea id="dText" data-ph="day.ph"></textarea>
+  <button class="primary" id="dOk" type="button" data-t="done">Listo</button>
+</div></div>
+
+<div class="modal" id="mSet" hidden><div class="card" role="dialog" aria-modal="true">
+  <h2 data-t="settings">Ajustes</h2>
+  <label for="sName" data-t="name">Nombre de tu planner</label>
+  <input type="text" id="sName" maxlength="26" autocomplete="off">
+  <label data-t="coverColor">Paleta de colores</label>
+  <div class="row" id="sCover"></div>
+  <label data-t="paper">Papel</label>
+  <div class="row" id="sPaper"></div>
+  <label data-t="lang">Idioma</label>
+  <div class="row" id="sLang"></div>
+  <label data-t="backup">Copia de seguridad</label>
+  <div class="row"><button class="chip" id="sExport" type="button" data-t="export">Guardar copia</button><button class="chip" id="sImport" type="button" data-t="import">Cargar copia</button><input type="file" id="sFile" accept="application/json,.json" hidden></div>
+  <button class="primary" id="sOk" type="button" data-t="done">Listo</button>
+</div></div>
+<div class="tray" id="tray" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const el = (t, a, ...kids) => { const n = document.createElement(t); Object.keys(a || {}).forEach(k => { if (k === 'text') n.textContent = a[k]; else if (k === 'class') n.className = a[k]; else n.setAttribute(k, a[k]); }); kids.forEach(c => n.append(c)); return n; };
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+
+  /* ---------- textos ---------- */
+  const TX = {
+    es: { cover: 'Portada', open: 'ABRIR', done: 'Listo', settings: 'Ajustes', name: 'Nombre de tu planner', coverColor: 'Paleta de colores', paper: 'Papel', lang: 'Idioma', backup: 'Copia de seguridad', export: 'Guardar copia', import: 'Cargar copia',
+      mes: 'Mes', semana: 'Semana', notas: 'Notas', metas: 'Metas', habitos: 'Hábitos', plain: 'Liso', ruled: 'Rayado', dots: 'Puntos', grid: 'Cuadros', sub: 'Planner digital', hoy: 'Hoy', gGrid: 'Cuadrillas', gEnv: 'Sobres con frase', gridWhere: 'Las cuadrillas van en las páginas libres. Pasa a la página de al lado.', envEdit: 'Escribir', envColor: 'Color', stickers: 'Stickers', palette: 'Paleta de colores', stkWhere: 'Los stickers van en las páginas libres. Pasa a la página de al lado.', stkMore: 'Más grande', stkLess: 'Más chico', stkDel: 'Quitar', gFam: 'Familia y casa', gDay: 'Día a día', gWork: 'Trabajo y contenido', gLove: 'Bonitos', gLabels: 'Etiquetas', prio: 'Mis 3 prioridades', prioPh: 'Lo más importante', todayAppts: 'Citas del día', noToday: 'Nada agendado. ¡Día libre!', mood: 'Cómo me siento', water: 'Agua', dayNotes: 'Notas del día', dayNote: 'Anotación del mes',
+      markHl: 'Marcar', markUl: 'Subrayar', clear: 'Quitar color', notesOf: 'Notas del mes', weekNotes: 'Notas de la semana', myGoals: 'Mis metas', vision: 'Mi visión', reflect: 'Reflexión del mes', pages: 'Páginas', page: 'Página', title: 'Título', write: 'Escribe aquí…', 'day.ph': 'Escribe lo que tienes ese día…',
+      newGoal: '＋ Nueva meta', newHabit: '＋ Nuevo hábito', goalPh: 'Escribe tu meta', habitPh: 'Nuevo hábito', thisWeek: 'Esta semana', selectFirst: 'Primero selecciona las palabras', removeBox: '¿Quitar este cuadro y lo que escribiste?', saved: 'Copia guardada', loaded: 'Copia cargada', badFile: 'Ese archivo no es una copia del planner', full: 'No hay más espacio para guardar', goalsDone: 'metas cumplidas', habits: 'Mis hábitos', hint: 'Toca la portada para abrir', hl: 'Resaltar', add: 'Agregar cuadro',
+      familia: 'Familia', comidas: 'Comidas', contenido: 'Contenido', appts: 'Citas y escuela', school: 'Escuela y actividades', newAppt: '＋ Nueva cita', apptPh: '¿Qué hay que hacer?', noAppt: 'Sin citas este mes. Toca ＋ para agregar la primera.', menu: 'Menú de la semana', bf: 'Desayuno', lu: 'Almuerzo', di: 'Cena', shop: 'Lista de compras', newItem: '＋ Agregar', itemPh: 'Artículo', calContent: 'Calendario de contenido', newPost: '＋ Nueva idea', postPh: 'Idea o título del contenido', noPost: 'Aún no hay contenido planeado este mes.', ideas: 'Ideas y hashtags', st0: 'Idea', st1: 'Listo', st2: 'Publicado', mealPh: '…', who: 'Personas' },
+    en: { cover: 'Cover', open: 'OPEN', done: 'Done', settings: 'Settings', name: 'Name your planner', coverColor: 'Color palette', paper: 'Paper', lang: 'Language', backup: 'Backup', export: 'Save backup', import: 'Load backup',
+      mes: 'Month', semana: 'Week', notas: 'Notes', metas: 'Goals', habitos: 'Habits', plain: 'Plain', ruled: 'Lined', dots: 'Dots', grid: 'Grid', sub: 'Digital planner', hoy: 'Today', gGrid: 'Grids', gEnv: 'Envelopes with phrases', gridWhere: 'Grids go on the free pages. Turn to the facing page.', envEdit: 'Edit text', envColor: 'Color', stickers: 'Stickers', palette: 'Color palette', stkWhere: 'Stickers go on the free pages. Turn to the facing page.', stkMore: 'Bigger', stkLess: 'Smaller', stkDel: 'Remove', gFam: 'Family & home', gDay: 'Daily life', gWork: 'Work & content', gLove: 'Cute', gLabels: 'Labels', prio: 'My 3 priorities', prioPh: 'What matters most', todayAppts: 'Appointments today', noToday: 'Nothing scheduled. Free day!', mood: 'How I feel', water: 'Water', dayNotes: 'Notes for the day', dayNote: 'Month note',
+      markHl: 'Highlight', markUl: 'Underline', clear: 'Remove color', notesOf: 'Month notes', weekNotes: 'Week notes', myGoals: 'My goals', vision: 'My vision', reflect: 'Month reflection', pages: 'Pages', page: 'Page', title: 'Title', write: 'Write here…', 'day.ph': 'Write what you have that day…',
+      newGoal: '＋ New goal', newHabit: '＋ New habit', goalPh: 'Write your goal', habitPh: 'New habit', thisWeek: 'This week', selectFirst: 'Select some words first', removeBox: 'Remove this box and what you wrote in it?', saved: 'Backup saved', loaded: 'Backup loaded', badFile: 'That file is not a planner backup', full: 'No more room to save', goalsDone: 'goals done', habits: 'My habits', hint: 'Tap the cover to open', hl: 'Highlight', add: 'Add box',
+      familia: 'Family', comidas: 'Meals', contenido: 'Content', appts: 'Appointments & school', school: 'School & activities', newAppt: '＋ New appointment', apptPh: 'What needs to happen?', noAppt: 'No appointments this month. Tap ＋ to add the first.', menu: 'Weekly menu', bf: 'Breakfast', lu: 'Lunch', di: 'Dinner', shop: 'Shopping list', newItem: '＋ Add', itemPh: 'Item', calContent: 'Content calendar', newPost: '＋ New idea', postPh: 'Content idea or title', noPost: 'No content planned this month yet.', ideas: 'Ideas & hashtags', st0: 'Idea', st1: 'Ready', st2: 'Posted', mealPh: '…', who: 'People' }
+  };
+  const COLORS = ['rosa', 'durazno', 'amarillo', 'menta', 'azul', 'lila'];
+  const SECS = [['hoy', '#F8C9A0'], ['mes', '#F6B7C9'], ['semana', '#F7CFA0'], ['familia', '#F2A6A0'], ['comidas', '#F3E08A'], ['contenido', '#CDB8EE'], ['notas', '#B8DCE8'], ['metas', '#A9DCBE'], ['habitos', '#AEC4F0']];
+
+
+  const PALS = {
+    burdeos: { n: 'Burdeos', ac: '#8B1A4A', d: '#EADFD3', d2: '#F7EFE6', ln: '#E3D5C8', a: '#A32358', b: '#6E1238', ci: '#F8E7D0', tabs: ['#F8C9A0', '#F6B7C9', '#F7CFA0', '#F2A6A0', '#F3E08A', '#CDB8EE', '#B8DCE8', '#A9DCBE', '#AEC4F0'] },
+    salvia: { n: 'Salvia', ac: '#4F7A5E', d: '#E3E8DD', d2: '#F2F5EE', ln: '#D5DDCB', a: '#8FA995', b: '#5C7C66', ci: '#FBF6EC', tabs: ['#E3D9B5', '#C9D8BE', '#DCE5C8', '#B9CFC0', '#E8DFC4', '#D3C7B0', '#CFDCD6', '#BFD3B0', '#A9C4B0'] },
+    marino: { n: 'Marino', ac: '#2F4F7F', d: '#DEE4EC', d2: '#EFF3F8', ln: '#CED8E4', a: '#3F5F8C', b: '#25395A', ci: '#F6EBD7', tabs: ['#F3DDB5', '#BBD0EE', '#A9C2E6', '#CBD9F2', '#E8DCC0', '#C2C9E6', '#B4D6E4', '#A8CFC4', '#9CB5DD'] },
+    rosa: { n: 'Rosa suave', ac: '#C2557A', d: '#F5E1E6', d2: '#FCF0F3', ln: '#EBD3DA', a: '#F0B4C4', b: '#D98BA3', ci: '#5A2038', tabs: ['#FAD4C2', '#F7C1D0', '#FBD9DE', '#F4B3BE', '#FCE6C6', '#E5C9EE', '#CFE3EE', '#C9E6D4', '#C9D2F2'] },
+    arena: { n: 'Moca', ac: '#8A6240', d: '#E8DFD2', d2: '#F5EFE6', ln: '#DDD0BF', a: '#D8BC93', b: '#B38F63', ci: '#3E2A18', tabs: ['#EBD9BD', '#E6CFB0', '#D9BFA0', '#DCC8A8', '#E3D3BE', '#CDB49A', '#D1BC9C', '#C9B08C', '#BFA58A'] },
+    lavanda: { n: 'Lavanda', ac: '#7457B0', d: '#E9E3F2', d2: '#F5F2FB', ln: '#DDD5EA', a: '#B8A4DD', b: '#8268B8', ci: '#FFFFFF', tabs: ['#F2D9E8', '#E2D3F5', '#D5C6F0', '#E9DDF8', '#F5E6C8', '#C9D4F2', '#CBE4EE', '#CDE8D8', '#BFB0E6'] }
+  };
+  function applyPal() {
+    const P = PALS[S.cover] || PALS.burdeos, r = document.documentElement.style;
+    r.setProperty('--accent', P.ac); r.setProperty('--desk', P.d); r.setProperty('--desk2', P.d2); r.setProperty('--line', P.ln); r.setProperty('--cover-a', P.a); r.setProperty('--cover-b', P.b); r.setProperty('--cover-ink', P.ci);
+  }
+
+  /* ---------- datos ---------- */
+  const KEY = 'planner-v1';
+  const today = new Date();
+  const defaults = () => ({ name: 'Mi Planner', cover: 'burdeos', paper: 'rayado', lang: (navigator.language || 'es').toLowerCase().startsWith('en') ? 'en' : 'es',
+    free: {}, hoy: {}, days: {}, wk: {}, goals: [], fam: null, cit: [], meal: {}, shop: {}, cont: [], habits: { list: [], log: {} },
+    ui: { open: false, sec: 'hoy', d: ymd(today), y: today.getFullYear(), m: today.getMonth(), wk: ymd(mondayOf(today)), n: 0, side: 0 } });
+  function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()), k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return x; }
+  function load() { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && typeof j === 'object') { const d = defaults(); return Object.assign(d, j, { ui: Object.assign(d.ui, j.ui || {}) }); } } catch (e) {} return defaults(); }
+  let S = load(), tm = null;
+  const save = () => { clearTimeout(tm); tm = setTimeout(flush, 250); };
+  function flush() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast(t('full')); } }
+  addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  const t = k => (TX[S.lang] && TX[S.lang][k]) || TX.es[k] || k;
+  const loc = () => S.lang === 'en' ? 'en-US' : 'es-ES';
+  const mname = (y, m) => new Date(y, m, 1).toLocaleDateString(loc(), { month: 'long' });
+  const dname = i => new Date(2024, 0, 1 + i).toLocaleDateString(loc(), { weekday: 'short' }).replace('.', '');   // lunes = 1 ene 2024
+  let toastT = null;
+  function toast(msg) { const n = $('#toast'); n.textContent = msg; n.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove('on'), 2200); }
+  const narrow = () => matchMedia('(max-width: 819px)').matches;
+
+  /* ---------- texto con color (resaltar / subrayar) ---------- */
+  function clean(html) {
+    const tpl = document.createElement('template'); tpl.innerHTML = html || '';
+    (function walk(node) {
+      [].slice.call(node.childNodes).forEach(c => {
+        if (c.nodeType === 3) return;
+        if (c.nodeType !== 1) { c.remove(); return; }
+        const tg = c.tagName; walk(c);
+        if (tg === 'BR') return;
+        if (tg === 'DIV' || tg === 'P') { while (c.attributes.length) c.removeAttribute(c.attributes[0].name); return; }
+        const m = /\b(hl|ul)-(rosa|durazno|amarillo|menta|azul|lila)\b/.exec(c.className || '');
+        if ((tg === 'MARK' && m && m[1] === 'hl') || (tg === 'SPAN' && m && m[1] === 'ul')) { while (c.attributes.length) c.removeAttribute(c.attributes[0].name); c.className = m[1] + ' ' + m[1] + '-' + m[2]; return; }
+        while (c.firstChild) c.parentNode.insertBefore(c.firstChild, c); c.remove();
+      });
+    })(tpl.content);
+    return tpl.innerHTML;
+  }
+  function rte(cls, html, ph, onChange) {
+    const d = el('div', { class: cls, contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'data-ph': ph, spellcheck: 'true' });
+    d.innerHTML = clean(html);
+    d.addEventListener('input', () => { if (!d.textContent && !d.querySelector('br')) d.replaceChildren(); onChange(clean(d.innerHTML)); });
+    d.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
+    return d;
+  }
+  let saved = null, savedEd = null;
+  const edOf = r => { const n = r.commonAncestorContainer, e = n.nodeType === 1 ? n : n.parentElement; return e && e.closest ? e.closest('[contenteditable="true"]') : null; };
+  document.addEventListener('selectionchange', () => { const sl = getSelection(); if (sl && sl.rangeCount) { const r = sl.getRangeAt(0), e = edOf(r); if (e) { saved = r.cloneRange(); savedEd = e; } } });
+  function wrap(kind, color) {
+    const sl = getSelection(); if (saved) { sl.removeAllRanges(); sl.addRange(saved); }
+    const r = saved, ed = savedEd; if (!r || r.collapsed || !ed || !ed.isConnected) { toast(t('selectFirst')); return; }
+    const sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset, nodes = [], tw = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) { if (r.intersectsNode(tw.currentNode) && tw.currentNode.nodeValue.length) nodes.push(tw.currentNode); }
+    nodes.forEach(nd => {
+      const a = nd === sc ? so : 0, b = nd === ec ? eo : nd.nodeValue.length; if (b <= a) return;
+      if (b < nd.nodeValue.length) nd.splitText(b);
+      let tn = nd; if (a > 0) tn = nd.splitText(a);
+      const par = tn.parentNode, tag = kind === 'hl' ? 'mark' : 'span';
+      if (par !== ed && par.tagName.toLowerCase() === tag && par.classList.contains(kind) && par.childNodes.length === 1) { par.className = kind + ' ' + kind + '-' + color; return; }
+      const w = document.createElement(tag); w.className = kind + ' ' + kind + '-' + color; tn.replaceWith(w); w.append(tn);
+    });
+    sl.removeAllRanges(); saved = null; ed.dispatchEvent(new Event('input'));
+  }
+  function unwrapSel() {
+    const sl = getSelection(); if (saved) { sl.removeAllRanges(); sl.addRange(saved); }
+    const r = saved, ed = savedEd; if (!r || !ed || !ed.isConnected) { toast(t('selectFirst')); return; }
+    ed.querySelectorAll('mark.hl, span.ul').forEach(w => { if (r.intersectsNode(w)) { while (w.firstChild) w.parentNode.insertBefore(w.firstChild, w); w.remove(); } });
+    ed.dispatchEvent(new Event('input'));
+  }
+  function buildMarker() {
+    const m = $('#marker'); m.replaceChildren();
+    const noBlur = b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('mousedown', e => e.preventDefault()); return b; };
+    m.append(el('span', { class: 'lb', text: t('markHl') }));
+    COLORS.forEach(c => { const b = noBlur(el('button', { class: 'sw hl-' + c, type: 'button', 'aria-label': t('markHl') + ' ' + c, text: 'A' })); b.addEventListener('click', () => wrap('hl', c)); m.append(b); });
+    m.append(el('i', { class: 'sep' }), el('span', { class: 'lb', text: t('markUl') }));
+    COLORS.forEach(c => { const b = noBlur(el('button', { class: 'sw u ul-' + c, type: 'button', 'aria-label': t('markUl') + ' ' + c, text: 'A' })); b.addEventListener('click', () => wrap('ul', c)); m.append(b); });
+    const sb = noBlur(el('button', { class: 'sw clr', type: 'button', text: '🌸 ' + t('stickers') })); sb.addEventListener('click', () => { const tr = $('#tray'); if (tr.hidden) buildTray(); tr.hidden = !tr.hidden; });
+    const x = noBlur(el('button', { class: 'sw clr', type: 'button', text: t('clear') })); x.addEventListener('click', unwrapSel); m.append(el('i', { class: 'sep' }), x, el('i', { class: 'sep' }), sb);
+  }
+
+  /* ---------- cuadros libres ---------- */
+  function freePage(key, title, num) {
+    const w = el('div', { class: 'pg-in' });
+    w.append(el('div', { class: 'pg-head' }, el('span', { class: 'pg-title', text: title }), el('span', { class: 'pg-num', text: num || '' })));
+    const fp = el('div', { class: 'fp' }); fp.dataset.key = key; w.append(fp);
+    const rec = S.free[key]; ((rec && rec.b) || []).forEach(b => fp.append(boxEl(key, b, fp))); ((rec && rec.s) || []).forEach(st => fp.append(stkEl(key, st, fp)));
+    const add = el('button', { class: 'fp-add', type: 'button', 'aria-label': t('add'), title: t('add'), text: '＋' });
+    add.addEventListener('click', () => {
+      const r = S.free[key] || (S.free[key] = { b: [] }), n = r.b.length;
+      const b = { id: uid(), x: .02 + (n % 3) * .04, y: .02 + (n % 5) * .07, w: .62, h: .3, h1: '', t: '' };
+      r.b.push(b); save(); const bx = boxEl(key, b, fp); fp.append(bx); const h = bx.querySelector('.bx-h'); if (h) setTimeout(() => h.focus(), 50);
+    });
+    w.append(add); return w;
+  }
+  function boxEl(key, b, fp) {
+    const bx = el('div', { class: 'bx' });
+    const pos = () => { bx.style.left = (b.x * 100) + '%'; bx.style.top = (b.y * 100) + '%'; bx.style.width = (b.w * 100) + '%'; bx.style.height = (b.h * 100) + '%'; bx.style.zIndex = String(b.z || 1); };
+    pos();
+    const grip = el('span', { class: 'bx-grip', text: '⠿', 'aria-label': 'Mover', title: 'Mover' });
+    const h = el('input', { class: 'bx-h', type: 'text', maxlength: '40', placeholder: t('title'), 'aria-label': t('title') }); h.value = b.h1 || '';
+    const x = el('button', { class: 'bx-x', type: 'button', text: '✕', 'aria-label': 'Quitar' });
+    const body = b.g ? gridBody(b) : rte('bx-t', b.t, t('write'), v => { b.t = v; save(); });
+    const rz = el('span', { class: 'bx-rz', text: '⤡', 'aria-label': 'Tamaño' });
+    h.addEventListener('input', () => { b.h1 = h.value; save(); });
+    h.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); body.focus(); } });
+    x.addEventListener('click', () => {
+      const txt = b.g ? Object.keys(b.g.cells || {}).map(k => b.g.cells[k]).join('') : (b.t || '');
+      if (((txt.replace(/<[^>]*>/g, '') + (b.h1 || '')).trim()) && !confirm(t('removeBox'))) return;
+      const r = S.free[key]; r.b = r.b.filter(q => q !== b); save(); bx.remove();
+    });
+    bx.addEventListener('pointerdown', () => { const mz = Math.max.apply(null, [1].concat(((S.free[key] || {}).b || []).map(q => q.z || 1))); if ((b.z || 1) < mz) { b.z = mz + 1; bx.style.zIndex = String(b.z); save(); } }, true);
+    const drag = (e, mode) => {
+      if (e.button > 0) return; e.preventDefault(); e.stopPropagation();
+      const r = fp.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, o = { x: b.x, y: b.y, w: b.w, h: b.h }, src = e.currentTarget; let go = false;
+      try { src.setPointerCapture(e.pointerId); } catch (z) {}
+      const mv = m => {
+        const dx = (m.clientX - sx) / r.width, dy = (m.clientY - sy) / r.height; if (!go && Math.hypot(m.clientX - sx, m.clientY - sy) < 3) return; go = true;
+        if (mode === 'move') { b.x = Math.max(-.05, Math.min(1.05 - b.w, o.x + dx)); b.y = Math.max(0, Math.min(1 - .12, o.y + dy)); }
+        else { b.w = Math.max(.24, Math.min(1.08 - b.x, o.w + dx)); b.h = Math.max(.12, Math.min(1.2 - b.y, o.h + dy)); }
+        pos();
+      };
+      const up = () => { src.removeEventListener('pointermove', mv); src.removeEventListener('pointerup', up); src.removeEventListener('pointercancel', up); if (go) save(); };
+      src.addEventListener('pointermove', mv); src.addEventListener('pointerup', up); src.addEventListener('pointercancel', up);
+    };
+    const top = el('div', { class: 'bx-top' }, grip, h, x);
+    grip.addEventListener('pointerdown', e => drag(e, 'move')); rz.addEventListener('pointerdown', e => drag(e, 'size'));
+    top.addEventListener('pointerdown', e => { if (e.target === top) drag(e, 'move'); });
+    bx.addEventListener('pointerdown', e => { if (e.target === bx) drag(e, 'move'); });
+    bx.append(top, body, rz); return bx;
+  }
+
+
+
+  const DAYS_G = { es: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
+  function gridBody(b) {
+    const g = b.g, cells = g.cells || (g.cells = {}), box = el('div', { class: 'gridb' });
+    const cols = g.k === 'chk' ? ['7cqw', '1fr'] : g.k === 'tbl' ? ['.38fr', '1fr'] : Array.from({ length: g.c }, () => '1fr');
+    box.style.gridTemplateColumns = cols.join(' '); box.style.gridTemplateRows = 'repeat(' + g.r + ', minmax(0, 1fr))';
+    for (let r = 0; r < g.r; r++) for (let c = 0; c < cols.length; c++) {
+      const key = r + '-' + c;
+      if (g.k === 'chk' && c === 0) {
+        const k = el('div', { class: 'gk' }), bt = el('button', { type: 'button', 'aria-pressed': String(!!cells[key]), text: cells[key] ? '✓' : '', 'aria-label': 'Marcar' });
+        bt.addEventListener('click', () => { if (cells[key]) delete cells[key]; else cells[key] = '1'; bt.textContent = cells[key] ? '✓' : ''; bt.setAttribute('aria-pressed', String(!!cells[key])); save(); });
+        k.append(bt); box.append(k); continue;
+      }
+      const dflt = (g.k === 'tbl' && c === 0 && g.days) ? (DAYS_G[S.lang === 'en' ? 'en' : 'es'][r] || '') : '';
+      const cell = rte('gc', cells[key] != null ? cells[key] : dflt, '', v => { if (v) cells[key] = v; else cells[key] = ''; save(); });
+      box.append(cell);
+    }
+    return box;
+  }
+  const GRIDS = [['☰ Lista', { k: 'list', r: 7, c: 1 }, .5], ['▤ Tabla 2 col', { k: 'tbl', r: 7, c: 2 }, .5], ['📅 Semana', { k: 'tbl', r: 7, c: 2, days: 1 }, .5], ['◯ Checklist', { k: 'chk', r: 7, c: 2 }, .5], ['▦ Cuadrícula 4×2', { k: 'grid', r: 2, c: 4 }, .3], ['▥ Tira 4×1', { k: 'grid', r: 1, c: 4 }, .16], ['▩ Cuadrícula 3×3', { k: 'grid', r: 3, c: 3 }, .4]];
+  const GRIDEN = { '☰ Lista': '☰ List', '▤ Tabla 2 col': '▤ 2-col table', '📅 Semana': '📅 Week', '◯ Checklist': '◯ Checklist', '▦ Cuadrícula 4×2': '▦ Grid 4×2', '▥ Tira 4×1': '▥ Strip 4×1', '▩ Cuadrícula 3×3': '▩ Grid 3×3' };
+  function addGrid(def, h) {
+    const fp = stkTarget(); if (!fp) { toast(t('gridWhere')); return; }
+    const key = fp.dataset.key, r = S.free[key] || (S.free[key] = { b: [] }), n = r.b.length;
+    const b = { id: uid(), x: .04 + (n % 3) * .03, y: .03 + (n % 4) * .06, w: .92, h: h, h1: '', t: '', g: JSON.parse(JSON.stringify(def)) };
+    r.b.push(b); save(); fp.append(boxEl(key, b, fp));
+  }
+
+  /* ---------- stickers ---------- */
+  const STK = [
+    ['gFam', ['🏫', '🎒', '📚', '✏️', '🩺', '💊', '🦷', '⚽', '🎨', '🎹', '🏊', '🚌', '🛒', '🧺', '🍽️', '🍳', '🥗', '🎂', '🎁', '🏠', '🧸', '👶', '🐶', '🧹']],
+    ['gDay', ['📅', '⏰', '📞', '🚗', '✈️', '🛍️', '💇‍♀️', '💅', '🏋️‍♀️', '🧘‍♀️', '💧', '☕', '🍷', '🎬', '🎉', '📍', '💳', '📦', '🧾', '🔔']],
+    ['gWork', ['💼', '💻', '📱', '📸', '🎥', '🎙️', '✍️', '📝', '📈', '💡', '📣', '🛠️', '📧', '🗂️', '🎯', '⭐']],
+    ['gLove', ['🌸', '🌷', '🌿', '🍀', '🦋', '✨', '💖', '💕', '🌈', '☀️', '🌙', '🎀', '🧿', '🕊️', '🍓', '🍒']]
+  ];
+  const LBL = [['Importante', '#F6B7C9'], ['Cita', '#AEC4F0'], ['Tarea', '#F3E08A'], ['Pagar', '#F7CFA0'], ['Escuela', '#A9DCBE'], ['Idea', '#CDB8EE']];
+  const LBLEN = { Importante: 'Important', Cita: 'Appt', Tarea: 'To do', Pagar: 'Pay', Escuela: 'School', Idea: 'Idea' };
+  let selStk = null;
+  const ENVC = [['#A0643F', '#C98A62'], ['#E39DB3', '#F3C3D1'], ['#7F9E87', '#A9C2B0'], ['#7E9BCB', '#A8BFE3'], ['#B58BD9', '#D3B8EC']];
+  const PHR = { es: ['Gratitud', 'Nota para mí', 'Un día a la vez', 'Mamá power', 'Sueña en grande', 'Con amor', 'Respira', 'Lo logré', 'Mis metas', 'Sé amable'], en: ['Gratitude', 'Note to self', 'One day at a time', 'Mom power', 'Dream big', 'With love', 'Breathe', 'I did it', 'My goals', 'Be kind'] };
+  function stkEl(key, st, fp) {
+    const env = st.k === 'v';
+    const n = el('div', { class: 'stk' + (st.k === 'l' ? ' lbl' : '') + (env ? ' env' : ''), role: 'img', 'aria-label': st.e });
+    let ls = null;
+    if (env) { ls = el('div', { class: 'ls', text: st.e }); n.append(el('div', { class: 'bk' }), el('div', { class: 'fl' }), ls, el('div', { class: 'fr' }), el('div', { class: 'sp', text: '💌' })); }
+    else n.textContent = st.k === 'l' ? (S.lang === 'en' && LBLEN[st.e] || st.e) : st.e;
+    if (st.k === 'l') n.style.setProperty('--sc', st.c);
+    const paint = () => { const c = ENVC[(st.c || 0) % ENVC.length]; n.style.setProperty('--e1', c[0]); n.style.setProperty('--e2', c[1]); };
+    const pos = () => { n.style.left = (st.x * 100) + '%'; n.style.top = (st.y * 100) + '%'; if (env) { n.style.width = (st.z || 32) + 'cqw'; paint(); } else if (st.k !== 'l') n.style.fontSize = (st.z || 9) + 'cqw'; };
+    pos();
+    const stepK = env ? 4 : 1.6, minZ = env ? 14 : 4, maxZ = env ? 70 : 30, dz = env ? 32 : 9;
+    const edit = () => { ls.contentEditable = 'true'; ls.classList.add('ed'); n.classList.add('editing'); ls.focus(); const r = document.createRange(); r.selectNodeContents(ls); const q = getSelection(); q.removeAllRanges(); q.addRange(r); };
+    if (env) {
+      ls.addEventListener('blur', () => { ls.contentEditable = 'false'; ls.classList.remove('ed'); n.classList.remove('editing'); st.e = (ls.textContent || '').trim().slice(0, 40) || '✉'; ls.textContent = st.e; save(); });
+      ls.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ls.blur(); } });
+    }
+    const bar = () => {
+      const b = el('div', { class: 'stk-bar' });
+      const acts = [];
+      if (env) { acts.push(['✎', 'envEdit', edit]); acts.push(['🎨', 'envColor', () => { st.c = ((st.c || 0) + 1) % ENVC.length; paint(); save(); }]); }
+      if (st.k !== 'l') { acts.push(['−', 'stkLess', () => { st.z = Math.max(minZ, (st.z || dz) - stepK); pos(); save(); }]); acts.push(['+', 'stkMore', () => { st.z = Math.min(maxZ, (st.z || dz) + stepK); pos(); save(); }]); }
+      acts.push(['✕', 'stkDel', () => { const r = S.free[key]; r.s = r.s.filter(q => q !== st); save(); n.remove(); selStk = null; }]);
+      acts.forEach(a => { const bt = el('button', { type: 'button', text: a[0], 'aria-label': t(a[1]) }); bt.addEventListener('pointerdown', e => e.stopPropagation()); bt.addEventListener('click', a[2]); b.append(bt); });
+      return b;
+    };
+    const select = on => { n.classList.toggle('sel', on); const o = n.querySelector('.stk-bar'); if (o) o.remove(); if (on) { n.append(bar()); selStk = n; } else if (selStk === n) selStk = null; };
+    n._sel = select;
+    n.addEventListener('pointerdown', e => {
+      if (e.button > 0 || e.target.closest('.stk-bar') || n.classList.contains('editing')) return; e.preventDefault(); e.stopPropagation();
+      if (selStk && selStk !== n) selStk._sel(false);
+      const r = fp.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = st.x, oy = st.y; let moved = false;
+      try { n.setPointerCapture(e.pointerId); } catch (z) {}
+      const mv = m => { if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return; moved = true; st.x = Math.max(-.02, Math.min(.98, ox + (m.clientX - sx) / r.width)); st.y = Math.max(-.02, Math.min(.98, oy + (m.clientY - sy) / r.height)); pos(); };
+      const up = () => { n.removeEventListener('pointermove', mv); n.removeEventListener('pointerup', up); n.removeEventListener('pointercancel', up); if (moved) save(); else select(!n.classList.contains('sel')); };
+      n.addEventListener('pointermove', mv); n.addEventListener('pointerup', up); n.addEventListener('pointercancel', up);
+    });
+    return n;
+  }
+  document.addEventListener('pointerdown', e => { if (selStk && !e.target.closest('.stk')) { if (selStk.classList.contains('editing')) { const l = selStk.querySelector('.ls'); if (l) l.blur(); } selStk._sel(false); } }, true);
+  function stkTarget() {
+    const L = $('#pgL .fp'), R = $('#pgR .fp');
+    if (narrow()) return S.ui.side === 0 ? L : R;
+    return R || L;
+  }
+  function addSticker(st) {
+    const fp = stkTarget(); if (!fp) { toast(t('stkWhere')); return; }
+    const key = fp.dataset.key, r = S.free[key] || (S.free[key] = { b: [] }), s = r.s || (r.s = []);
+    if (s.length >= 60) return;
+    const n = s.length; st.id = uid(); st.x = .12 + (n % 6) * .12; st.y = .1 + (Math.floor(n / 6) % 6) * .12; st.z = st.k === 'v' ? 32 : 9;
+    s.push(st); save(); fp.append(stkEl(key, st, fp));
+  }
+  function buildTray() {
+    const tr = $('#tray'); tr.replaceChildren();
+    const hd = el('div', { class: 'th' }, el('span', { text: '🌸 ' + t('stickers') })), x = el('button', { class: 'x', type: 'button', text: '✕', 'aria-label': t('done') }); x.addEventListener('click', () => { tr.hidden = true; }); hd.append(x); tr.append(hd);
+    STK.forEach(g => { tr.append(el('h4', { text: t(g[0]) })); const gr = el('div', { class: 'g' }); g[1].forEach(e => { const b = el('button', { type: 'button', text: e, 'aria-label': e }); b.addEventListener('click', () => { addSticker({ k: 'e', e }); tr.hidden = true; }); gr.append(b); }); tr.append(gr); });
+    tr.append(el('h4', { text: t('gGrid') })); const gg = el('div', { class: 'g' });
+    GRIDS.forEach(g => { const b = el('button', { class: 'gb', type: 'button', text: S.lang === 'en' ? GRIDEN[g[0]] : g[0] }); b.addEventListener('click', () => { addGrid(g[1], g[2]); tr.hidden = true; }); gg.append(b); });
+    tr.append(gg, el('h4', { text: t('gEnv') })); const ge = el('div', { class: 'g' });
+    PHR[S.lang === 'en' ? 'en' : 'es'].forEach((p, i) => { const b = el('button', { class: 'eb', type: 'button', text: '✉ ' + p }); b.style.setProperty('--sc', ENVC[i % ENVC.length][1]); b.addEventListener('click', () => { addSticker({ k: 'v', e: p, c: i % ENVC.length }); tr.hidden = true; }); ge.append(b); });
+    tr.append(ge);
+    tr.append(el('h4', { text: t('gLabels') })); const gl = el('div', { class: 'g' });
+    LBL.forEach(l => { const b = el('button', { class: 'lb2', type: 'button', text: S.lang === 'en' ? LBLEN[l[0]] : l[0] }); b.style.setProperty('--sc', l[1]); b.addEventListener('click', () => { addSticker({ k: 'l', e: l[0], c: l[1] }); tr.hidden = true; }); gl.append(b); });
+    tr.append(gl);
+  }
+
+  /* ---------- páginas ---------- */
+  function monthPage(y, m) {
+    const w = el('div', { class: 'pg-in' });
+    w.append(el('div', { class: 'pg-head' }, el('span', { class: 'pg-title', text: mname(y, m) }), el('span', { class: 'pg-num', text: String(y) })));
+    const g = el('div', { class: 'mgrid' });
+    for (let i = 0; i < 7; i++) g.append(el('div', { class: 'dw', text: dname(i).slice(0, 3) }));
+    const first = (new Date(y, m, 1).getDay() + 6) % 7, dim = new Date(y, m + 1, 0).getDate(), ts = ymd(today);
+    for (let i = 0; i < 42; i++) {
+      const d = i - first + 1;
+      if (d < 1 || d > dim) { g.append(el('div', { class: 'cell blank' })); continue; }
+      const ds = y + '-' + pad(m + 1) + '-' + pad(d), tx = S.days[ds] || '';
+      const c = el('button', { class: 'cell' + (ds === ts ? ' today' : '') + (tx ? ' has' : ''), type: 'button' }, el('b', { text: String(d) }), el('small', { text: tx }));
+      c.addEventListener('click', () => openDay(ds)); g.append(c);
+    }
+    w.append(g); return w;
+  }
+  function openDay(ds) {
+    const p = ds.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]);
+    $('#dTitle').textContent = d.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
+    const ta = $('#dText'); ta.value = S.days[ds] || ''; ta.dataset.ds = ds; $('#mDay').hidden = false; setTimeout(() => ta.focus(), 60);
+  }
+  $('#dText').addEventListener('input', e => { const ds = e.target.dataset.ds; if (e.target.value.trim()) S.days[ds] = e.target.value; else delete S.days[ds]; save(); });
+  const closeDay = () => { $('#mDay').hidden = true; render(); };
+  $('#dOk').addEventListener('click', closeDay); $('#mDay').addEventListener('pointerdown', e => { if (e.target.id === 'mDay') closeDay(); });
+
+  function weekPage(mon) {
+    const w = el('div', { class: 'pg-in' }), s = new Date(mon + 'T00:00:00'), e = new Date(s); e.setDate(e.getDate() + 6);
+    const fmt = d => d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' }).replace('.', '');
+    w.append(el('div', { class: 'pg-head' }, el('span', { class: 'pg-title', text: t('semana') }), el('span', { class: 'pg-sub', text: fmt(s) + ' – ' + fmt(e) })));
+    const wk = el('div', { class: 'wk' }), ts = ymd(today);
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(s); d.setDate(d.getDate() + i); const ds = ymd(d), k = mon + '#' + i;
+      const row = el('div', { class: 'wd' + (ds === ts ? ' today' : '') }, el('div', { class: 'dl' }, document.createTextNode(dname(i)), el('b', { text: String(d.getDate()) })));
+      row.append(rte('rte', S.wk[k], '…', v => { if (v) S.wk[k] = v; else delete S.wk[k]; save(); })); wk.append(row);
+    }
+    w.append(wk); return w;
+  }
+  function goalsPage() {
+    const w = el('div', { class: 'pg-in' }), done = S.goals.filter(g => g.done).length;
+    w.append(el('div', { class: 'pg-head' }, el('span', { class: 'pg-title', text: t('myGoals') }), el('span', { class: 'pg-sub', text: done + '/' + S.goals.length + ' ' + t('goalsDone') })));
+    const prog = el('div', { class: 'prog' }, el('i')); prog.firstChild.style.width = (S.goals.length ? done / S.goals.length * 100 : 0) + '%'; w.append(prog);
+    const list = el('div', { class: 'goals' });
+    S.goals.forEach(g => {
+      const chk = el('button', { class: 'chk', type: 'button', role: 'checkbox', 'aria-checked': String(!!g.done), text: g.done ? '✓' : '' });
+      const inp = el('input', { type: 'text', maxlength: '80', placeholder: t('goalPh'), 'aria-label': t('goalPh') }); inp.value = g.t || '';
+      const x = el('button', { class: 'x', type: 'button', text: '✕', 'aria-label': 'Quitar' });
+      const row = el('div', { class: 'goal' + (g.done ? ' done' : '') }, chk, inp, x);
+      inp.addEventListener('input', () => { g.t = inp.value; save(); });
+      chk.addEventListener('click', () => { g.done = !g.done; save(); render(); });
+      x.addEventListener('click', () => { S.goals = S.goals.filter(q => q !== g); save(); render(); });
+      list.append(row);
+    });
+    const add = el('button', { class: 'addrow', type: 'button', text: t('newGoal') });
+    add.addEventListener('click', () => { if (S.goals.length >= 14) return; S.goals.push({ id: uid(), t: '', done: false }); save(); render(); const ins = document.querySelectorAll('.goal input'); if (ins.length) ins[ins.length - 1].focus(); });
+    list.append(add); w.append(list); return w;
+  }
+  const HCOL = ['#E36B9A', '#E8A25B', '#D9B93E', '#5FB88A', '#5C8BD9', '#9A78D6'];
+  function habitsPage(y, m) {
+    const w = el('div', { class: 'pg-in' });
+    w.append(el('div', { class: 'pg-head' }, el('span', { class: 'pg-title', text: t('habits') }), el('span', { class: 'pg-sub', text: mname(y, m) + ' ' + y })));
+    const list = el('div', { class: 'goals' }), dim = new Date(y, m + 1, 0).getDate();
+    S.habits.list.forEach((h, i) => {
+      const inp = el('input', { type: 'text', maxlength: '30', placeholder: t('habitPh'), 'aria-label': t('habitPh') }); inp.value = h.n || '';
+      const x = el('button', { class: 'x', type: 'button', text: '✕', 'aria-label': 'Quitar' });
+      const days = el('div', { class: 'days' }), col = HCOL[i % HCOL.length];
+      for (let d = 1; d <= dim; d++) {
+        const k = h.id + '|' + y + '-' + pad(m + 1) + '-' + pad(d), b = el('button', { class: 'dd' + (S.habits.log[k] ? ' on' : ''), type: 'button', text: String(d), 'aria-pressed': String(!!S.habits.log[k]) });
+        b.addEventListener('click', () => { if (S.habits.log[k]) delete S.habits.log[k]; else S.habits.log[k] = 1; b.classList.toggle('on'); b.setAttribute('aria-pressed', String(!!S.habits.log[k])); save(); });
+        days.append(b);
+      }
+      const card = el('div', { class: 'hab' }, el('div', { class: 'hn' }, inp, x), days); card.style.setProperty('--hc', col);
+      inp.addEventListener('input', () => { h.n = inp.value; save(); });
+      x.addEventListener('click', () => { if (!confirm('¿Quitar este hábito?')) return; S.habits.list = S.habits.list.filter(q => q !== h); save(); render(); });
+      list.append(card);
+    });
+    const add = el('button', { class: 'addrow', type: 'button', text: t('newHabit') });
+    add.addEventListener('click', () => { if (S.habits.list.length >= 8) return; S.habits.list.push({ id: uid(), n: '' }); save(); render(); const ins = document.querySelectorAll('.hab input'); if (ins.length) ins[ins.length - 1].focus(); });
+    list.append(add); w.append(list); return w;
+  }
+
+
+  /* ---------- familia / comidas / contenido ---------- */
+  const PCOL = ['#E36B9A', '#5C8BD9', '#5FB88A', '#E8A25B', '#9A78D6'];
+  const famList = () => S.fam || (S.lang === 'en' ? ['Mom', 'Kid 1', 'Kid 2', 'Work'] : ['Mamá', 'Hijo 1', 'Hijo 2', 'Trabajo']);
+  const monthStr = (y, m) => y + '-' + pad(m + 1);
+  const firstOf = (y, m) => { const d = new Date(y, m, 1); return (today.getFullYear() === y && today.getMonth() === m) ? ymd(today) : ymd(d); };
+  function listShell(titleKey, sub) {
+    const w = el('div', { class: 'pg-in' });
+    w.append(el('div', { class: 'pg-head' }, el('span', { class: 'pg-title', text: t(titleKey) }), el('span', { class: 'pg-sub', text: sub || '' })));
+    return w;
+  }
+  function familiaPage(y, m) {
+    const w = listShell('appts', mname(y, m) + ' ' + y), fam = famList();
+    const ppl = el('div', { class: 'ppl', 'aria-label': t('who') });
+    fam.forEach((n, i) => {
+      const inp = el('input', { type: 'text', maxlength: '14', 'aria-label': t('who') + ' ' + (i + 1) }); inp.value = n;
+      const lb = el('label', {}, el('i'), inp); lb.style.setProperty('--pc', PCOL[i % PCOL.length]);
+      inp.addEventListener('input', () => { const a = famList().slice(); a[i] = inp.value.slice(0, 14); S.fam = a; save(); });
+      inp.addEventListener('change', () => render());
+      ppl.append(lb);
+    });
+    w.append(ppl);
+    const list = el('div', { class: 'goals' }), ms = monthStr(y, m);
+    const items = S.cit.filter(c => (c.d || '').slice(0, 7) === ms).sort((a, b) => (a.d + (a.tm || '99')).localeCompare(b.d + (b.tm || '99')));
+    if (!items.length) list.append(el('div', { class: 'empty', text: t('noAppt') }));
+    items.forEach(c => {
+      const who = Math.min(c.w || 0, fam.length - 1);
+      const d = el('input', { type: 'date', value: c.d, 'aria-label': 'Fecha' }), tm = el('input', { type: 'time', value: c.tm || '', 'aria-label': 'Hora' });
+      const sel = el('select', { 'aria-label': t('who') }); fam.forEach((n, i) => { const o = el('option', { value: String(i), text: n || ('#' + (i + 1)) }); if (i === who) o.selected = true; sel.append(o); });
+      const x = el('button', { class: 'x', type: 'button', text: '✕', 'aria-label': 'Quitar' });
+      const tx = el('input', { class: 'tx', type: 'text', maxlength: '90', placeholder: t('apptPh'), 'aria-label': t('apptPh') }); tx.value = c.t || '';
+      const chk = el('button', { class: 'chk', type: 'button', role: 'checkbox', 'aria-checked': String(!!c.done), text: c.done ? '✓' : '' });
+      const card = el('div', { class: 'cc' + (c.done ? ' done' : '') }, el('div', { class: 'l1' }, chk, d, tm, sel, x), tx); card.style.setProperty('--pc', PCOL[who % PCOL.length]);
+      d.addEventListener('change', () => { if (d.value) { c.d = d.value; save(); render(); } });
+      tm.addEventListener('change', () => { c.tm = tm.value; save(); render(); });
+      sel.addEventListener('change', () => { c.w = +sel.value; save(); render(); });
+      tx.addEventListener('input', () => { c.t = tx.value; save(); });
+      chk.addEventListener('click', () => { c.done = !c.done; save(); render(); });
+      x.addEventListener('click', () => { S.cit = S.cit.filter(q => q !== c); save(); render(); });
+      list.append(card);
+    });
+    const add = el('button', { class: 'addrow', type: 'button', text: t('newAppt') });
+    add.addEventListener('click', () => { if (S.cit.length >= 400) return; S.cit.push({ id: uid(), d: firstOf(y, m), tm: '', w: 0, t: '', done: false }); save(); render(); const ins = document.querySelectorAll('.cc .tx'); if (ins.length) ins[ins.length - 1].focus(); });
+    list.append(add); w.append(list); return w;
+  }
+  function comidasPage(mon) {
+    const s0 = new Date(mon + 'T00:00:00'), e = new Date(s0); e.setDate(e.getDate() + 6);
+    const fmt = d => d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' }).replace('.', '');
+    const w = listShell('menu', fmt(s0) + ' – ' + fmt(e)), box = el('div', { class: 'mealwk' }), ts = ymd(today);
+    box.append(el('div', { class: 'mealhd' }, el('span'), el('span', { text: '🍳 ' + t('bf') }), el('span', { text: '🥗 ' + t('lu') }), el('span', { text: '🍝 ' + t('di') })));
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(s0); d.setDate(d.getDate() + i);
+      const row = el('div', { class: 'mrow' + (ymd(d) === ts ? ' today' : '') }, el('div', { class: 'dl' }, document.createTextNode(dname(i)), el('b', { text: String(d.getDate()) })));
+      for (let k = 0; k < 3; k++) { const key = mon + '#' + i + '#' + k; row.append(rte('mc', S.meal[key], t('mealPh'), v => { if (v) S.meal[key] = v; else delete S.meal[key]; save(); })); }
+      box.append(row);
+    }
+    w.append(box); return w;
+  }
+  function shopPage(mon) {
+    const w = listShell('shop', ''), arr = S.shop[mon] || (S.shop[mon] = []), done = arr.filter(g => g.done).length;
+    w.querySelector('.pg-sub').textContent = arr.length ? done + '/' + arr.length : '';
+    const list = el('div', { class: 'goals' });
+    arr.forEach(g => {
+      const chk = el('button', { class: 'chk', type: 'button', role: 'checkbox', 'aria-checked': String(!!g.done), text: g.done ? '✓' : '' });
+      const inp = el('input', { type: 'text', maxlength: '60', placeholder: t('itemPh'), 'aria-label': t('itemPh') }); inp.value = g.t || '';
+      const x = el('button', { class: 'x', type: 'button', text: '✕', 'aria-label': 'Quitar' });
+      const row = el('div', { class: 'goal' + (g.done ? ' done' : '') }, chk, inp, x);
+      inp.addEventListener('input', () => { g.t = inp.value; save(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addItem(); } });
+      chk.addEventListener('click', () => { g.done = !g.done; save(); render(); });
+      x.addEventListener('click', () => { S.shop[mon] = arr.filter(q => q !== g); save(); render(); });
+      list.append(row);
+    });
+    function addItem() { if (arr.length >= 40) return; arr.push({ id: uid(), t: '', done: false }); save(); render(); const ins = document.querySelectorAll('.goal input'); if (ins.length) ins[ins.length - 1].focus(); }
+    const add = el('button', { class: 'addrow', type: 'button', text: t('newItem') }); add.addEventListener('click', addItem);
+    list.append(add); w.append(list); return w;
+  }
+  const PLAT = ['Instagram', 'TikTok', 'Facebook', 'Pinterest', 'YouTube', 'Blog'], PLC = ['#E1306C', '#2A2A2A', '#4267B2', '#C8232C', '#D93025', '#5C8B6B'];
+  function contenidoPage(y, m) {
+    const w = listShell('calContent', mname(y, m) + ' ' + y), list = el('div', { class: 'goals' }), ms = monthStr(y, m);
+    const items = S.cont.filter(c => (c.d || '').slice(0, 7) === ms).sort((a, b) => a.d.localeCompare(b.d));
+    if (!items.length) list.append(el('div', { class: 'empty', text: t('noPost') }));
+    items.forEach(c => {
+      const d = el('input', { type: 'date', value: c.d, 'aria-label': 'Fecha' });
+      const sel = el('select', { 'aria-label': 'Plataforma' }); PLAT.forEach((n, i) => { const o = el('option', { value: String(i), text: n }); if (i === (c.p || 0)) o.selected = true; sel.append(o); });
+      const st = el('button', { class: 'st', type: 'button', 'data-s': String(c.s || 0), text: t('st' + (c.s || 0)) });
+      const x = el('button', { class: 'x', type: 'button', text: '✕', 'aria-label': 'Quitar' });
+      const tx = el('input', { class: 'tx', type: 'text', maxlength: '120', placeholder: t('postPh'), 'aria-label': t('postPh') }); tx.value = c.t || '';
+      const card = el('div', { class: 'cc' + (c.s === 2 ? ' done' : '') }, el('div', { class: 'l1' }, d, sel, st, x), tx); card.style.setProperty('--pc', PLC[(c.p || 0) % PLC.length]);
+      d.addEventListener('change', () => { if (d.value) { c.d = d.value; save(); render(); } });
+      sel.addEventListener('change', () => { c.p = +sel.value; save(); render(); });
+      st.addEventListener('click', () => { c.s = ((c.s || 0) + 1) % 3; save(); render(); });
+      tx.addEventListener('input', () => { c.t = tx.value; save(); });
+      x.addEventListener('click', () => { S.cont = S.cont.filter(q => q !== c); save(); render(); });
+      list.append(card);
+    });
+    const add = el('button', { class: 'addrow', type: 'button', text: t('newPost') });
+    add.addEventListener('click', () => { if (S.cont.length >= 400) return; S.cont.push({ id: uid(), d: firstOf(y, m), p: 0, s: 0, t: '' }); save(); render(); const ins = document.querySelectorAll('.cc .tx'); if (ins.length) ins[ins.length - 1].focus(); });
+    list.append(add); w.append(list); return w;
+  }
+
+
+  function hoyPage(ds) {
+    const p = ds.split('-').map(Number), d = new Date(p[0], p[1] - 1, p[2]);
+    const w = el('div', { class: 'pg-in' });
+    w.append(el('div', { class: 'pg-head' }, el('span', { class: 'pg-title', text: ds === ymd(today) ? t('hoy') : d.toLocaleDateString(loc(), { weekday: 'long' }) }), el('span', { class: 'pg-sub', text: d.toLocaleDateString(loc(), { day: 'numeric', month: 'long' }) })));
+    const rec = S.hoy[ds] || (S.hoy[ds] = {}), body = el('div', { class: 'hoybody' });
+    const pr = rec.pr || (rec.pr = [{}, {}, {}]);
+    body.append(el('div', { class: 'sec-h', text: t('prio') }));
+    pr.forEach(g => {
+      const chk = el('button', { class: 'chk', type: 'button', role: 'checkbox', 'aria-checked': String(!!g.done), text: g.done ? '✓' : '' });
+      const inp = el('input', { type: 'text', maxlength: '70', placeholder: t('prioPh'), 'aria-label': t('prioPh') }); inp.value = g.t || '';
+      const row = el('div', { class: 'goal' + (g.done ? ' done' : '') }, chk, inp);
+      inp.addEventListener('input', () => { g.t = inp.value; save(); });
+      chk.addEventListener('click', () => { g.done = !g.done; save(); render(); });
+      body.append(row);
+    });
+    body.append(el('div', { class: 'sec-h', text: t('todayAppts') }));
+    const fam = famList(), items = S.cit.filter(c => c.d === ds).sort((a, b) => (a.tm || '99').localeCompare(b.tm || '99')), note = S.days[ds];
+    items.forEach(c => { const i = Math.min(c.w || 0, fam.length - 1), r = el('div', { class: 'ta' }, el('small', { text: c.tm || '·' }), el('span', { text: (c.t || '—') + ' · ' + fam[i] })); r.style.setProperty('--pc', PCOL[i % PCOL.length]); if (c.done) r.style.opacity = '.55'; body.append(r); });
+    if (note) { const r = el('div', { class: 'ta' }, el('small', { text: '✎' }), el('span', { text: note })); r.style.setProperty('--pc', '#B8A89C'); body.append(r); }
+    if (!items.length && !note) body.append(el('div', { class: 'empty', text: t('noToday') }));
+    body.append(el('div', { class: 'sec-h', text: t('mood') }));
+    const mo = el('div', { class: 'moods' });
+    ['😊', '🥰', '😐', '😴', '😢', '💪'].forEach(e => { const b = el('button', { type: 'button', text: e, 'aria-pressed': String(rec.mood === e), 'aria-label': e }); b.addEventListener('click', () => { rec.mood = rec.mood === e ? '' : e; save(); mo.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.textContent === rec.mood))); }); mo.append(b); });
+    body.append(mo, el('div', { class: 'sec-h', text: t('water') }));
+    const cu = el('div', { class: 'cups' });
+    for (let i = 1; i <= 8; i++) { const b = el('button', { type: 'button', text: '💧', 'aria-pressed': String((rec.water || 0) >= i), 'aria-label': t('water') + ' ' + i }); b.addEventListener('click', () => { rec.water = (rec.water === i) ? i - 1 : i; save(); cu.querySelectorAll('button').forEach((x, k) => x.setAttribute('aria-pressed', String(rec.water >= k + 1))); }); cu.append(b); }
+    body.append(cu); w.append(body); return w;
+  }
+
+  /* ---------- armar el libro ---------- */
+  function pages() {
+    const U = S.ui;
+    if (U.sec === 'hoy') return [hoyPage(U.d), freePage('d-' + U.d, t('dayNotes'), '')];
+    if (U.sec === 'mes') return [monthPage(U.y, U.m), freePage('m-' + U.y + '-' + U.m, t('notesOf'), '')];
+    if (U.sec === 'semana') return [weekPage(U.wk), freePage('w-' + U.wk, t('weekNotes'), '')];
+    if (U.sec === 'familia') return [familiaPage(U.y, U.m), freePage('f-' + U.y + '-' + U.m, t('school'), '')];
+    if (U.sec === 'comidas') return [comidasPage(U.wk), shopPage(U.wk)];
+    if (U.sec === 'contenido') return [contenidoPage(U.y, U.m), freePage('c-' + U.y + '-' + U.m, t('ideas'), '')];
+    if (U.sec === 'notas') return [freePage('n-' + (2 * U.n), t('notas'), String(2 * U.n + 1)), freePage('n-' + (2 * U.n + 1), t('notas'), String(2 * U.n + 2))];
+    if (U.sec === 'metas') return [goalsPage(), freePage('g-vision', t('vision'), '')];
+    return [habitsPage(U.y, U.m), freePage('h-' + U.y + '-' + U.m, t('reflect'), '')];
+  }
+  function caption() {
+    const U = S.ui;
+    if (U.sec === 'hoy') return new Date(U.d + 'T00:00:00').toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'long' });
+    if (U.sec === 'mes' || U.sec === 'habitos' || U.sec === 'familia' || U.sec === 'contenido') return mname(U.y, U.m) + ' ' + U.y;
+    if (U.sec === 'semana' || U.sec === 'comidas') { const s = new Date(U.wk + 'T00:00:00'), e = new Date(s); e.setDate(e.getDate() + 6); const f = d => d.toLocaleDateString(loc(), { day: 'numeric', month: 'short' }).replace('.', ''); return f(s) + ' – ' + f(e); }
+    if (U.sec === 'notas') return t('pages') + ' ' + (2 * U.n + 1) + '–' + (2 * U.n + 2);
+    return t('metas');
+  }
+  function render() {
+    const U = S.ui, root = document.documentElement;
+    applyPal(); root.dataset.cover = S.cover; root.dataset.paper = S.paper; root.lang = S.lang;
+    document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
+    document.querySelectorAll('[data-ph]').forEach(n => { n.placeholder = t(n.dataset.ph); });
+    $('#cTitle').textContent = S.name; $('#cSub').textContent = t('sub') + ' · ' + today.getFullYear(); $('#tName').textContent = S.name; document.title = S.name;
+    $('#coverWrap').hidden = U.open; $('#stage').hidden = !U.open; $('#top').hidden = !U.open; $('#marker').hidden = !U.open; $('#nav').hidden = !U.open;
+    if (!U.open) return;
+    document.body.dataset.side = String(U.side);
+    const p = pages(); $('#pgL').replaceChildren(p[0]); $('#pgR').replaceChildren(p[1]);
+    const tabs = $('#tabs'); tabs.replaceChildren();
+    SECS.forEach(s => { const b = el('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': String(U.sec === s[0]), text: t(s[0]) }); b.style.setProperty('--tc', (PALS[S.cover] || PALS.burdeos).tabs[SECS.indexOf(s)]); b.addEventListener('click', () => go(s[0])); tabs.append(b); });
+    $('#cap').textContent = caption();
+    const noNav = U.sec === 'metas';
+    $('#bPrev').disabled = (U.sec === 'notas' && U.n === 0 && (!narrow() || U.side === 0)) || (noNav && (!narrow() || U.side === 0));
+    $('#bNext').disabled = noNav && (!narrow() || U.side === 1);
+  }
+  function go(sec) { if (S.ui.sec === sec) return; S.ui.sec = sec; S.ui.side = 0; save(); render(); }
+
+  /* ---------- pasar la página ---------- */
+  let busy = false;
+  function step(dir) {      // dir +1 / -1
+    const U = S.ui; if (busy) return;
+    const apply = () => {
+      if (narrow()) { if (dir > 0 && U.side === 0) { U.side = 1; return; } if (dir < 0 && U.side === 1) { U.side = 0; return; } }
+      if (U.sec === 'hoy') { const d = new Date(U.d + 'T00:00:00'); d.setDate(d.getDate() + dir); U.d = ymd(d); }
+      else if (U.sec === 'mes' || U.sec === 'habitos' || U.sec === 'familia' || U.sec === 'contenido') { const d = new Date(U.y, U.m + dir, 1); U.y = d.getFullYear(); U.m = d.getMonth(); }
+      else if (U.sec === 'semana' || U.sec === 'comidas') { const d = new Date(U.wk + 'T00:00:00'); d.setDate(d.getDate() + 7 * dir); U.wk = ymd(d); }
+      else if (U.sec === 'notas') U.n = Math.max(0, U.n + dir);
+      else return;
+      if (narrow()) U.side = dir > 0 ? 0 : 1;
+    };
+    const L = $('#pgL'), R = $('#pgR'), single = narrow(), out = single ? (U.side === 0 ? L : R) : (dir > 0 ? R : L), inn = single ? out : (dir > 0 ? L : R);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fin = () => { apply(); save(); render(); busy = false; if (reduce || !inn.animate) return; const a = $('#pgL'), b = $('#pgR'), tgt = single ? (S.ui.side === 0 ? a : b) : (dir > 0 ? a : b); const o = tgt === a ? 'right center' : 'left center'; tgt.style.transformOrigin = o; tgt.animate([{ transform: 'rotateY(' + (dir > 0 ? 88 : -88) + 'deg)', opacity: .6 }, { transform: 'rotateY(0)', opacity: 1 }], { duration: 230, easing: 'ease-out' }); };
+    busy = true;
+    if (reduce || !out.animate) { fin(); return; }
+    out.style.transformOrigin = single ? (dir > 0 ? 'left center' : 'right center') : (dir > 0 ? 'left center' : 'right center');
+    const an = out.animate([{ transform: 'rotateY(0)', opacity: 1 }, { transform: 'rotateY(' + (dir > 0 ? -88 : 88) + 'deg)', opacity: .5 }], { duration: 210, easing: 'ease-in' });
+    an.onfinish = fin; an.oncancel = fin;
+  }
+  $('#bPrev').addEventListener('click', () => step(-1)); $('#bNext').addEventListener('click', () => step(1));
+  addEventListener('keydown', e => { if (!S.ui.open || e.target.closest('input, textarea, [contenteditable="true"]') || !$('#mSet').hidden || !$('#mDay').hidden) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
+  (function swipe() {
+    let sx = 0, sy = 0, on = false;
+    const st = $('#stage');
+    st.addEventListener('pointerdown', e => { on = !e.target.closest('.bx, input, textarea, [contenteditable="true"], button, .tabs'); sx = e.clientX; sy = e.clientY; });
+    st.addEventListener('pointerup', e => { if (!on) return; on = false; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) step(dx < 0 ? 1 : -1); });
+  })();
+
+  /* ---------- portada / ajustes ---------- */
+  function openBook() {
+    const c = $('#cover'); const fin = () => { S.ui.open = true; save(); render(); const b = $('#book'); if (b.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) b.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }); };
+    if (!c.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { fin(); return; }
+    const a = c.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(-78deg)', opacity: .4 }], { duration: 380, easing: 'ease-in' }); a.onfinish = fin; a.oncancel = fin;
+  }
+  $('#cover').addEventListener('click', openBook);
+  $('#bClose').addEventListener('click', () => { S.ui.open = false; save(); render(); });
+  function buildSettings() {
+    const cv = $('#sCover'); cv.replaceChildren();
+    Object.keys(PALS).forEach(k => {
+      const P = PALS[k], b = el('button', { class: 'csw', type: 'button', 'aria-label': P.n, title: P.n, 'aria-pressed': String(S.cover === k) }); b.style.setProperty('--a', P.a); b.style.setProperty('--b', P.b);
+      b.addEventListener('click', () => { S.cover = k; save(); render(); buildSettings(); }); cv.append(b);
+    });
+    const pp = $('#sPaper'); pp.replaceChildren();
+    [['liso', 'plain'], ['rayado', 'ruled'], ['puntos', 'dots'], ['cuadros', 'grid']].forEach(p => { const b = el('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.paper === p[0]), text: t(p[1]) }); b.addEventListener('click', () => { S.paper = p[0]; save(); render(); buildSettings(); }); pp.append(b); });
+    const lg = $('#sLang'); lg.replaceChildren();
+    [['es', 'Español'], ['en', 'English']].forEach(l => { const b = el('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.lang === l[0]), text: l[1] }); b.addEventListener('click', () => { S.lang = l[0]; save(); buildMarker(); render(); buildSettings(); }); lg.append(b); });
+    $('#sName').value = S.name;
+  }
+  $('#bSet').addEventListener('click', () => { buildSettings(); $('#mSet').hidden = false; });
+  const closeSet = () => { $('#mSet').hidden = true; };
+  $('#sOk').addEventListener('click', closeSet); $('#mSet').addEventListener('pointerdown', e => { if (e.target.id === 'mSet') closeSet(); });
+  $('#sName').addEventListener('input', e => { S.name = e.target.value.trim() || 'Mi Planner'; save(); $('#cTitle').textContent = S.name; $('#tName').textContent = S.name; document.title = S.name; });
+  $('#sExport').addEventListener('click', () => {
+    flush(); const a = el('a', { download: 'mi-planner-' + ymd(new Date()) + '.json' }); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast(t('saved'));
+  });
+  $('#sImport').addEventListener('click', () => $('#sFile').click());
+  $('#sFile').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { const j = JSON.parse(await f.text()); if (!j || typeof j !== 'object' || !j.free || !j.ui) throw 0; const d = defaults(); S = Object.assign(d, j, { ui: Object.assign(d.ui, j.ui) }); flush(); buildMarker(); render(); buildSettings(); toast(t('loaded')); }
+    catch (x) { toast(t('badFile')); }
+  });
+
+  buildMarker(); render();
+  window.__planner = { get S() { return S; }, step, render };
+})();
+</script>
+</body>
+</html>
