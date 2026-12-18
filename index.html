@@ -319,6 +319,42 @@
   .foot-name svg { width: .5em; height: .5em; }
 
   /* ============ Hojas emergentes ============ */
+
+  .alarm-row small { display: block; color: var(--ink-soft); font-size: 12.5px; }
+  .alprz { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 12px; }
+  .alprz button { border: 1px solid var(--line); background: var(--soft); border-radius: 99px; padding: 6px 11px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+  #alarm { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 20px; background: #b3002d; overflow: auto; }
+  #alarm[hidden] { display: none; }
+  #alarm.ring { animation: alFlash .7s steps(1) infinite; }
+  #alarm.win { background: linear-gradient(160deg, #7a3ff2, #e0479e); animation: none; }
+  @keyframes alFlash { 0% { background: #c8002f; } 50% { background: #ff7a00; } }
+  #alConf { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .al-in { position: relative; max-width: 420px; width: 100%; }
+  .al-in[hidden] { display: none; }
+  .al-sir { font-size: 72px; margin: 0; animation: alShake .5s infinite; }
+  #alarm.win .al-sir { animation: none; }
+  @keyframes alShake { 0%,100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(12deg) scale(1.12); } }
+  .al-t { font-size: 28px; line-height: 1.2; margin: 8px 0; }
+  .al-prize { font-size: 18px; margin: 0 0 8px; opacity: .95; }
+  .al-count { font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 16px; }
+  .al-done { width: 100%; height: 62px; border: 0; border-radius: 99px; background: #fff; color: #b3002d; font: inherit; font-size: 21px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  #alarm.win .al-done { color: #7a3ff2; }
+  .al-lbl { margin: 18px 0 8px; font-size: 14px; opacity: .9; }
+  .al-snz { display: flex; gap: 8px; }
+  .al-snz button { flex: 1; height: 46px; border: 2px solid #fff; background: transparent; color: #fff; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .al-sec { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+  .al-sec button { border: 0; background: rgba(255,255,255,.2); color: #fff; border-radius: 99px; padding: 10px 18px; font: inherit; font-size: 14px; cursor: pointer; }
+  .al-snd { margin-top: 16px; border: 0; background: #ffe14d; color: #3a2d00; border-radius: 99px; padding: 12px 20px; font: inherit; font-weight: 700; cursor: pointer; }
+  .al-pts { font-size: 26px; font-weight: 700; margin: 4px 0; }
+  .al-streak { font-size: 18px; margin: 4px 0 18px; }
+  .pr-stats { display: flex; gap: 8px; margin-bottom: 12px; }
+  .pr-stats > div { flex: 1; background: var(--soft); border-radius: 16px; padding: 12px 6px; text-align: center; }
+  .pr-stats b { display: block; font-size: 26px; } .pr-stats span { font-size: 12.5px; color: var(--ink-soft); }
+  .pr-list { max-height: 40vh; overflow: auto; margin-bottom: 8px; }
+  .pr-it { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .pr-it b { display: block; } .pr-it small { color: var(--ink-soft); }
+  .pr-it button { margin-left: auto; border: 1px solid var(--line); background: var(--soft); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .pr-it.enj { opacity: .55; }
   .scrim { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; padding-top: env(safe-area-inset-top, 0px); background: var(--scrim); }
   .scrim.open { display: flex; }
   .sheet { width: 100%; max-width: 560px; max-height: 94%; overflow-y: auto; outline: none; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: var(--surface); animation: up .26s ease; }
@@ -1121,6 +1157,7 @@
         <button class="nav-btn" type="button" data-nav="gallery"><i data-ic="image"></i><span>Galería</span><span class="fw-open" role="button" tabindex="0" data-fw="gallery" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
         <button class="nav-btn" type="button" data-nav="vision"><i data-ic="eye"></i><span>My Vision</span><span class="fw-open" role="button" tabindex="0" data-fw="vision" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
         <button class="nav-btn" type="button" id="profBtn"><i data-ic="user"></i><span>Mi perfil</span></button>
+        <button class="nav-btn" type="button" id="prizesBtn"><i data-ic="target"></i><span>🏆 Mis premios</span></button>
         <button class="nav-btn" type="button" id="setBtn"><i data-ic="sliders"></i><span>Configuración</span></button>
       </div>
       <p class="mp-h">Estación del año</p>
@@ -1515,7 +1552,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 105</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 106</p>
   </div>
 </div>
 
@@ -1537,6 +1574,40 @@
     <div class="acolors" id="hIcon" role="radiogroup" aria-label="Adorno del hábito"></div>
     <button class="done-btn solid" id="hSave" type="button" style="margin-top:8px">Guardar hábito</button>
     <button class="ghost-btn" id="hDel" type="button" hidden><i data-ic="trash"></i><span id="hDelTxt">Eliminar hábito</span></button>
+  </div>
+</div>
+
+<!-- Alarma con premio -->
+<div id="alarm" hidden>
+  <canvas id="alConf"></canvas>
+  <div class="al-in" id="alRing">
+    <p class="al-sir">🚨</p>
+    <h2 class="al-t" id="alTitle">¡Reina, es hora!</h2>
+    <p class="al-prize" id="alPrize"></p>
+    <div class="al-count" id="alCount">10:00</div>
+    <button class="al-done" id="alDone" type="button">✅ ¡Lo hice!</button>
+    <p class="al-lbl">¿Todavía no? Pospón:</p>
+    <div class="al-snz"><button type="button" data-snz="5">5 min</button><button type="button" data-snz="10">10 min</button><button type="button" data-snz="15">15 min</button></div>
+    <div class="al-sec"><button type="button" id="alMute">🔇 Silenciar</button><button type="button" id="alClose">Cerrar</button></div>
+    <button class="al-snd" id="alSnd" type="button" hidden>🔊 Toca para activar el sonido</button>
+  </div>
+  <div class="al-in" id="alWin" hidden>
+    <p class="al-sir">🎉</p>
+    <h2 class="al-t">¡Lo lograste, reina!</h2>
+    <p class="al-prize" id="alWinPrize"></p>
+    <p class="al-pts" id="alWinPts"></p>
+    <p class="al-streak" id="alWinStreak"></p>
+    <button class="al-done" id="alWinPr" type="button">🏆 Ver mis premios</button>
+    <div class="al-sec"><button type="button" id="alWinEnj">Ya lo disfruté ✓</button><button type="button" id="alWinX">Cerrar</button></div>
+  </div>
+</div>
+<div class="scrim" id="m-prizes">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="prHeading" tabindex="-1">
+    <div class="sh-head"><div><p class="sh-dow">Alarma con premio</p><h2 class="sh-date" id="prHeading">🏆 Mis premios</h2></div><button class="icon-btn close" type="button" aria-label="Cerrar"></button></div>
+    <div class="pr-stats"><div><b id="prPts">0</b><span>puntos ⭐</span></div><div><b id="prStreak">0</b><span>días seguidos 🔥</span></div><div><b id="prBest">0</b><span>mejor racha</span></div></div>
+    <p class="lbl">Premios ganados</p>
+    <div id="prList" class="pr-list"></div>
+    <p class="hint">Tus puntos y premios se guardan en este dispositivo.</p>
   </div>
 </div>
 
@@ -1577,6 +1648,8 @@
     <p class="lbl">Recordatorio</p>
     <div class="catpick" id="aRemind" role="radiogroup" aria-label="Recordatorio"></div>
     <p class="hint" id="aRemHint"></p>
+    <label class="priv-row alarm-row" id="aAlBox"><input type="checkbox" id="aAlOn"><span>🚨 Alarma con premio <small>(suena a la hora de la actividad hasta que la hagas)</small></span></label>
+    <div id="aAlPrizeBox" hidden><label class="lbl" for="aAlPrize">Mi premio al terminar</label><input class="field" id="aAlPrize" type="text" maxlength="60" placeholder="Ej. Un cafecito ☕ · 20 min de TikTok"><div class="alprz" id="aAlIdeas"></div></div>
     <details class="adorn" id="aAdorn"><summary><span>🎨 Color y adornos</span><span class="tp-caret" aria-hidden="true">▾</span></summary>
       <details class="adsub" open><summary>Color</summary>
         <div class="acolors" id="aColor" role="radiogroup" aria-label="Color de la cita"></div></details>
@@ -3123,7 +3196,8 @@
   }
   function openFromUrl(u) {
     try {
-      const qs = new URL(u, location.href).searchParams, dq = qs.get('d'), nq = qs.get('n');
+      const qs = new URL(u, location.href).searchParams, dq = qs.get('d'), nq = qs.get('n'), alq = qs.get('alarm');
+      if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { openAlarm(alq, dq); return true; }
       if (nq && /^[\w-]{1,40}$/.test(nq)) { (async () => { if (!wn.items.length) await loadWN(); openNoteById(nq); })(); return true; }
       if (!dq || !/^\d{4}-\d{2}-\d{2}$/.test(dq)) return false;
       const aq = qs.get('a'); clearTimeout(spotTimer);
@@ -3496,6 +3570,7 @@
     actColorId = a ? (a.color || null) : null; actIconId = a ? (a.icon || null) : null;
     actIconTab = null; actIconTabAuto = true;
     actDur = a ? (a.dur || null) : null; actRep = a && a.rep ? a.rep.t : 'none'; actRepDays = a && a.rep && a.rep.days ? a.rep.days.slice() : []; $('#aUntil').value = a && a.rep && a.rep.until ? a.rep.until : '';
+    alSetUI(a && a.alarm ? a.alarm : null);
     $('#aPriv').checked = !!(a && a.priv); $('#aPrivBox').hidden = !(window.shareOn && window.shareOn());
     $('#aDel').hidden = !a; $('#aDelTxt').textContent = 'Eliminar actividad';
     renderRemindPick(); renderActColors(); renderActIcons(); renderDurRep();
@@ -3519,7 +3594,9 @@
     else { a = { id: uid(), title: title, date: date, time: time, remind: remind, color: actColorId, icon: actIconId, dur: dur, done: false, created: Date.now() }; actsRec.list.push(a); }
     if (repObj) a.rep = repObj; else { delete a.rep; delete a.doneOn; delete a.skip; }
     if ($('#aPriv').checked) a.priv = true; else delete a.priv;
-    saveActs(); renderCalendar(); closeModal();
+    if ($('#aAlOn').checked && time) a.alarm = { prize: $('#aAlPrize').value.trim().slice(0, 60) }; else delete a.alarm;
+    if ($('#aAlOn').checked && !time) toast('La alarma necesita una hora: ponle hora a la actividad');
+    saveActs(); renderCalendar(); closeModal(); schedulePushSync(500);
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';
     toast(remind != null && perm !== 'granted' ? 'Actividad guardada. Activa las notificaciones para recibir el aviso.' : 'Actividad guardada');
   });
@@ -3563,6 +3640,7 @@
       if (notifOK() && Notification.permission === 'granted' && !(pushCfg && pushCfg.off)) showNote(remindTitle(a), { body: remindBody(a), icon: remindIcon(a), tag: 'rem-' + a.id + '-' + f, data: { url: remindUrl(a) } });
       else toast('Recordatorio: ' + a.title + ' · ' + fmtTime(a.time));
     });
+    if (alarmTick(now)) changed = true;
     (wn.items || []).forEach(n => {
       const f = n.remind; if (!f || n.rseen || now < f || now - f > 30 * 60000) return;
       const k = 'n' + n.id + '@' + f; if (notified[k]) return;
@@ -3575,6 +3653,138 @@
   const noteRemTitle = n => '📝 ' + (n.title || 'Tu nota');
   const noteRemBody = n => ((n.text || '').replace(/\s+/g, ' ').trim() || 'Toca para abrir tu nota').slice(0, 140);
   setInterval(localTick, 20000);
+
+  /* ================= Alarma con premio ================= */
+  const AL_IDEAS = ['☕ Un cafecito', '📱 20 min de TikTok', '🍫 Un chocolate', '🛁 Un baño largo', '🎬 Un capítulo de mi serie'];
+  let alStats = { pts: 0, days: {}, prizes: [] }, alSnz = {}, alPending = {}, alCur = null, alTimer = null, alAudio = null, alVib = null, alWake = null, alSnoozed = false, alEnd = 0;
+  kvGet('alarm-stats').then(v => { if (v && typeof v === 'object') alStats = Object.assign({ pts: 0, days: {}, prizes: [] }, v); });
+  kvGet('alarm-snz').then(v => { if (v && typeof v === 'object') alSnz = v; });
+  const alSave = () => { kvSet('alarm-stats', alStats); kvSet('alarm-snz', alSnz); };
+  const alKey = (id, ds) => id + '@' + ds;
+  function alSetUI(al) {
+    $('#aAlOn').checked = !!al; $('#aAlPrize').value = al && al.prize ? al.prize : ''; $('#aAlPrizeBox').hidden = !al;
+    $('#aAlIdeas').innerHTML = AL_IDEAS.map(t => '<button type="button">' + t + '</button>').join('');
+  }
+  $('#aAlOn').addEventListener('change', () => { $('#aAlPrizeBox').hidden = !$('#aAlOn').checked; if ($('#aAlOn').checked && !$('#aTime').value) toast('Ponle una hora a la actividad para que suene la alarma'); });
+  $('#aAlIdeas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $('#aAlPrize').value = b.textContent; });
+  const alOcc = (id, ds) => { const b = actsRec.list.find(x => x.id === id); return b ? (b.rep ? (occursOn(b, ds) ? occOf(b, ds) : null) : (b.date === ds ? b : null)) : null; };
+  function alarmTick(now) {
+    let ch = false;
+    occurrencesBetween(now - 864e5, now + 864e5).forEach(a => {
+      if (!a.alarm || a.done || a.time == null || a.time === '') return;
+      const f = startMs(a); if (f == null || now < f || now - f > 60 * 60000) return;
+      const k = 'al' + a.id + '@' + a.date + '@' + f; if (notified[k]) return;
+      notified[k] = now; ch = true; alFire(a);
+    });
+    Object.keys(alSnz).forEach(k => {
+      const z = alSnz[k]; if (!z || now < z.until) return;
+      delete alSnz[k]; ch = true; kvSet('alarm-snz', alSnz);
+      const a = alOcc(z.id, z.date); if (a && !a.done) alFire(a);
+    });
+    return ch;
+  }
+  function alFire(a) {
+    const id = a._base ? a._base.id : a.id; alPending[alKey(id, a.date)] = 1;
+    if (!document.hidden) { openAlarm(id, a.date); return; }
+    if (notifOK() && Notification.permission === 'granted') showNote(alTitle(a), { body: alBody(a), icon: remindIcon(a), tag: 'alm-' + id + '-' + a.date + '-' + Date.now(), requireInteraction: true, vibrate: [400, 150, 400, 150, 800], data: { url: alUrl(a) } });
+  }
+  const alTitle = a => '🚨 ¡Reina, es hora de ' + a.title + '!';
+  const alBody = a => a.alarm && a.alarm.prize ? 'Tu premio: ' + a.alarm.prize + ' 🎁 · Toca para abrir' : 'Toca para abrir la alarma';
+  const alUrl = a => './?alarm=' + encodeURIComponent(a._base ? a._base.id : a.id) + '&d=' + a.date;
+  function alarmReminders(now, out) {
+    occurrencesBetween(now - 864e5, now + 45 * 864e5).forEach(a => {
+      if (!a.alarm || a.done || !a.time) return; const f = startMs(a); if (f == null || f < now - 100000) return;
+      out.push({ id: 'al-' + a.id + '-' + a.date, fireAt: f, title: alTitle(a).slice(0, 120), body: alBody(a), url: alUrl(a) });
+    });
+    Object.keys(alSnz).forEach(k => { const z = alSnz[k], a = z && alOcc(z.id, z.date); if (a && !a.done && z.until >= now - 100000) out.push({ id: 'als-' + z.id + '-' + z.date, fireAt: z.until, title: alTitle(a).slice(0, 120), body: alBody(a), url: alUrl(a) }); });
+  }
+  /* Sonido: sirena suave + melodía alegre (necesita un toque en iPhone/iPad si la app estaba cerrada) */
+  function alSound(on) {
+    if (alAudio && alAudio.tm) { clearInterval(alAudio.tm); }
+    if (alAudio) { try { alAudio.o && alAudio.o.stop(); alAudio.ctx.close(); } catch (e) {} alAudio = null; }
+    if (!on) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = new AC(), g = ctx.createGain(); g.gain.value = .5; g.connect(ctx.destination);
+    const o = ctx.createOscillator(), og = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 800; lfo.frequency.value = 1.6; lg.gain.value = 220; og.gain.value = .07;
+    lfo.connect(lg); lg.connect(o.frequency); o.connect(og); og.connect(g); o.start(); lfo.start();
+    const notes = [523, 659, 784, 1047, 784, 659, 880, 1047]; let i = 0;
+    const tm = setInterval(() => {
+      const f = notes[i++ % notes.length], t = ctx.currentTime, x = ctx.createOscillator(), xg = ctx.createGain();
+      x.type = 'triangle'; x.frequency.value = f; xg.gain.setValueAtTime(.35, t); xg.gain.exponentialRampToValueAtTime(.001, t + .22); x.connect(xg); xg.connect(g); x.start(t); x.stop(t + .25);
+    }, 240);
+    alAudio = { ctx, o, tm };
+    const chk = () => { $('#alSnd').hidden = !(ctx.state !== 'running' && !$('#alRing').hidden); };
+    ctx.resume && ctx.resume().then(chk).catch(chk); setTimeout(chk, 400);
+  }
+  function alFanfare() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { const ctx = new AC(); ctx.resume && ctx.resume(); [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { const t = ctx.currentTime + i * .13, x = ctx.createOscillator(), g = ctx.createGain(); x.type = 'triangle'; x.frequency.value = f; g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); x.connect(g); g.connect(ctx.destination); x.start(t); x.stop(t + .55); }); setTimeout(() => { try { ctx.close(); } catch (e) {} }, 2500); } catch (e) {}
+  }
+  function alConfetti() {
+    const c = $('#alConf'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+    const cols = ['#ffe14d', '#fff', '#7df9c0', '#ff9ecb', '#9ad1ff'], ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height * .6, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
+    let n = 0; (function f() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .15; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.6); x.restore(); }); if (++n < 300 && !$('#alarm').hidden) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height); })();
+  }
+  async function openAlarm(id, ds) {
+    const a = alOcc(id, ds); if (!a) { delete alPending[alKey(id, ds)]; toast('Esa alarma ya no existe'); return; }
+    if (a.done) { delete alPending[alKey(id, ds)]; toast('✅ Ya la hiciste'); return; }
+    alCur = { id, ds, title: a.title, prize: a.alarm && a.alarm.prize || '', snoozed: !!alSnz[alKey(id, ds)] || alSnoozed };
+    alSnoozed = false; delete alSnz[alKey(id, ds)]; kvSet('alarm-snz', alSnz);
+    closeModal(true);
+    const el = $('#alarm'); el.hidden = false; el.className = 'ring';
+    $('#alRing').hidden = false; $('#alWin').hidden = true;
+    $('#alTitle').textContent = '¡Reina, es hora de ' + a.title + '!';
+    $('#alPrize').textContent = alCur.prize ? '🎁 Tu premio: ' + alCur.prize : 'Tú puedes con esto 💪';
+    alEnd = Date.now() + (a.dur || 10) * 60000;
+    clearInterval(alTimer); const tick = () => { const r = Math.max(0, Math.round((alEnd - Date.now()) / 1000)); $('#alCount').textContent = pad2(Math.floor(r / 60)) + ':' + pad2(r % 60); }; tick(); alTimer = setInterval(tick, 500);
+    alSound(true);
+    clearInterval(alVib); const vib = () => { try { navigator.vibrate && navigator.vibrate([500, 200, 500]); } catch (e) {} }; vib(); alVib = setInterval(vib, 1500);
+    try { if (navigator.wakeLock) alWake = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+  function alStop() { clearInterval(alTimer); clearInterval(alVib); alSound(false); try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} try { alWake && alWake.release(); } catch (e) {} alWake = null; }
+  function alClose() { alStop(); $('#alarm').hidden = true; $('#alSnd').hidden = true; if (alCur) delete alPending[alKey(alCur.id, alCur.ds)]; alCur = null; }
+  const alStreak = () => { let n = 0; const d = new Date(); if (!alStats.days[todayStr()]) d.setDate(d.getDate() - 1); for (let i = 0; i < 4000; i++) { const ds = dstr(d.getFullYear(), d.getMonth(), d.getDate()); if (!alStats.days[ds]) break; n++; d.setDate(d.getDate() - 1); } return n; };
+  const alBest = () => { const ks = Object.keys(alStats.days).filter(k => alStats.days[k]).sort(); let b = 0, c = 0, prev = null; ks.forEach(k => { if (prev && Math.round((parseDs(k) - parseDs(prev)) / 864e5) === 1) c++; else c = 1; if (c > b) b = c; prev = k; }); return b; };
+  function alDone() {
+    if (!alCur) return; const a = alOcc(alCur.id, alCur.ds); if (!a) { alClose(); return; }
+    const was = alCur; if (!a.done) toggleActDone(a); saveActs(); renderCalendar();
+    alStop();
+    alStats.days[todayStr()] = (alStats.days[todayStr()] || 0) + 1;
+    const st = alStreak(), pts = 10 + (was.snoozed ? 0 : 5) + Math.min(10, st);
+    alStats.pts += pts;
+    let pr = null; if (was.prize) { pr = { t: was.prize, title: was.title, ts: Date.now(), ds: todayStr() }; alStats.prizes.unshift(pr); alStats.prizes = alStats.prizes.slice(0, 200); }
+    alSave(); alCur = Object.assign({}, was, { pr });
+    $('#alarm').className = 'win'; $('#alRing').hidden = true; $('#alWin').hidden = false;
+    $('#alWinPrize').textContent = was.prize ? '🎁 Te ganaste: ' + was.prize : '¡Cumpliste con ' + was.title + '!';
+    $('#alWinPts').textContent = '+' + pts + ' puntos ⭐ (total ' + alStats.pts + ')';
+    $('#alWinStreak').textContent = st > 1 ? '🔥 ¡Llevas ' + st + ' días cumpliendo!' : '🔥 ¡Empezaste tu racha! Mañana vas por 2';
+    $('#alWinEnj').hidden = !pr; alFanfare(); alConfetti(); try { navigator.vibrate && navigator.vibrate([100, 60, 100, 60, 300]); } catch (e) {}
+  }
+  function alSnooze(min) {
+    if (!alCur) return; const k = alKey(alCur.id, alCur.ds);
+    alSnz[k] = { id: alCur.id, ds: alCur.ds, date: alCur.ds, until: Date.now() + min * 60000 }; alSave();
+    alStop(); $('#alarm').hidden = true; delete alPending[k]; alCur = null; alSnoozed = false; schedulePushSync(0);
+    toast('⏰ Te la recuerdo en ' + min + ' minutos');
+  }
+  $('#alDone').addEventListener('click', alDone);
+  document.querySelectorAll('[data-snz]').forEach(b => b.addEventListener('click', () => alSnooze(+b.dataset.snz)));
+  $('#alMute').addEventListener('click', () => { alSound(false); try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} clearInterval(alVib); });
+  $('#alClose').addEventListener('click', alClose);
+  $('#alWinX').addEventListener('click', alClose);
+  $('#alSnd').addEventListener('click', () => { if (alAudio) { alAudio.ctx.resume().then(() => { $('#alSnd').hidden = true; }); } });
+  $('#alRing').addEventListener('pointerdown', () => { if (alAudio && alAudio.ctx.state !== 'running') alAudio.ctx.resume().then(() => { $('#alSnd').hidden = true; }).catch(() => {}); });
+  $('#alWinPr').addEventListener('click', () => { alClose(); openPrizes(); });
+  $('#alWinEnj').addEventListener('click', () => { if (alCur && alCur.pr) { alCur.pr.enjoyed = true; alSave(); } $('#alWinEnj').hidden = true; toast('¡Disfrútalo, reina! 💗'); });
+  function openPrizes() {
+    $('#prPts').textContent = alStats.pts; $('#prStreak').textContent = alStreak(); $('#prBest').textContent = alBest();
+    $('#prList').innerHTML = alStats.prizes.length ? alStats.prizes.map((p, i) => '<div class="pr-it' + (p.enjoyed ? ' enj' : '') + '"><span>🎁</span><div><b></b><small></small></div>' + (p.enjoyed ? '<span>✓</span>' : '<button type="button" data-enj="' + i + '">Ya lo disfruté</button>') + '</div>').join('') : '<p class="hint">Todavía no tienes premios. Activa “🚨 Alarma con premio” en una actividad.</p>';
+    $('#prList').querySelectorAll('.pr-it').forEach((el, i) => { const p = alStats.prizes[i]; el.querySelector('b').textContent = p.t; el.querySelector('small').textContent = p.title + ' · ' + p.ds; });
+    openModal('m-prizes', {});
+  }
+  $('#prList').addEventListener('click', e => { const b = e.target.closest('[data-enj]'); if (!b) return; alStats.prizes[+b.dataset.enj].enjoyed = true; alSave(); openPrizes(); });
+  $('#prizesBtn').addEventListener('click', openPrizes);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !alCur) { const k = Object.keys(alPending)[0]; if (k) { const q = k.split('@'); openAlarm(q[0], q[1]); } } });
 
   // Con la app cerrada: el servidor de Netlify manda el aviso a la hora exacta (Web Push).
   async function checkPush() {
@@ -3594,6 +3804,7 @@
       if (f == null || f < now - 100000) return;
       out.push({ id: a.id, fireAt: f, title: remindTitle(a), body: remindBody(a), url: remindUrl(a) });
     });
+    alarmReminders(now, out);
     (wn.items || []).forEach(n => { if (n.remind && !n.rseen && n.remind >= now - 100000 && n.remind < now + 45 * 864e5) out.push({ id: 'n-' + n.id, fireAt: n.remind, title: noteRemTitle(n), body: noteRemBody(n), url: './?n=' + encodeURIComponent(n.id) }); });
     if (pushCfg && pushCfg.test && pushCfg.test > now - 100000) out.push({ id: 'prueba', fireAt: pushCfg.test, title: 'Aviso de prueba', body: '¡Funciona! Este aviso llegó con la app cerrada.', url: './' });
     return out.sort((x, y) => x.fireAt - y.fireAt).slice(0, 300);
@@ -6166,8 +6377,9 @@
     localTick();
     checkPush().then(() => { if (notifOK() && Notification.permission === 'granted') pushConnect(); renderRem(); });
     if (location.hash === '#vision') setView('vision');
-    const qs = new URLSearchParams(location.search), dq = qs.get('d'), nq = qs.get('n');
-    if (nq && /^[\w-]{1,40}$/.test(nq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); loadWN().then(() => openNoteById(nq)); }
+    const qs = new URLSearchParams(location.search), dq = qs.get('d'), nq = qs.get('n'), alq = qs.get('alarm');
+    if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); openAlarm(alq, dq); }
+    else if (nq && /^[\w-]{1,40}$/.test(nq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); loadWN().then(() => openNoteById(nq)); }
     else if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
       const aq = qs.get('a'); if (aq && /^[\w-]{1,40}$/.test(aq)) { spotId = aq; spotTimer = setTimeout(() => { spotId = null; if (openDay != null) renderDayActs(); }, 20000); }
       pendClear(); openFromDate(dq); }

@@ -1,7 +1,7 @@
 /* TIME · service worker
    Guarda la app en el dispositivo para que abra al instante y funcione sin Internet.
    Si cambias algún archivo de la app, sube el número de VERSION para que se actualice. */
-const VERSION = 'time-v105';
+const VERSION = 'time-v106';
 const ASSETS = [
   './', './index.html', './i18n.js', './ref.js', './stats.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/badge-96.png',
@@ -62,6 +62,7 @@ self.addEventListener('push', (e) => {
     badge: './icons/badge-96.png',
     data: { url: d.url || './' }
   };
+  if (/[?&]alarm=/.test(d.url || '')) { opts.requireInteraction = true; opts.vibrate = [400, 150, 400, 150, 800]; }   // alarma con premio: no se esconde sola
   if (d.tag) opts.tag = d.tag;      // mismo "tag" = no se duplica si la app también lo avisó
   // Si la app ya mostró este mismo aviso (misma etiqueta), se reemplaza en silencio: nunca suena dos veces.
   e.waitUntil((async () => {
