@@ -1555,7 +1555,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 109</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 110</p>
   </div>
 </div>
 
@@ -3204,7 +3204,7 @@
   function openFromUrl(u) {
     try {
       const qs = new URL(u, location.href).searchParams, dq = qs.get('d'), nq = qs.get('n'), alq = qs.get('alarm');
-      if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { openAlarm(alq, dq); return true; }
+      if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { openAlarm(alq, dq, qs.get('e') === '1'); return true; }
       if (nq && /^[\w-]{1,40}$/.test(nq)) { (async () => { if (!wn.items.length) await loadWN(); openNoteById(nq); })(); return true; }
       if (!dq || !/^\d{4}-\d{2}-\d{2}$/.test(dq)) return false;
       const aq = qs.get('a'); clearTimeout(spotTimer);
@@ -3683,6 +3683,12 @@
       const k = 'al' + a.id + '@' + a.date + '@' + f; if (notified[k]) return;
       notified[k] = now; ch = true; alFire(a);
     });
+    occurrencesBetween(now - 864e5, now + 864e5).forEach(a => {      // aviso del final: ¿ya terminaste?
+      if (!a.alarm || a.done || !a.dur || a.dur <= 0 || !a.time) return;
+      const f = startMs(a); if (f == null) return; const e = f + a.dur * 60000; if (now < e || now - e > 60 * 60000) return;
+      const k = 'ale' + a.id + '@' + a.date + '@' + e; if (notified[k]) return;
+      notified[k] = now; ch = true; alFire(a, true);
+    });
     Object.keys(alSnz).forEach(k => {
       const z = alSnz[k]; if (!z || now < z.until) return;
       delete alSnz[k]; ch = true; kvSet('alarm-snz', alSnz);
@@ -3690,18 +3696,21 @@
     });
     return ch;
   }
-  function alFire(a) {
-    const id = a._base ? a._base.id : a.id; alPending[alKey(id, a.date)] = 1;
-    if (!document.hidden) { openAlarm(id, a.date); return; }
-    if (notifOK() && Notification.permission === 'granted') showNote(alTitle(a), { body: alBody(a), icon: remindIcon(a), tag: 'alm-' + id + '-' + a.date + '-' + Date.now(), requireInteraction: true, vibrate: [400, 150, 400, 150, 800], data: { url: alUrl(a) } });
+  function alFire(a, end) {
+    const id = a._base ? a._base.id : a.id; alPending[alKey(id, a.date)] = end ? 2 : 1;
+    if (!document.hidden) { openAlarm(id, a.date, end); return; }
+    if (notifOK() && Notification.permission === 'granted') showNote(end ? alEndTitle(a) : alTitle(a), { body: end ? alEndBody(a) : alBody(a), icon: remindIcon(a), tag: 'alm-' + id + '-' + a.date + '-' + (end ? 'e' : 's') + Date.now(), requireInteraction: true, vibrate: [400, 150, 400, 150, 800], data: { url: alUrl(a, end) } });
   }
   const alTitle = a => '🚨 ¡Reina, es hora de ' + a.title + '!';
   const alBody = a => a.alarm && a.alarm.prize ? 'Tu premio: ' + a.alarm.prize + ' 🎁 · Toca para abrir' : 'Toca para abrir la alarma';
-  const alUrl = a => './?alarm=' + encodeURIComponent(a._base ? a._base.id : a.id) + '&d=' + a.date;
+  const alUrl = (a, end) => './?alarm=' + encodeURIComponent(a._base ? a._base.id : a.id) + '&d=' + a.date + (end ? '&e=1' : '');
+  const alEndTitle = a => '⏰ ¿Ya terminaste ' + a.title + '?';
+  const alEndBody = a => a.alarm && a.alarm.prize ? 'Tócala y gana tu premio: ' + a.alarm.prize + ' 🎁' : 'Toca para marcarla como hecha ✅';
   function alarmReminders(now, out) {
     occurrencesBetween(now - 864e5, now + 45 * 864e5).forEach(a => {
       if (!a.alarm || a.done || !a.time) return; const f = startMs(a); if (f == null || f < now - 100000) return;
       out.push({ id: 'al-' + a.id + '-' + a.date, fireAt: f, title: alTitle(a).slice(0, 120), body: alBody(a), url: alUrl(a) });
+      if (a.dur > 0 && f + a.dur * 60000 >= now - 100000) out.push({ id: 'ale-' + a.id + '-' + a.date, fireAt: f + a.dur * 60000, title: alEndTitle(a).slice(0, 120), body: alEndBody(a), url: alUrl(a, true) });
     });
     Object.keys(alSnz).forEach(k => { const z = alSnz[k], a = z && alOcc(z.id, z.date); if (a && !a.done && z.until >= now - 100000) out.push({ id: 'als-' + z.id + '-' + z.date, fireAt: z.until, title: alTitle(a).slice(0, 120), body: alBody(a), url: alUrl(a) }); });
   }
@@ -3733,7 +3742,7 @@
     const cols = ['#ffe14d', '#fff', '#7df9c0', '#ff9ecb', '#9ad1ff'], ps = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -Math.random() * c.height * .6, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6 }));
     let n = 0; (function f() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .15; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.6); x.restore(); }); if (++n < 300 && !$('#alarm').hidden) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height); })();
   }
-  async function openAlarm(id, ds) {
+  async function openAlarm(id, ds, end) {
     const a = alOcc(id, ds); if (!a) { delete alPending[alKey(id, ds)]; toast('Esa alarma ya no existe'); return; }
     if (a.done) { delete alPending[alKey(id, ds)]; toast('✅ Ya la hiciste'); return; }
     alCur = { id, ds, title: a.title, prize: a.alarm && a.alarm.prize || '', snoozed: !!alSnz[alKey(id, ds)] || alSnoozed };
@@ -3741,12 +3750,12 @@
     closeModal(true);
     const el = $('#alarm'); el.hidden = false; el.className = 'ring';
     $('#alRing').hidden = false; $('#alWin').hidden = true;
-    $('#alTitle').textContent = '¡Reina, es hora de ' + a.title + '!';
-    $('#alPrize').textContent = alCur.prize ? '🎁 Tu premio: ' + alCur.prize : 'Tú puedes con esto 💪';
+    $('#alTitle').textContent = end ? '⏰ ¿Ya terminaste ' + a.title + '?' : '¡Reina, es hora de ' + a.title + '!';
+    $('#alPrize').textContent = alCur.prize ? '🎁 Tu premio: ' + alCur.prize : (end ? 'Si ya lo hiciste, márcalo 💪' : 'Tú puedes con esto 💪');
     alEnd = Date.now() + (a.dur || 10) * 60000;
     clearInterval(alTimer); const tick = () => { const r = Math.max(0, Math.round((alEnd - Date.now()) / 1000)); $('#alCount').textContent = pad2(Math.floor(r / 60)) + ':' + pad2(r % 60); }; tick(); alTimer = setInterval(tick, 500);
-    alSound(true);
-    clearInterval(alVib); const vib = () => { try { navigator.vibrate && navigator.vibrate([500, 200, 500]); } catch (e) {} }; vib(); alVib = setInterval(vib, 1500);
+    if (!end) alSound(true);
+    clearInterval(alVib); const vib = () => { try { navigator.vibrate && navigator.vibrate([500, 200, 500]); } catch (e) {} }; if (end) alEnd = Date.now(); if (!end) vib(); if (!end) alVib = setInterval(vib, 1500);
     try { if (navigator.wakeLock) alWake = await navigator.wakeLock.request('screen'); } catch (e) {}
   }
   function alStop() { clearInterval(alTimer); clearInterval(alVib); alSound(false); try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} try { alWake && alWake.release(); } catch (e) {} alWake = null; }
@@ -3819,7 +3828,7 @@
   }
   $('#prList').addEventListener('click', e => { const b = e.target.closest('[data-enj]'); if (!b) return; alStats.prizes[+b.dataset.enj].enjoyed = true; alSave(); openPrizes(); });
   $('#prizesBtn').addEventListener('click', openPrizes);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !alCur) { const k = Object.keys(alPending)[0]; if (k) { const q = k.split('@'); openAlarm(q[0], q[1]); } } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !alCur) { const k = Object.keys(alPending)[0]; if (k) { const q = k.split('@'); openAlarm(q[0], q[1], alPending[k] === 2); } } });
 
   // Con la app cerrada: el servidor de Netlify manda el aviso a la hora exacta (Web Push).
   async function checkPush() {
@@ -6414,7 +6423,7 @@
     checkPush().then(() => { if (notifOK() && Notification.permission === 'granted') pushConnect(); renderRem(); });
     if (location.hash === '#vision') setView('vision');
     const qs = new URLSearchParams(location.search), dq = qs.get('d'), nq = qs.get('n'), alq = qs.get('alarm');
-    if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); openAlarm(alq, dq); }
+    if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); openAlarm(alq, dq, qs.get('e') === '1'); }
     else if (nq && /^[\w-]{1,40}$/.test(nq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); loadWN().then(() => openNoteById(nq)); }
     else if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
       const aq = qs.get('a'); if (aq && /^[\w-]{1,40}$/.test(aq)) { spotId = aq; spotTimer = setTimeout(() => { spotId = null; if (openDay != null) renderDayActs(); }, 20000); }
