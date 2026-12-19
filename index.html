@@ -354,7 +354,10 @@
   .pr-it { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
   .pr-it b { display: block; } .pr-it small { color: var(--ink-soft); }
   .pr-it button { margin-left: auto; border: 1px solid var(--line); background: var(--soft); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+  #shPacks, #shMine { max-height: none; overflow: visible; }
   .pr-it.enj { opacity: .55; }
+  .sh-add { display: flex; gap: 6px; margin-bottom: 10px; } .sh-add .field { margin: 0; min-width: 0; } .sh-add .field:last-of-type { width: 92px; flex: none; } .sh-add button { border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); padding: 0 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .pr-it .pr-c { margin-left: auto; font-size: 13px; color: var(--ink-soft); white-space: nowrap; } .stk-lock { padding: 18px 10px; text-align: center; } .stk-lock button { margin-top: 10px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); padding: 12px 18px; font: inherit; cursor: pointer; }
   .scrim { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; padding-top: env(safe-area-inset-top, 0px); background: var(--scrim); }
   .scrim.open { display: flex; }
   .sheet { width: 100%; max-width: 560px; max-height: 94%; overflow-y: auto; outline: none; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: var(--surface); animation: up .26s ease; }
@@ -1552,7 +1555,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 107</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 108</p>
   </div>
 </div>
 
@@ -1605,6 +1608,10 @@
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="prHeading" tabindex="-1">
     <div class="sh-head"><div><p class="sh-dow">Alarma con premio</p><h2 class="sh-date" id="prHeading">🏆 Mis premios</h2></div><button class="icon-btn close" type="button" aria-label="Cerrar"></button></div>
     <div class="pr-stats"><div><b id="prPts">0</b><span>puntos ⭐</span></div><div><b id="prStreak">0</b><span>días seguidos 🔥</span></div><div><b id="prBest">0</b><span>mejor racha</span></div></div>
+    <p class="lbl">🛍️ Tiendita · canjea tus puntos</p>
+    <div id="shPacks" class="pr-list"></div>
+    <div id="shMine" class="pr-list"></div>
+    <div class="sh-add"><input class="field" id="rwName" type="text" maxlength="40" placeholder="Mi recompensa (ej. Pedicure)"><input class="field" id="rwCost" type="number" min="10" max="5000" step="10" placeholder="Puntos"><button type="button" id="rwAdd">+ Agregar</button></div>
     <p class="lbl">Premios ganados</p>
     <div id="prList" class="pr-list"></div>
     <p class="hint">Tus puntos y premios se guardan en este dispositivo.</p>
@@ -3776,7 +3783,35 @@
   $('#alRing').addEventListener('pointerdown', () => { if (alAudio && alAudio.ctx.state !== 'running') alAudio.ctx.resume().then(() => { $('#alSnd').hidden = true; }).catch(() => {}); });
   $('#alWinPr').addEventListener('click', () => { alClose(); openPrizes(); });
   $('#alWinEnj').addEventListener('click', () => { if (alCur && alCur.pr) { alCur.pr.enjoyed = true; alSave(); } $('#alWinEnj').hidden = true; toast('¡Disfrútalo, reina! 💗'); });
+  const SHOP_PACKS = [['fiesta', 100], ['playa', 100], ['amor', 150], ['jardin', 150], ['estilo', 200], ['invierno2', 200]];
+  const packCost = id => { const x = SHOP_PACKS.find(q => q[0] === id); return x ? x[1] : 0; };
+  const packOpen = id => !packCost(id) || !!(alStats.unlocked && alStats.unlocked[id]);
+  const packName = id => { const g = STK_GROUPS.find(x => x.id === id); return g ? g.n[0] : id; };
+  function packBuy(id) {
+    const c = packCost(id); if (packOpen(id)) return true;
+    if (alStats.pts < c) { toast('Te faltan ' + (c - alStats.pts) + ' puntos ⭐'); return false; }
+    alStats.pts -= c; alStats.unlocked = alStats.unlocked || {}; alStats.unlocked[id] = 1; alSave(); toast('🎉 Desbloqueaste ' + packName(id)); return true;
+  }
+  function renderShop() {
+    const pk = $('#shPacks'); pk.innerHTML = '';
+    SHOP_PACKS.forEach(q => {
+      const open = packOpen(q[0]), d = document.createElement('div'); d.className = 'pr-it' + (open ? ' enj' : '');
+      d.innerHTML = '<span>🌸</span><div><b></b><small>Pack de stickers</small></div>'; d.querySelector('b').textContent = packName(q[0]);
+      if (open) d.insertAdjacentHTML('beforeend', '<span class="pr-c">✓ tuyo</span>'); else { const b = document.createElement('button'); b.type = 'button'; b.textContent = q[1] + ' ⭐ Desbloquear'; b.onclick = () => { if (packBuy(q[0])) openPrizes(); }; d.append(b); }
+      pk.append(d);
+    });
+    const mn = $('#shMine'); mn.innerHTML = '';
+    (alStats.shop || []).forEach((r, i) => {
+      const d = document.createElement('div'); d.className = 'pr-it'; d.innerHTML = '<span>💝</span><div><b></b><small>Mi recompensa</small></div>'; d.querySelector('b').textContent = r.n;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = r.c + ' ⭐ Canjear';
+      b.onclick = () => { if (alStats.pts < r.c) { toast('Te faltan ' + (r.c - alStats.pts) + ' puntos ⭐'); return; } alStats.pts -= r.c; alStats.prizes.unshift({ t: r.n, title: 'Canjeado con puntos', ts: Date.now(), ds: todayStr() }); alSave(); toast('🎉 ¡Canjeado! Disfrútalo'); openPrizes(); };
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Quitar'); x.onclick = () => { alStats.shop.splice(i, 1); alSave(); renderShop(); };
+      d.append(b, x); mn.append(d);
+    });
+  }
+  $('#rwAdd').addEventListener('click', () => { const n = $('#rwName').value.trim(), c = Math.round(+$('#rwCost').value); if (!n || !(c >= 10)) { toast('Escribe la recompensa y cuántos puntos cuesta'); return; } alStats.shop = alStats.shop || []; alStats.shop.push({ n: n.slice(0, 40), c: Math.min(5000, c) }); $('#rwName').value = ''; $('#rwCost').value = ''; alSave(); renderShop(); });
   function openPrizes() {
+    renderShop();
     $('#prPts').textContent = alStats.pts; $('#prStreak').textContent = alStreak(); $('#prBest').textContent = alBest();
     $('#prList').innerHTML = alStats.prizes.length ? alStats.prizes.map((p, i) => '<div class="pr-it' + (p.enjoyed ? ' enj' : '') + '"><span>🎁</span><div><b></b><small></small></div>' + (p.enjoyed ? '<span>✓</span>' : '<button type="button" data-enj="' + i + '">Ya lo disfruté</button>') + '</div>').join('') : '<p class="hint">Todavía no tienes premios. Activa “🚨 Alarma con premio” en una actividad.</p>';
     $('#prList').querySelectorAll('.pr-it').forEach((el, i) => { const p = alStats.prizes[i]; el.querySelector('b').textContent = p.t; el.querySelector('small').textContent = p.title + ' · ' + p.ds; });
@@ -5083,10 +5118,11 @@
     const order = NEWG.map(id => base.find(g => g.id === id)).concat(base.filter(g => NEWG.indexOf(g.id) < 0 && ['primavera', 'lazos', 'otono'].indexOf(g.id) < 0));   // los grupos nuevos van primero
     if (!stk.tab) stk.tab = order[0].id;
     const tabs = el('div', { class: 'stk-tabs', role: 'tablist' });
-    order.forEach(g => { const b = el('button', { type: 'button', class: 'stk-tab' + (g.id === stk.tab ? ' on' : ''), role: 'tab', 'aria-selected': String(g.id === stk.tab), text: g.n[stkLang()] }); b.dataset.noi18n = '1'; b.addEventListener('click', () => { stk.tab = g.id; stkBuildTray(); }); tabs.append(b); });
+    order.forEach(g => { const b = el('button', { type: 'button', class: 'stk-tab' + (g.id === stk.tab ? ' on' : ''), role: 'tab', 'aria-selected': String(g.id === stk.tab), text: (packOpen(g.id) ? '' : '🔒 ') + g.n[stkLang()] }); b.dataset.noi18n = '1'; b.addEventListener('click', () => { stk.tab = g.id; stkBuildTray(); }); tabs.append(b); });
     const grid = el('div', { class: 'stk-grid' });
     const place = (k, g) => { const st = { id: uid(), k: k, x: 50 + (Math.random() * 16 - 8), y: 38 + (Math.random() * 16 - 8), w: STK_W[g] || 22, r: 0 }; ctx.arr().push(st); stk.sel = st.id; ctx.commit(); stkRender(); stkBar(); };
-    Object.keys(STK).filter(k => STK[k].g === stk.tab && (stk.tab !== 'palabras' || k.endsWith(stkLang() ? '-en' : '-es'))).forEach(k => {
+    if (!packOpen(stk.tab)) { const lk = el('div', { class: 'stk-lock' }); lk.append(el('p', { text: '🔒 Pack ' + packName(stk.tab) + ' · se desbloquea con puntos (tienes ' + alStats.pts + ' ⭐)' })); const lb = el('button', { type: 'button', text: 'Desbloquear por ' + packCost(stk.tab) + ' ⭐' }); lb.addEventListener('click', () => { if (packBuy(stk.tab)) stkBuildTray(); else openPrizes(); }); lk.append(lb); grid.append(lk); }
+    else Object.keys(STK).filter(k => STK[k].g === stk.tab && (stk.tab !== 'palabras' || k.endsWith(stkLang() ? '-en' : '-es'))).forEach(k => {
       const b = el('button', { type: 'button', class: 'stk-pick', 'aria-label': stkName(k) }); b.innerHTML = STK[k].svg;
       b.addEventListener('click', () => place(k, STK[k].g));
       grid.append(b);
