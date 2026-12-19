@@ -339,6 +339,8 @@
   .al-count { font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0 16px; }
   .al-done { width: 100%; height: 62px; border: 0; border-radius: 99px; background: #fff; color: #b3002d; font: inherit; font-size: 21px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
   #alarm.win .al-done { color: #7a3ff2; }
+  .al-five { width: 100%; margin-top: 10px; height: 50px; border: 2px solid #fff; background: rgba(255,255,255,.15); color: #fff; border-radius: 99px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; } .al-five[hidden] { display: none; }
+  .al-steps { text-align: left; margin: 0 0 14px; } .al-steps button { display: flex; gap: 10px; align-items: center; width: 100%; margin: 6px 0; padding: 12px 14px; border: 0; border-radius: 16px; background: rgba(255,255,255,.22); color: #fff; font: inherit; font-size: 16px; text-align: left; cursor: pointer; } .al-steps button.ok { text-decoration: line-through; opacity: .6; }
   .al-lbl { margin: 18px 0 8px; font-size: 14px; opacity: .9; }
   .al-snz { display: flex; gap: 8px; }
   .al-snz button { flex: 1; height: 46px; border: 2px solid #fff; background: transparent; color: #fff; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
@@ -1555,7 +1557,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 110</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 111</p>
   </div>
 </div>
 
@@ -1588,7 +1590,9 @@
     <h2 class="al-t" id="alTitle">¡Reina, es hora!</h2>
     <p class="al-prize" id="alPrize"></p>
     <div class="al-count" id="alCount">10:00</div>
+    <div id="alSteps" class="al-steps"></div>
     <button class="al-done" id="alDone" type="button">✅ ¡Lo hice!</button>
+    <button class="al-five" id="alFive" type="button">⏱️ Solo 5 minutos</button><button class="al-five" id="alMore" type="button" hidden>➕ Sigo 10 minutos más</button>
     <p class="al-lbl">¿Todavía no? Pospón:</p>
     <div class="al-snz"><button type="button" data-snz="5">5 min</button><button type="button" data-snz="10">10 min</button><button type="button" data-snz="15">15 min</button></div>
     <div class="al-sec"><button type="button" id="alMute">🔇 Silenciar</button><button type="button" id="alClose">Cerrar</button></div>
@@ -1656,7 +1660,8 @@
     <div class="catpick" id="aRemind" role="radiogroup" aria-label="Recordatorio"></div>
     <p class="hint" id="aRemHint"></p>
     <label class="priv-row alarm-row" id="aAlBox"><input type="checkbox" id="aAlOn"><span>🚨 Alarma con premio <small>(suena a la hora de la actividad hasta que la hagas; el premio es opcional)</small></span></label>
-    <div id="aAlPrizeBox" hidden><label class="lbl" for="aAlPrize">Mi premio al terminar (opcional)</label><input class="field" id="aAlPrize" type="text" maxlength="60" placeholder="Lo que tú quieras darte"><div class="alprz" id="aAlIdeas"></div></div>
+    <div id="aAlPrizeBox" hidden><label class="lbl" for="aAlPrize">Mi premio al terminar (opcional)</label><input class="field" id="aAlPrize" type="text" maxlength="60" placeholder="Lo que tú quieras darte"><div class="alprz" id="aAlIdeas"></div>
+    <label class="lbl" for="aStepIn">🧩 Dividir en pasos pequeños (opcional)</label><div class="sh-add"><input class="field" id="aStepIn" type="text" maxlength="60" placeholder="Ej. Buscar el número"><button type="button" id="aStepAdd">+ Paso</button></div><div id="aStepList" class="pr-list" style="max-height:none"></div></div>
     <details class="adorn" id="aAdorn"><summary><span>🎨 Color y adornos</span><span class="tp-caret" aria-hidden="true">▾</span></summary>
       <details class="adsub" open><summary>Color</summary>
         <div class="acolors" id="aColor" role="radiogroup" aria-label="Color de la cita"></div></details>
@@ -3577,7 +3582,7 @@
     actColorId = a ? (a.color || null) : null; actIconId = a ? (a.icon || null) : null;
     actIconTab = null; actIconTabAuto = true;
     actDur = a ? (a.dur || null) : null; actRep = a && a.rep ? a.rep.t : 'none'; actRepDays = a && a.rep && a.rep.days ? a.rep.days.slice() : []; $('#aUntil').value = a && a.rep && a.rep.until ? a.rep.until : '';
-    alSetUI(a && a.alarm ? a.alarm : null);
+    alSetUI(a && a.alarm ? a.alarm : null, a && a.steps);
     $('#aPriv').checked = !!(a && a.priv); $('#aPrivBox').hidden = !(window.shareOn && window.shareOn());
     $('#aDel').hidden = !a; $('#aDelTxt').textContent = 'Eliminar actividad';
     renderRemindPick(); renderActColors(); renderActIcons(); renderDurRep();
@@ -3601,7 +3606,7 @@
     else { a = { id: uid(), title: title, date: date, time: time, remind: remind, color: actColorId, icon: actIconId, dur: dur, done: false, created: Date.now() }; actsRec.list.push(a); }
     if (repObj) a.rep = repObj; else { delete a.rep; delete a.doneOn; delete a.skip; }
     if ($('#aPriv').checked) a.priv = true; else delete a.priv;
-    if ($('#aAlOn').checked && time) a.alarm = { prize: $('#aAlPrize').value.trim().slice(0, 60) }; else delete a.alarm;
+    if ($('#aAlOn').checked && time) { a.alarm = { prize: $('#aAlPrize').value.trim().slice(0, 60) }; if (alSteps.length) a.steps = alSteps.slice(0, 8); else { delete a.steps; delete a.sdone; } } else { delete a.alarm; delete a.steps; delete a.sdone; }
     if ($('#aAlOn').checked && !time) toast('La alarma necesita una hora: ponle hora a la actividad');
     saveActs(); renderCalendar(); closeModal(); schedulePushSync(500);
     const perm = 'Notification' in window ? Notification.permission : 'unsupported';
@@ -3667,13 +3672,18 @@
   kvGet('alarm-snz').then(v => { if (v && typeof v === 'object') alSnz = v; });
   const alSave = () => { kvSet('alarm-stats', alStats); kvSet('alarm-snz', alSnz); };
   const alKey = (id, ds) => id + '@' + ds;
-  function alSetUI(al) {
+  function alSetUI(al, steps) {
+    alSteps = (steps || []).slice(); renderStepList(); $('#aStepIn').value = '';
     $('#aAlOn').checked = !!al; $('#aAlPrize').value = al && al.prize ? al.prize : ''; $('#aAlPrizeBox').hidden = !al;
     const past = []; (alStats.prizes || []).forEach(p => { if (p.t && past.indexOf(p.t) < 0 && past.length < 5) past.push(p.t); });
     $('#aAlIdeas').innerHTML = past.map(t => '<button type="button"></button>').join(''); $('#aAlIdeas').querySelectorAll('button').forEach((b, i) => { b.textContent = past[i]; });
   }
   $('#aAlOn').addEventListener('change', () => { $('#aAlPrizeBox').hidden = !$('#aAlOn').checked; if ($('#aAlOn').checked && !$('#aTime').value) toast('Ponle una hora a la actividad para que suene la alarma'); });
   $('#aAlIdeas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $('#aAlPrize').value = b.textContent; });
+  let alSteps = [];
+  const renderStepList = () => { const l = $('#aStepList'); l.innerHTML = ''; alSteps.forEach((t, i) => { const d = document.createElement('div'); d.className = 'pr-it'; d.innerHTML = '<span>☐</span><b></b><button type="button">✕</button>'; d.querySelector('b').textContent = t; d.querySelector('button').onclick = () => { alSteps.splice(i, 1); renderStepList(); }; l.append(d); }); };
+  const addStep = () => { const v = $('#aStepIn').value.trim(); if (!v) return; if (alSteps.length >= 8) { toast('Máximo 8 pasos'); return; } alSteps.push(v.slice(0, 60)); $('#aStepIn').value = ''; renderStepList(); };
+  $('#aStepAdd').addEventListener('click', addStep); $('#aStepIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } });
   const alOcc = (id, ds) => { const b = actsRec.list.find(x => x.id === id); return b ? (b.rep ? (occursOn(b, ds) ? occOf(b, ds) : null) : (b.date === ds ? b : null)) : null; };
   function alarmTick(now) {
     let ch = false;
@@ -3748,16 +3758,41 @@
     alCur = { id, ds, title: a.title, prize: a.alarm && a.alarm.prize || '', snoozed: !!alSnz[alKey(id, ds)] || alSnoozed };
     alSnoozed = false; delete alSnz[alKey(id, ds)]; kvSet('alarm-snz', alSnz);
     closeModal(true);
-    const el = $('#alarm'); el.hidden = false; el.className = 'ring';
+    const el = $('#alarm'); el.hidden = false; el.className = 'ring'; el.style.background = '';
     $('#alRing').hidden = false; $('#alWin').hidden = true;
     $('#alTitle').textContent = end ? '⏰ ¿Ya terminaste ' + a.title + '?' : '¡Reina, es hora de ' + a.title + '!';
     $('#alPrize').textContent = alCur.prize ? '🎁 Tu premio: ' + alCur.prize : (end ? 'Si ya lo hiciste, márcalo 💪' : 'Tú puedes con esto 💪');
+    alFiveOn = false; $('#alFive').hidden = !!end; $('#alMore').hidden = true; alRenderSteps();
     alEnd = Date.now() + (a.dur || 10) * 60000;
-    clearInterval(alTimer); const tick = () => { const r = Math.max(0, Math.round((alEnd - Date.now()) / 1000)); $('#alCount').textContent = pad2(Math.floor(r / 60)) + ':' + pad2(r % 60); }; tick(); alTimer = setInterval(tick, 500);
+    clearInterval(alTimer); const tick = () => { const r = Math.max(0, Math.round((alEnd - Date.now()) / 1000)); if (alFiveOn && r === 0) alFiveEnd(); $('#alCount').textContent = pad2(Math.floor(r / 60)) + ':' + pad2(r % 60); }; tick(); alTimer = setInterval(tick, 500);
     if (!end) alSound(true);
     clearInterval(alVib); const vib = () => { try { navigator.vibrate && navigator.vibrate([500, 200, 500]); } catch (e) {} }; if (end) alEnd = Date.now(); if (!end) vib(); if (!end) alVib = setInterval(vib, 1500);
     try { if (navigator.wakeLock) alWake = await navigator.wakeLock.request('screen'); } catch (e) {}
   }
+  let alFiveOn = false;
+  const alBase = () => alCur && actsRec.list.find(x => x.id === alCur.id);
+  function alRenderSteps() {
+    const box = $('#alSteps'); box.innerHTML = ''; const b = alBase(); if (!b || !b.steps || !b.steps.length) return;
+    const dn = (b.sdone && b.sdone[alCur.ds]) || [];
+    b.steps.forEach((t, i) => { const x = document.createElement('button'); x.type = 'button'; x.className = dn.indexOf(i) >= 0 ? 'ok' : ''; x.textContent = (dn.indexOf(i) >= 0 ? '✅ ' : '⬜ ') + t; x.onclick = () => alStep(i); box.append(x); });
+  }
+  function alStep(i) {
+    const b = alBase(); if (!b) return; b.sdone = b.sdone || {}; const arr = b.sdone[alCur.ds] = b.sdone[alCur.ds] || [];
+    if (arr.indexOf(i) >= 0) { b.sdone[alCur.ds] = arr.filter(z => z !== i); saveActs(); alRenderSteps(); return; }
+    arr.push(i); saveActs(); alStats.pts += 2; alSave(); toast('✅ ¡Paso listo! +2 ⭐'); alRenderSteps();
+    if (arr.length >= b.steps.length) setTimeout(alDone, 500);
+  }
+  function alFiveStart() {
+    if (!alCur) return; alFiveOn = true; alSound(false); clearInterval(alVib); try { navigator.vibrate && navigator.vibrate(0); } catch (e) {}
+    $('#alarm').className = 'win'; $('#alarm').style.background = '#2a7d6b';
+    $('#alTitle').textContent = '⏱️ Solo 5 minutos con ' + alCur.title; $('#alPrize').textContent = 'Empieza y ya. Después decides si sigues 💪'; alEnd = Date.now() + 5 * 60000; $('#alFive').hidden = true; $('#alMore').hidden = true;
+  }
+  function alFiveEnd() {
+    alFiveOn = false; $('#alMore').hidden = false; $('#alTitle').textContent = '🎉 ¡Ya pasaron los 5 minutos! ¿Sigues o ya terminaste?'; $('#alPrize').textContent = 'Lo difícil era empezar, ¡y ya empezaste!';
+    try { navigator.vibrate && navigator.vibrate([300, 100, 300]); } catch (e) {} alFanfare();
+  }
+  $('#alFive').addEventListener('click', alFiveStart);
+  $('#alMore').addEventListener('click', () => { alFiveOn = false; alEnd = Date.now() + 10 * 60000; $('#alMore').hidden = true; $('#alTitle').textContent = '💪 ¡Sigue así con ' + (alCur ? alCur.title : '') + '!'; $('#alPrize').textContent = ''; });
   function alStop() { clearInterval(alTimer); clearInterval(alVib); alSound(false); try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} try { alWake && alWake.release(); } catch (e) {} alWake = null; }
   function alClose() { alStop(); $('#alarm').hidden = true; $('#alSnd').hidden = true; if (alCur) delete alPending[alKey(alCur.id, alCur.ds)]; alCur = null; }
   const alStreak = () => { let n = 0; const d = new Date(); if (!alStats.days[todayStr()]) d.setDate(d.getDate() - 1); for (let i = 0; i < 4000; i++) { const ds = dstr(d.getFullYear(), d.getMonth(), d.getDate()); if (!alStats.days[ds]) break; n++; d.setDate(d.getDate() - 1); } return n; };
@@ -3771,7 +3806,7 @@
     alStats.pts += pts;
     let pr = null; if (was.prize) { pr = { t: was.prize, title: was.title, ts: Date.now(), ds: todayStr() }; alStats.prizes.unshift(pr); alStats.prizes = alStats.prizes.slice(0, 200); }
     alSave(); alCur = Object.assign({}, was, { pr });
-    $('#alarm').className = 'win'; $('#alRing').hidden = true; $('#alWin').hidden = false;
+    $('#alarm').className = 'win'; $('#alarm').style.background = ''; $('#alRing').hidden = true; $('#alWin').hidden = false;
     $('#alWinPrize').textContent = was.prize ? '🎁 Te ganaste: ' + was.prize : '¡Cumpliste con ' + was.title + '!';
     $('#alWinPts').textContent = '+' + pts + ' puntos ⭐ (total ' + alStats.pts + ')';
     $('#alWinStreak').textContent = st > 1 ? '🔥 ¡Llevas ' + st + ' días cumpliendo!' : '🔥 ¡Empezaste tu racha! Mañana vas por 2';
