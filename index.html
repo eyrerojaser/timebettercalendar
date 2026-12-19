@@ -1552,7 +1552,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 106</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 107</p>
   </div>
 </div>
 
@@ -1648,8 +1648,8 @@
     <p class="lbl">Recordatorio</p>
     <div class="catpick" id="aRemind" role="radiogroup" aria-label="Recordatorio"></div>
     <p class="hint" id="aRemHint"></p>
-    <label class="priv-row alarm-row" id="aAlBox"><input type="checkbox" id="aAlOn"><span>🚨 Alarma con premio <small>(suena a la hora de la actividad hasta que la hagas)</small></span></label>
-    <div id="aAlPrizeBox" hidden><label class="lbl" for="aAlPrize">Mi premio al terminar</label><input class="field" id="aAlPrize" type="text" maxlength="60" placeholder="Ej. Un cafecito ☕ · 20 min de TikTok"><div class="alprz" id="aAlIdeas"></div></div>
+    <label class="priv-row alarm-row" id="aAlBox"><input type="checkbox" id="aAlOn"><span>🚨 Alarma con premio <small>(suena a la hora de la actividad hasta que la hagas; el premio es opcional)</small></span></label>
+    <div id="aAlPrizeBox" hidden><label class="lbl" for="aAlPrize">Mi premio al terminar (opcional)</label><input class="field" id="aAlPrize" type="text" maxlength="60" placeholder="Lo que tú quieras darte"><div class="alprz" id="aAlIdeas"></div></div>
     <details class="adorn" id="aAdorn"><summary><span>🎨 Color y adornos</span><span class="tp-caret" aria-hidden="true">▾</span></summary>
       <details class="adsub" open><summary>Color</summary>
         <div class="acolors" id="aColor" role="radiogroup" aria-label="Color de la cita"></div></details>
@@ -3655,15 +3655,15 @@
   setInterval(localTick, 20000);
 
   /* ================= Alarma con premio ================= */
-  const AL_IDEAS = ['☕ Un cafecito', '📱 20 min de TikTok', '🍫 Un chocolate', '🛁 Un baño largo', '🎬 Un capítulo de mi serie'];
-  let alStats = { pts: 0, days: {}, prizes: [] }, alSnz = {}, alPending = {}, alCur = null, alTimer = null, alAudio = null, alVib = null, alWake = null, alSnoozed = false, alEnd = 0;
+    let alStats = { pts: 0, days: {}, prizes: [] }, alSnz = {}, alPending = {}, alCur = null, alTimer = null, alAudio = null, alVib = null, alWake = null, alSnoozed = false, alEnd = 0;
   kvGet('alarm-stats').then(v => { if (v && typeof v === 'object') alStats = Object.assign({ pts: 0, days: {}, prizes: [] }, v); });
   kvGet('alarm-snz').then(v => { if (v && typeof v === 'object') alSnz = v; });
   const alSave = () => { kvSet('alarm-stats', alStats); kvSet('alarm-snz', alSnz); };
   const alKey = (id, ds) => id + '@' + ds;
   function alSetUI(al) {
     $('#aAlOn').checked = !!al; $('#aAlPrize').value = al && al.prize ? al.prize : ''; $('#aAlPrizeBox').hidden = !al;
-    $('#aAlIdeas').innerHTML = AL_IDEAS.map(t => '<button type="button">' + t + '</button>').join('');
+    const past = []; (alStats.prizes || []).forEach(p => { if (p.t && past.indexOf(p.t) < 0 && past.length < 5) past.push(p.t); });
+    $('#aAlIdeas').innerHTML = past.map(t => '<button type="button"></button>').join(''); $('#aAlIdeas').querySelectorAll('button').forEach((b, i) => { b.textContent = past[i]; });
   }
   $('#aAlOn').addEventListener('change', () => { $('#aAlPrizeBox').hidden = !$('#aAlOn').checked; if ($('#aAlOn').checked && !$('#aTime').value) toast('Ponle una hora a la actividad para que suene la alarma'); });
   $('#aAlIdeas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $('#aAlPrize').value = b.textContent; });
