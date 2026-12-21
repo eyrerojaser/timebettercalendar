@@ -458,6 +458,12 @@
   .hab-card.hab-did { background: color-mix(in srgb, var(--hc) 9%, var(--surface)); }
   .hab-d.today .hd-c { animation: habPulse 2s ease-in-out infinite; } .hab-d.on.today .hd-c { animation: none; }
   @keyframes habPulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hc) 24%, transparent); } }
+  .hab-cnt { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 10px; }
+  .hab-cnt svg.vis { width: 92px; height: 110px; flex: none; overflow: visible; }
+  .hab-cnt .cc { display: grid; gap: 8px; justify-items: center; } .hab-cnt .cn { font-size: 24px; font-weight: 800; color: var(--hc); } .hab-cnt .cu { font-size: 13px; color: var(--ink-soft); margin-top: -6px; }
+  .hab-cnt .pm { display: flex; gap: 10px; } .hab-cnt .pm button { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--hc); background: transparent; color: var(--hc); font: inherit; font-size: 26px; font-weight: 800; cursor: pointer; line-height: 1; } .hab-cnt .pm button.plus { background: var(--hc); color: #fff; } .hab-cnt .pm button:active { transform: scale(.92); }
+  .hab-cnt .lv { transition: transform .7s cubic-bezier(.3,1.3,.5,1); } .hab-cnt .wv { animation: habWave 2.4s linear infinite; } @keyframes habWave { to { transform: translateX(-40px); } }
+  .hab-drop { position: fixed; width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--hc, #3aa0ff); z-index: 90; pointer-events: none; animation: habDrop .55s ease-in forwards; } @keyframes habDrop { to { transform: translateY(70px); opacity: 0; } }
   .hab-empty { text-align: center; padding: 18px 8px; display: grid; gap: 10px; justify-items: center; }
   .wk-view { padding-bottom: 22px; }
   .wk-pri { padding: 10px 14px 12px; background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, #fff), #fff 60%) !important; margin-bottom: 12px; border-radius: 18px; background: #fff; border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); display: grid; gap: 8px; }
@@ -1568,7 +1574,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 112</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 113</p>
   </div>
 </div>
 
@@ -1584,6 +1590,14 @@
     <p class="lbl">¿Cada cuánto?</p>
     <div class="catpick" id="hFreq" role="radiogroup" aria-label="Frecuencia"></div>
     <div id="hTimesBox" hidden><p class="lbl">¿Cuántas veces por semana?</p><div class="acolors" id="hTimes" role="radiogroup" aria-label="Veces por semana"></div></div>
+    <p class="lbl">¿Cómo lo marcas?</p>
+    <div class="catpick" id="hKind" role="radiogroup" aria-label="Tipo"></div>
+    <div id="hCountBox" hidden>
+      <div class="sh-add"><input class="field" id="hGoal" type="number" min="2" max="50" placeholder="Meta al día (ej. 8)"><input class="field" id="hUnit" type="text" maxlength="14" placeholder="vasos"></div>
+      <p class="lbl">Dibujo animado</p><div class="catpick" id="hVis" role="radiogroup" aria-label="Dibujo"></div>
+    </div>
+    <label class="lbl" for="hRem">⏰ Recordármelo a las (opcional)</label>
+    <div class="sh-add"><input class="field" id="hRem" type="time"><button type="button" id="hRemX">Quitar</button></div>
     <p class="lbl">Color</p>
     <div class="acolors" id="hColor" role="radiogroup" aria-label="Color del hábito"></div>
     <p class="lbl">Adorno</p>
@@ -3220,6 +3234,7 @@
   function openFromUrl(u) {
     try {
       const qs = new URL(u, location.href).searchParams, dq = qs.get('d'), nq = qs.get('n'), alq = qs.get('alarm');
+      if (qs.get('hab') === '1') { closeModal(true); setView('habits'); return true; }
       if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { openAlarm(alq, dq, qs.get('e') === '1'); return true; }
       if (nq && /^[\w-]{1,40}$/.test(nq)) { (async () => { if (!wn.items.length) await loadWN(); openNoteById(nq); })(); return true; }
       if (!dq || !/^\d{4}-\d{2}-\d{2}$/.test(dq)) return false;
@@ -3664,6 +3679,7 @@
       else toast('Recordatorio: ' + a.title + ' · ' + fmtTime(a.time));
     });
     if (alarmTick(now)) changed = true;
+    if (habTick(now)) changed = true;
     (wn.items || []).forEach(n => {
       const f = n.remind; if (!f || n.rseen || now < f || now - f > 30 * 60000) return;
       const k = 'n' + n.id + '@' + f; if (notified[k]) return;
@@ -3727,6 +3743,23 @@
   const alUrl = (a, end) => './?alarm=' + encodeURIComponent(a._base ? a._base.id : a.id) + '&d=' + a.date + (end ? '&e=1' : '');
   const alEndTitle = a => '⏰ ¿Ya terminaste ' + a.title + '?';
   const alEndBody = a => a.alarm && a.alarm.prize ? 'Tócala y gana tu premio: ' + a.alarm.prize + ' 🎁' : 'Toca para marcarla como hecha ✅';
+  const habTitle = h => '⏰ ¡Reina, hora de tu hábito: ' + h.name + '!';
+  const habDone = (h, ds) => !!(h.log && h.log[ds]);
+  function habReminders(now, out) {
+    habRec.list.forEach(h => {
+      if (!h.rem || !/^\d{2}:\d{2}$/.test(h.rem)) return;
+      for (let i = 0; i < 7; i++) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); const ds = dstr(d.getFullYear(), d.getMonth(), d.getDate()), q = h.rem.split(':'); const f = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +q[0], +q[1]).getTime(); if (f < now - 100000 || habDone(h, ds)) continue; out.push({ id: 'hb-' + h.id + '-' + ds, fireAt: f, title: habTitle(h).slice(0, 120), body: 'Toca para marcarlo 💪', url: './?hab=1' }); }
+    });
+  }
+  function habTick(now) {
+    let ch = false;
+    habRec.list.forEach(h => {
+      if (!h.rem || !/^\d{2}:\d{2}$/.test(h.rem)) return; const d = new Date(now), ds = dstr(d.getFullYear(), d.getMonth(), d.getDate()), q = h.rem.split(':'), f = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +q[0], +q[1]).getTime();
+      if (now < f || now - f > 30 * 60000 || habDone(h, ds)) return; const k = 'hb' + h.id + '@' + f; if (notified[k]) return; notified[k] = now; ch = true;
+      if (notifOK() && Notification.permission === 'granted') showNote(habTitle(h), { body: 'Toca para marcarlo 💪', tag: 'hb-' + h.id + '-' + ds, data: { url: './?hab=1' } }); else toast(habTitle(h));
+    });
+    return ch;
+  }
   function alarmReminders(now, out) {
     occurrencesBetween(now - 864e5, now + 45 * 864e5).forEach(a => {
       if (!a.alarm || a.done || !a.time) return; const f = startMs(a); if (f == null || f < now - 100000) return;
@@ -3894,7 +3927,7 @@
       if (f == null || f < now - 100000) return;
       out.push({ id: a.id, fireAt: f, title: remindTitle(a), body: remindBody(a), url: remindUrl(a) });
     });
-    alarmReminders(now, out);
+    alarmReminders(now, out); habReminders(now, out);
     (wn.items || []).forEach(n => { if (n.remind && !n.rseen && n.remind >= now - 100000 && n.remind < now + 45 * 864e5) out.push({ id: 'n-' + n.id, fireAt: n.remind, title: noteRemTitle(n), body: noteRemBody(n), url: './?n=' + encodeURIComponent(n.id) }); });
     if (pushCfg && pushCfg.test && pushCfg.test > now - 100000) out.push({ id: 'prueba', fireAt: pushCfg.test, title: 'Aviso de prueba', body: '¡Funciona! Este aviso llegó con la app cerrada.', url: './' });
     return out.sort((x, y) => x.fireAt - y.fireAt).slice(0, 300);
@@ -4267,9 +4300,9 @@
 
 
   /* ================= Hábitos ================= */
-  let habRec = { list: [] }, habOff = 0, habEdit = null, habDelArm = null, hFreq = 'daily', hTimes = 3, hColorId = 'verde', hIconId = null, hIconTab = null;
+  let hKind = 'check', hVis = 'water', habRec = { list: [] }, habOff = 0, habEdit = null, habDelArm = null, hFreq = 'daily', hTimes = 3, hColorId = 'verde', hIconId = null, hIconTab = null;
   async function loadHabits() { const v = await kvGet('habits'); habRec = v && Array.isArray(v.list) ? v : { list: [] }; }
-  function saveHabits() { habRec._u = Date.now(); setStatus('saving'); kvSet('habits', habRec).then(ok => { if (!ok) persistent = false; setStatus('saved'); scheduleSync(); }); }
+  function saveHabits() { habRec._u = Date.now(); schedulePushSync(1500); setStatus('saving'); kvSet('habits', habRec).then(ok => { if (!ok) persistent = false; setStatus('saved'); scheduleSync(); }); }
   function habWeekDays(off) {
     const t = new Date(); t.setHours(12, 0, 0, 0);
     const back = (t.getDay() - prefs.weekStart + 7) % 7;
@@ -4291,6 +4324,25 @@
   function ringSvg(pct, color, size, label) {
     const r = size / 2 - 5, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
     return '<svg class="ring" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="color-mix(in srgb,' + color + ' 18%,transparent)" stroke-width="7"/><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="' + (size > 80 ? 20 : 13) + '" fill="currentColor">' + (label == null ? pct + '%' : label) + '</text></svg>';
+  }
+  const HAB_VIS = { water: ['💧 Vaso de agua', 'M18 8 L24 100 Q25 106 31 106 L61 106 Q67 106 68 100 L74 8 Z'], heart: ['💗 Corazón', 'M46 100 C10 74 6 46 22 30 C34 18 46 26 46 36 C46 26 58 18 70 30 C86 46 82 74 46 100 Z'], star: ['⭐ Estrella', 'M46 6 L58 38 L92 40 L66 62 L75 96 L46 77 L17 96 L26 62 L0 40 L34 38 Z'] };
+  const habCnt = (h, ds) => (h.cnt && h.cnt[ds]) || 0;
+  function habVisSvg(h, n) {
+    const v = HAB_VIS[h.vis] || HAB_VIS.water, goal = h.goal || 8, lvl = Math.min(1, n / goal), y = 110 - lvl * 108, id = 'hv' + h.id;
+    const wave = '<path class="wv" d="M-40 0 Q-30 -6 -20 0 T0 0 T20 0 T40 0 T60 0 T80 0 T100 0 T120 0 V120 H-40 Z" fill="var(--hc)" fill-opacity=".85"/>';
+    return '<svg class="vis" viewBox="0 0 92 110" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="' + v[1] + '"/></clipPath></defs><path d="' + v[1] + '" fill="color-mix(in srgb,var(--hc) 12%,transparent)" stroke="var(--hc)" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#' + id + ')"><g class="lv" style="transform:translateY(' + y + 'px)">' + wave + '</g></g></svg>';
+  }
+  function habAdd(h, d, anchor) {
+    const goal = h.goal || 8; h.cnt = h.cnt || {}; const today = todayStr(), was = h.cnt[today] || 0, n = Math.max(0, Math.min(goal * 3, was + d)); if (n === was) return;
+    h.cnt[today] = n; h.log = h.log || {};
+    if (n >= goal) h.log[today] = 1; else delete h.log[today];
+    if (d > 0 && anchor) { const r = anchor.getBoundingClientRect(), x = el('i', { class: 'hab-drop' }); x.style.left = (r.left + r.width / 2 - 20) + 'px'; x.style.top = (r.top - 70) + 'px'; x.style.setProperty('--hc', actColorHex(h.color) || '#3aa0ff'); document.body.append(x); setTimeout(() => x.remove(), 700); }
+    const reached = n >= goal && was < goal;
+    if (reached) { habPts(h, today, false); }
+    else if (d > 0) { alStats.hp = alStats.hp || {}; const k = h.id + '#' + today + '#' + n; if (!alStats.hp[k]) { alStats.hp[k] = 1; alStats.pts += 1; alSave(); } }
+    const r2 = anchor ? anchor.getBoundingClientRect() : null;
+    saveHabits(); renderHabits();
+    if (reached) { const r = r2 || { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 }; celebrate(true, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); toast('🎉 ¡Meta de hoy cumplida: ' + h.name + '! +3 ⭐'); } else if (d > 0) cheer();
   }
   function habPts(h, ds, bonus) {
     alStats.hp = alStats.hp || {}; const k = h.id + '@' + ds + (bonus ? '+' : '');
@@ -4347,7 +4399,11 @@
         strip.append(b);
       });
       const doneToday = !!(h.log && h.log[today]); card.classList.toggle('hab-did', doneToday);
-      if (habOff === 0) { const go = el('button', { type: 'button', class: 'hab-go' + (doneToday ? ' on' : ''), text: doneToday ? (en ? '✓ Done today!' : '✓ ¡Hecho hoy!') : (en ? 'Mark today' : 'Marcar hoy') }); go.addEventListener('click', () => tog(today, go)); card.append(go); }
+      if (h.kind === 'count' && habOff === 0) {
+        const n = habCnt(h, today), goal = h.goal || 8, w = el('div', { class: 'hab-cnt' }); w.innerHTML = habVisSvg(h, n) + '<div class="cc"><span class="cn"></span><span class="cu"></span><div class="pm"><button type="button" class="minus" aria-label="Quitar uno">−</button><button type="button" class="plus" aria-label="Sumar uno">+</button></div></div>';
+        w.querySelector('.cn').textContent = n + ' / ' + goal; w.querySelector('.cu').textContent = (h.unit || 'veces') + (n >= goal ? ' · ¡meta cumplida! 🎉' : '');
+        w.querySelector('.minus').onclick = () => habAdd(h, -1); const pl = w.querySelector('.plus'); pl.onclick = () => habAdd(h, 1, pl); card.append(w);
+      } else if (habOff === 0) { const go = el('button', { type: 'button', class: 'hab-go' + (doneToday ? ' on' : ''), text: doneToday ? (en ? '✓ Done today!' : '✓ ¡Hecho hoy!') : (en ? 'Mark today' : 'Marcar hoy') }); go.addEventListener('click', () => tog(today, go)); card.append(go); }
       card.append(strip); box.append(card);
     });
   }
@@ -4356,6 +4412,7 @@
     habEdit = h ? h.id : null; habDelArm = null;
     $('#hHeading').textContent = h ? 'Editar hábito' : 'Nuevo hábito';
     $('#hName').value = h ? h.name : ''; hFreq = h ? h.freq : 'daily'; hTimes = h ? (h.times || 3) : 3; hColorId = h ? (h.color || 'verde') : 'verde'; hIconId = h ? (h.icon || null) : null; hIconTab = null;
+    hKind = h && h.kind === 'count' ? 'count' : 'check'; hVis = h && h.vis || 'water'; $('#hGoal').value = h && h.goal || ''; $('#hUnit').value = h && h.unit || ''; $('#hRem').value = h && h.rem || '';
     $('#hDel').hidden = !h; $('#hDelTxt').textContent = 'Eliminar hábito';
     renderHabForm(); openModal('m-hab', { from: null, focus: '#hName' });
   }
@@ -4365,6 +4422,11 @@
       const b = el('button', { type: 'button', class: 'chip sm', role: 'radio', 'aria-checked': String(hFreq === v) }); b.style.setProperty('--cat', 'var(--accent)'); b.innerHTML = '<span></span>'; b.lastChild.textContent = l;
       b.addEventListener('click', () => { hFreq = v; renderHabForm(); }); fb.append(b);
     });
+    const kb = $('#hKind'); kb.replaceChildren();
+    [['check', '✔ Un toque al día'], ['count', '🔢 Contar (vasos, páginas…)']].forEach(([v, l]) => { const b = el('button', { type: 'button', class: 'chip sm', role: 'radio', 'aria-checked': String(hKind === v) }); b.style.setProperty('--cat', 'var(--accent)'); b.innerHTML = '<span></span>'; b.lastChild.textContent = l; b.addEventListener('click', () => { hKind = v; if (v === 'count' && !$('#hGoal').value) { $('#hGoal').value = 8; if (!$('#hUnit').value) $('#hUnit').value = 'vasos'; } renderHabForm(); }); kb.append(b); });
+    $('#hCountBox').hidden = hKind !== 'count';
+    const vb = $('#hVis'); vb.replaceChildren();
+    Object.keys(HAB_VIS).forEach(k => { const b = el('button', { type: 'button', class: 'chip sm', role: 'radio', 'aria-checked': String(hVis === k) }); b.style.setProperty('--cat', 'var(--accent)'); b.innerHTML = '<span></span>'; b.lastChild.textContent = HAB_VIS[k][0]; b.addEventListener('click', () => { hVis = k; renderHabForm(); }); vb.append(b); });
     $('#hTimesBox').hidden = hFreq !== 'weekly';
     const tb = $('#hTimes'); tb.replaceChildren();
     for (let n = 1; n <= 7; n++) { const b = el('button', { type: 'button', class: 'sw swi', role: 'radio', 'aria-checked': String(hTimes === n), 'aria-label': n + ' por semana', text: String(n) }); b.style.fontWeight = '800'; b.addEventListener('click', () => { hTimes = n; renderHabForm(); }); tb.append(b); }
@@ -4392,8 +4454,11 @@
     const name = $('#hName').value.trim();
     if (!name) { toast('Escribe el nombre del hábito'); $('#hName').focus(); return; }
     let h = habEdit ? habRec.list.find(x => x.id === habEdit) : null;
-    const f = { name: name, freq: hFreq, times: hFreq === 'weekly' ? hTimes : 7, color: hColorId, icon: hIconId };
+    const f = { name: name, freq: hFreq, times: hFreq === 'weekly' ? hTimes : 7, color: hColorId, icon: hIconId, kind: hKind, vis: hVis, goal: Math.max(2, Math.min(50, Math.round(+$('#hGoal').value) || 8)), unit: $('#hUnit').value.trim().slice(0, 14), rem: $('#hRem').value || '' };
+    if (hKind !== 'count') { delete f.vis; delete f.goal; delete f.unit; f.kind = 'check'; }
+    if (!f.rem) delete f.rem;
     if (h) Object.assign(h, f); else { h = Object.assign({ id: uid(), log: {}, created: Date.now() }, f); habRec.list.push(h); }
+    if (!f.rem && h && h.rem) delete h.rem;
     saveHabits(); closeModal(); renderHabits(); toast('Hábito guardado');
   });
   $('#hDel').addEventListener('click', () => {
@@ -4401,6 +4466,7 @@
     if (habDelArm == null) { habDelArm = setTimeout(() => { habDelArm = null; $('#hDelTxt').textContent = 'Eliminar hábito'; }, 3500); $('#hDelTxt').textContent = 'Toca de nuevo para eliminar'; return; }
     clearTimeout(habDelArm); habDelArm = null; habRec.list = habRec.list.filter(x => x.id !== habEdit); saveHabits(); closeModal(); renderHabits(); toast('Hábito eliminado');
   });
+  $('#hRemX').addEventListener('click', () => { $('#hRem').value = ''; });
   $('#hName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#hSave').click(); } });
   I18N.onChange(() => { if (view === 'habits') renderHabits(); });
   $('#habAdd').addEventListener('click', () => openHabModal());
@@ -6481,7 +6547,8 @@
     checkPush().then(() => { if (notifOK() && Notification.permission === 'granted') pushConnect(); renderRem(); });
     if (location.hash === '#vision') setView('vision');
     const qs = new URLSearchParams(location.search), dq = qs.get('d'), nq = qs.get('n'), alq = qs.get('alarm');
-    if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); openAlarm(alq, dq, qs.get('e') === '1'); }
+    if (qs.get('hab') === '1') { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); setView('habits'); }
+    else if (alq && /^[\w-]{1,40}$/.test(alq) && dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); openAlarm(alq, dq, qs.get('e') === '1'); }
     else if (nq && /^[\w-]{1,40}$/.test(nq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} pendClear(); loadWN().then(() => openNoteById(nq)); }
     else if (dq && /^\d{4}-\d{2}-\d{2}$/.test(dq)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
       const aq = qs.get('a'); if (aq && /^[\w-]{1,40}$/.test(aq)) { spotId = aq; spotTimer = setTimeout(() => { spotId = null; if (openDay != null) renderDayActs(); }, 20000); }
