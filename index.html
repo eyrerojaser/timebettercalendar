@@ -447,6 +447,17 @@
   .hd-c { display: grid; place-items: center; width: 100%; max-width: 40px; aspect-ratio: 1; border-radius: 50%; font-size: 13px; font-weight: 800; border: 2px solid color-mix(in srgb, var(--hc) 55%, transparent); color: var(--ink); background: transparent; }
   .hab-d.on .hd-c { background: var(--hc); border-color: var(--hc); color: #fff; }
   .hab-d.today .hd-c { box-shadow: 0 0 0 3px color-mix(in srgb, var(--hc) 30%, transparent); }
+  .hab-today { padding: 12px 16px; margin-bottom: 14px; border-radius: 22px; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1px solid var(--line); }
+  .hab-today.all { background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 30%, var(--surface)), color-mix(in srgb, #ffd54f 35%, var(--surface))); animation: habGlow 2.2s ease-in-out infinite; }
+  @keyframes habGlow { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); } }
+  .ht-top { display: flex; justify-content: space-between; align-items: center; font-size: 17px; } .ht-pts { font-weight: 800; }
+  .ht-bar { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 18%, transparent); margin-top: 8px; overflow: hidden; } .ht-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transition: width .5s cubic-bezier(.3,1.4,.5,1); }
+  .hab-go { width: 100%; height: 46px; margin-bottom: 10px; border: 2px solid var(--hc); border-radius: 99px; background: transparent; color: var(--hc); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform .15s; } .hab-go:active { transform: scale(.96); }
+  .hab-go.on { background: var(--hc); color: #fff; animation: habPop .4s; }
+  @keyframes habPop { 40% { transform: scale(1.06); } }
+  .hab-card.hab-did { background: color-mix(in srgb, var(--hc) 9%, var(--surface)); }
+  .hab-d.today .hd-c { animation: habPulse 2s ease-in-out infinite; } .hab-d.on.today .hd-c { animation: none; }
+  @keyframes habPulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--hc) 24%, transparent); } }
   .hab-empty { text-align: center; padding: 18px 8px; display: grid; gap: 10px; justify-items: center; }
   .wk-view { padding-bottom: 22px; }
   .wk-pri { padding: 10px 14px 12px; background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, #fff), #fff 60%) !important; margin-bottom: 12px; border-radius: 18px; background: #fff; border: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); display: grid; gap: 8px; }
@@ -1557,7 +1568,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 111</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 112</p>
   </div>
 </div>
 
@@ -4281,6 +4292,10 @@
     const r = size / 2 - 5, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
     return '<svg class="ring" viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="color-mix(in srgb,' + color + ' 18%,transparent)" stroke-width="7"/><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="' + (size > 80 ? 20 : 13) + '" fill="currentColor">' + (label == null ? pct + '%' : label) + '</text></svg>';
   }
+  function habPts(h, ds, bonus) {
+    alStats.hp = alStats.hp || {}; const k = h.id + '@' + ds + (bonus ? '+' : '');
+    if (alStats.hp[k]) return; alStats.hp[k] = 1; alStats.pts += bonus ? 10 : 3; alSave();
+  }
   function renderHabits() {
     const days = habWeekDays(habOff), today = todayStr();
     const f = ds => parseDs(ds).toLocaleDateString(I18N.locale(), { day: 'numeric', month: 'short' });
@@ -4294,6 +4309,11 @@
     const sum = el('div', { class: 'hab-sum' });
     sum.innerHTML = ringSvg(avg, 'var(--accent)', 96) + '<div><p class="hab-sum-t">Tu progreso de la semana</p><p class="hint" style="margin:2px 0 0">' + (en ? pcts.filter(p => p >= 100).length + ' of ' + pcts.length + (pcts.length === 1 ? ' habit completed' : ' habits completed') : pcts.filter(p => p >= 100).length + ' de ' + pcts.length + (pcts.length === 1 ? ' hábito cumplido' : ' hábitos cumplidos')) + '</p></div>';
     box.append(sum);
+    { const N = habRec.list.length, n = habRec.list.filter(h => h.log && h.log[today]).length, tb = el('div', { class: 'hab-today' + (n === N ? ' all' : '') });
+      const msg = en ? (n === 0 ? 'Start with a tiny one 💪' : n < N ? 'Great going! ' + (N - n) + ' to go' : '🎉 All of today’s habits! Unstoppable') : (n === 0 ? 'Empieza con uno pequeñito 💪' : n < N ? '¡Vas muy bien! Te faltan ' + (N - n) : '🎉 ¡Todos tus hábitos de hoy! Eres imparable');
+      tb.innerHTML = '<div class="ht-top"><b></b><span class="ht-pts"></span></div><div class="ht-bar"><i></i></div><p class="hint" style="margin:6px 0 0"></p>';
+      tb.querySelector('b').textContent = (en ? 'Today: ' : 'Hoy: ') + n + (en ? ' of ' : ' de ') + N; tb.querySelector('.ht-pts').textContent = '⭐ ' + (alStats ? alStats.pts : 0);
+      tb.querySelector('.ht-bar i').style.width = Math.round(n / N * 100) + '%'; tb.querySelector('p').textContent = msg; box.append(tb); }
     habRec.list.forEach(h => {
       const color = actColorHex(h.color) || 'var(--accent)', pct = habWeekPct(h, days), st = habStreak(h);
       const card = el('div', { class: 'hab-card', 'data-id': h.id }); card.style.setProperty('--hc', color);
@@ -4308,23 +4328,26 @@
       sub.textContent = en ? (h.freq === 'weekly' ? h.times + (h.times === 1 ? ' time a week' : ' times a week') : 'Every day') + (st > 1 ? ' · 🔥 ' + st + (h.freq === 'weekly' ? ' weeks' : ' days') : '')
         : (h.freq === 'weekly' ? h.times + (h.times === 1 ? ' vez por semana' : ' veces por semana') : 'Todos los días') + (st > 1 ? ' · 🔥 ' + st + (h.freq === 'weekly' ? ' semanas' : ' días') : '');
       info.append(nm, sub); info.addEventListener('click', () => openHabModal(h.id)); top.append(info); card.append(top);
+      const tog = (ds, anchor) => {
+          h.log = h.log || {}; const was = !!h.log[ds]; if (was) delete h.log[ds]; else { h.log[ds] = 1; habPts(h, ds, false); } saveHabits();
+          const r = anchor.getBoundingClientRect(), at = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          renderHabits();
+          if (was) return;
+          const en = I18N.lang() === 'en', st = habStreak(h), wk = habWeekPct(h, days) >= 100;
+          if (wk) { habPts(h, ds, true); celebrate(true, at); toast(en ? '🎉 Week complete for "' + h.name + '"! Proud of you 💗' : '🎉 ¡Semana completa de "' + h.name + '"! Qué orgullo 💗'); }
+          else if (h.freq !== 'weekly' && [3, 7, 14, 21, 30, 60, 100].indexOf(st) >= 0) { habPts(h, ds, true); celebrate(true, at); toast(en ? '🔥 ' + st + ' days in a row!' : '🔥 ¡' + st + ' días seguidos!'); }
+          else { celebrate(false, at); cheer(); toast('+3 ⭐'); }
+      };
       const strip = el('div', { class: 'hab-days' });
       days.forEach(ds => {
         const on = !!(h.log && h.log[ds]), d = parseDs(ds);
         const b = el('button', { type: 'button', class: 'hab-d' + (on ? ' on' : '') + (ds === today ? ' today' : ''), 'aria-pressed': String(on), 'aria-label': DOW_FULL[d.getDay()] + ' ' + d.getDate() });
         b.innerHTML = '<span class="hd-w"></span><span class="hd-c">' + (on ? svg('check', 14, 3.4) : d.getDate()) + '</span>'; b.firstChild.textContent = DOW_SHORT[d.getDay()];
-        b.addEventListener('click', () => {
-          h.log = h.log || {}; const was = !!h.log[ds]; if (was) delete h.log[ds]; else h.log[ds] = 1; saveHabits();
-          const r = b.getBoundingClientRect(), at = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-          renderHabits();
-          if (was) return;
-          const en = I18N.lang() === 'en', st = habStreak(h), wk = habWeekPct(h, days) >= 100;
-          if (wk) { celebrate(true, at); toast(en ? '🎉 Week complete for "' + h.name + '"! Proud of you 💗' : '🎉 ¡Semana completa de "' + h.name + '"! Qué orgullo 💗'); }
-          else if (h.freq !== 'weekly' && [3, 7, 14, 21, 30, 60, 100].indexOf(st) >= 0) { celebrate(true, at); toast(en ? '🔥 ' + st + ' days in a row!' : '🔥 ¡' + st + ' días seguidos!'); }
-          else { celebrate(false, at); cheer(); }
-        });
+        b.addEventListener('click', () => tog(ds, b));
         strip.append(b);
       });
+      const doneToday = !!(h.log && h.log[today]); card.classList.toggle('hab-did', doneToday);
+      if (habOff === 0) { const go = el('button', { type: 'button', class: 'hab-go' + (doneToday ? ' on' : ''), text: doneToday ? (en ? '✓ Done today!' : '✓ ¡Hecho hoy!') : (en ? 'Mark today' : 'Marcar hoy') }); go.addEventListener('click', () => tog(today, go)); card.append(go); }
       card.append(strip); box.append(card);
     });
   }
