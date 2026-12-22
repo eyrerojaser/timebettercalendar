@@ -684,6 +684,7 @@
   .stk svg { display: block; width: 100%; height: auto; overflow: visible; }
   .stk-edit .stk-layer { overflow: visible; }
   .stk-edit .stk { pointer-events: auto; cursor: grab; }
+  .wnp-zone.stk-edit .wnp-grid.free .wnb { overflow: visible; }
   .stk-edit .stk::before { content: ''; position: absolute; inset: -12px; }   /* zona de toque más grande para stickers muy pequeños */
   .stk-edit .stk:active { cursor: grabbing; }
   .stk.sel { outline: 2px dashed var(--accent); outline-offset: 4px; border-radius: 6px; z-index: 2; }
@@ -1578,7 +1579,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 115</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 116</p>
   </div>
 </div>
 
@@ -5173,28 +5174,41 @@
   }
   function stkRender(ctx) {
     ctx = ctx || stk.ctx; if (!ctx) return;
-    ctx.layer.replaceChildren();
+    ctx.layer.replaceChildren(); ctx.zone.querySelectorAll('.wnb .stk').forEach(x => x.remove());
     ctx.get().forEach(st => {
       const n = stkNode(st, true); if (!n) return;
+      const host = st.b != null ? ctx.zone.querySelector('.wnb[data-i="' + st.b + '"]') : ctx.layer; if (!host) return;
       if (stk.sel === st.id && stk.ctx && stk.ctx.layer === ctx.layer) { n.classList.add('sel'); const h = el('span', { class: 'stk-h', 'aria-label': 'Cambiar tamaño' }); n.append(h); bindResize(h, n, st, ctx); const rh = el('span', { class: 'stk-rot', 'aria-label': 'Girar', text: '⟳' }); n.append(rh); bindRotate(rh, n, st, ctx); const dx = el('span', { class: 'stk-del', 'aria-label': 'Quitar sticker', role: 'button', text: '✕' }); n.append(dx); dx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const arr = ctx.arr(), i = arr.indexOf(st); if (i >= 0) arr.splice(i, 1); stk.sel = null; ctx.commit(); stkRender(ctx); stkBar(); }); }
       bindDrag(n, st, ctx);
-      ctx.layer.append(n);
+      host.append(n);
     });
   }
   function bindDrag(n, st, ctx) {
     n.addEventListener('pointerdown', e => {
       if (!ctx.zone.classList.contains('stk-edit') || e.target.classList.contains('stk-h') || e.target.classList.contains('stk-rot') || e.target.classList.contains('stk-del')) return;
       e.preventDefault(); e.stopPropagation();
-      if (stk.sel !== st.id) { stk.sel = st.id; stkRender(ctx); stkBar(); const nn = ctx.layer.querySelector('.stk[data-id="' + st.id + '"]'); if (nn) { startDrag(nn, e); } return; }
+      if (stk.sel !== st.id) { stk.sel = st.id; stkRender(ctx); stkBar(); const nn = ctx.zone.querySelector('.stk[data-id="' + st.id + '"]'); if (nn) { startDrag(nn, e); } return; }
       startDrag(n, e);
       function startDrag(node, ev) {
-        const rect = ctx.layer.getBoundingClientRect(), sx = ev.clientX, sy = ev.clientY, ox = st.x, oy = st.y; let moved = false;
+        const rect = node.parentNode.getBoundingClientRect(), sx = ev.clientX, sy = ev.clientY, ox = st.x, oy = st.y; let moved = false;
         try { node.setPointerCapture(ev.pointerId); } catch (x) {}
         const mv = m => { moved = true; st.x = Math.max(2, Math.min(98, ox + (m.clientX - sx) / rect.width * 100)); st.y = Math.max(2, Math.min(98, oy + (m.clientY - sy) / rect.height * 100)); node.style.left = st.x + '%'; node.style.top = st.y + '%'; };
-        const up = () => { node.removeEventListener('pointermove', mv); node.removeEventListener('pointerup', up); node.removeEventListener('pointercancel', up); if (moved) ctx.commit(); };
+        const up = () => { node.removeEventListener('pointermove', mv); node.removeEventListener('pointerup', up); node.removeEventListener('pointercancel', up); if (moved) { if (!stkSnap(ctx, st, node)) ctx.commit(); } };
         node.addEventListener('pointermove', mv); node.addEventListener('pointerup', up); node.addEventListener('pointercancel', up);
       }
     });
+  }
+  /* En la Hoja de la semana: un sticker soltado sobre un cuadro se queda dentro de ese cuadro y lo sigue cuando se mueve o se hace más grande. */
+  function stkSnap(ctx, st, node) {
+    if (!ctx.zone || ctx.zone.id !== 'wpZone') return false;
+    const nr = node.getBoundingClientRect(), cx = nr.left + nr.width / 2, cy = nr.top + nr.height / 2, old = node.parentNode.getBoundingClientRect();
+    let to = null, idx = null;
+    ctx.zone.querySelectorAll('.wnb').forEach(b => { const r = b.getBoundingClientRect(); if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) { to = r; idx = +b.dataset.i; } });
+    if (to == null) { to = ctx.layer.getBoundingClientRect(); idx = null; }
+    if ((st.b == null ? null : st.b) === idx) return false;
+    st.x = Math.max(2, Math.min(98, (cx - to.left) / to.width * 100)); st.y = Math.max(2, Math.min(98, (cy - to.top) / to.height * 100)); st.w = Math.max(1.5, Math.min(90, st.w * old.width / to.width));
+    if (idx == null) delete st.b; else st.b = idx;
+    ctx.commit(); stkRender(ctx); return true;
   }
   function bindResize(h, n, st, ctx) {
     h.addEventListener('pointerdown', e => {
@@ -5271,7 +5285,7 @@
     const tabs = el('div', { class: 'stk-tabs', role: 'tablist' });
     order.forEach(g => { const b = el('button', { type: 'button', class: 'stk-tab' + (g.id === stk.tab ? ' on' : ''), role: 'tab', 'aria-selected': String(g.id === stk.tab), text: (packOpen(g.id) ? '' : '🔒 ') + g.n[stkLang()] }); b.dataset.noi18n = '1'; b.addEventListener('click', () => { stk.tab = g.id; stkBuildTray(); }); tabs.append(b); });
     const grid = el('div', { class: 'stk-grid' });
-    const place = (k, g) => { const st = { id: uid(), k: k, x: 50 + (Math.random() * 16 - 8), y: 38 + (Math.random() * 16 - 8), w: STK_W[g] || 22, r: 0 }; ctx.arr().push(st); stk.sel = st.id; ctx.commit(); stkRender(); stkBar(); };
+    const place = (k, g) => { const st = { id: uid(), k: k, x: 50 + (Math.random() * 16 - 8), y: 38 + (Math.random() * 16 - 8), w: STK_W[g] || 22, r: 0 }; ctx.arr().push(st); stk.sel = st.id; ctx.commit(); stkRender(); stkBar(); { const nn = ctx.zone.querySelector('.stk[data-id="' + st.id + '"]'); if (nn) stkSnap(ctx, st, nn); } };
     if (!packOpen(stk.tab)) { const lk = el('div', { class: 'stk-lock' }); lk.append(el('p', { text: '🔒 Pack ' + packName(stk.tab) + ' · se desbloquea con puntos (tienes ' + alStats.pts + ' ⭐)' })); const lb = el('button', { type: 'button', text: 'Desbloquear por ' + packCost(stk.tab) + ' ⭐' }); lb.addEventListener('click', () => { if (packBuy(stk.tab)) stkBuildTray(); else openPrizes(); }); lk.append(lb); grid.append(lk); }
     else Object.keys(STK).filter(k => STK[k].g === stk.tab && (stk.tab !== 'palabras' || k.endsWith(stkLang() ? '-en' : '-es'))).forEach(k => {
       const b = el('button', { type: 'button', class: 'stk-pick', 'aria-label': stkName(k) }); b.innerHTML = STK[k].svg;
