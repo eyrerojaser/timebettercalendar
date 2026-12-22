@@ -362,6 +362,8 @@
   .pr-it .pr-c { margin-left: auto; font-size: 13px; color: var(--ink-soft); white-space: nowrap; } .stk-lock { padding: 18px 10px; text-align: center; } .stk-lock button { margin-top: 10px; border: 0; border-radius: 99px; background: var(--accent); color: var(--on-accent); padding: 12px 18px; font: inherit; cursor: pointer; }
   .scrim { position: fixed; inset: 0; z-index: 50; display: none; align-items: flex-end; justify-content: center; padding-top: env(safe-area-inset-top, 0px); background: var(--scrim); }
   .scrim.open { display: flex; }
+  .al-test { display: block; width: 100%; margin: 6px 0 10px; padding: 10px 12px; border-radius: 14px; border: 1.5px dashed var(--accent); background: transparent; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+  .al-test small { font-weight: 500; opacity: .8; }
   .sheet { width: 100%; max-width: 560px; max-height: 94%; overflow-y: auto; outline: none; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: var(--surface); animation: up .26s ease; box-shadow: 0 18px 50px rgba(50, 30, 24, .28), 0 2px 8px rgba(50, 30, 24, .12); }
   @keyframes up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
   @media (min-width: 700px) { .scrim { align-items: center; padding: 24px; } .sheet { max-height: 100%; border-radius: 28px; padding-bottom: 22px; } }
@@ -1690,7 +1692,7 @@
     <div class="catpick" id="aRemind" role="radiogroup" aria-label="Recordatorio"></div>
     <p class="hint" id="aRemHint"></p>
     <label class="priv-row alarm-row" id="aAlBox"><input type="checkbox" id="aAlOn"><span>🚨 Alarma con premio <small>(suena a la hora de la actividad hasta que la hagas; el premio es opcional)</small></span></label>
-    <div id="aAlPrizeBox" hidden><label class="lbl" for="aAlPrize">Mi premio al terminar (opcional)</label><input class="field" id="aAlPrize" type="text" maxlength="60" placeholder="Lo que tú quieras darte"><div class="alprz" id="aAlIdeas"></div>
+    <div id="aAlPrizeBox" hidden><button type="button" class="al-test" id="aAlTest">▶ Probar la alarma ahora <small>(suena en 10 segundos)</small></button><label class="lbl" for="aAlPrize">Mi premio al terminar (opcional)</label><input class="field" id="aAlPrize" type="text" maxlength="60" placeholder="Lo que tú quieras darte"><div class="alprz" id="aAlIdeas"></div>
     <label class="lbl" for="aStepIn">🧩 Dividir en pasos pequeños (opcional)</label><div class="sh-add"><input class="field" id="aStepIn" type="text" maxlength="60" placeholder="Ej. Buscar el número"><button type="button" id="aStepAdd">+ Paso</button></div><div id="aStepList" class="pr-list" style="max-height:none"></div></div>
     <details class="adorn" id="aAdorn"><summary><span>🎨 Color y adornos</span><span class="tp-caret" aria-hidden="true">▾</span></summary>
       <details class="adsub" open><summary>Color</summary>
@@ -3661,6 +3663,22 @@
     saveActs(); renderCalendar(); closeModal(); toast('Actividad eliminada');
   });
   $('#aTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#aSave').click(); } });
+  // ▶ Probar la alarma: guarda la actividad y la hace sonar en 10 segundos (para conocerla o grabarla en un video)
+  $('#aAlTest').addEventListener('click', () => {
+    if (!$('#aTitle').value.trim()) { toast('Escribe primero qué vas a hacer'); $('#aTitle').focus(); return; }
+    $('#aAlOn').checked = true;
+    if (!$('#aDate').value) $('#aDate').value = todayStr();
+    if (!$('#aTime').value) { const d = new Date(); $('#aTime').value = pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+    const before = new Set(actsRec.list.map(x => x.id)), editId = actEdit;
+    $('#aSave').click();
+    let tries = 0;
+    const find = setInterval(() => {
+      const a = editId ? actsRec.list.find(x => x.id === editId) : actsRec.list.find(x => !before.has(x.id));
+      if (!a && ++tries < 40) return; clearInterval(find); if (!a) return;
+      let n = 10; toast('🚨 Tu alarma suena en 10 segundos…');
+      const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); openAlarm(a.id, a.date); } else if (n <= 3) toast('🚨 ' + n + '…'); }, 1000);
+    }, 150);
+  });
 
   /* ================= Recordatorios (avisos) ================= */
   const notifOK = () => 'Notification' in window && 'serviceWorker' in navigator;
