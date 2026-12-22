@@ -235,6 +235,13 @@
   .goals-sec .gtext > * { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .goals-sec .gnum { position: absolute; z-index: 3; top: 10px; left: 10px; width: 32px; height: 32px; font-size: 16px; box-shadow: 0 0 0 3px var(--surface), 0 3px 8px rgba(0,0,0,.2); }
   .goals-sec .gcard.done .gtext { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  @media (min-width: 900px) {
+    .goals-sec .goals-row { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+    .goals-sec .gcard { aspect-ratio: 4 / 3; height: auto; padding-left: 0; }
+    .goals-sec .gtext { font-size: 22px; padding: 10px 16px 12px; }
+    .goals-sec .gphoto.empty svg { width: 40px; height: 40px; }
+    .goals-sec .gcard.add { aspect-ratio: auto; min-height: 84px; }
+  }
   .goals-sec .gcard.add { order: 9; aspect-ratio: auto; min-height: 120px; grid-column: 1 / -1; justify-content: center; align-items: center; gap: 8px; box-shadow: none; font-size: 16px; }
   .goals-sec .gcard.add svg { width: 34px; height: 34px; }
   .gprog { display: flex; align-items: center; gap: 12px; margin: 0 2px 16px; }
@@ -1581,7 +1588,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 116</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 119</p>
   </div>
 </div>
 
