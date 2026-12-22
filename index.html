@@ -463,6 +463,10 @@
   .hab-cnt .cc { display: grid; gap: 8px; justify-items: center; } .hab-cnt .cn { font-size: 24px; font-weight: 800; color: var(--hc); } .hab-cnt .cu { font-size: 13px; color: var(--ink-soft); margin-top: -6px; }
   .hab-cnt .pm { display: flex; gap: 10px; } .hab-cnt .pm button { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--hc); background: transparent; color: var(--hc); font: inherit; font-size: 26px; font-weight: 800; cursor: pointer; line-height: 1; } .hab-cnt .pm button.plus { background: var(--hc); color: #fff; } .hab-cnt .pm button:active { transform: scale(.92); }
   .hab-cnt .lv { transition: transform .7s cubic-bezier(.3,1.3,.5,1); } .hab-cnt .wv { animation: habWave 2.4s linear infinite; } @keyframes habWave { to { transform: translateX(-40px); } }
+  .hab-cnt svg.vis { width: 92px; height: 160px; margin: 0; }
+  .hab-cnt .lv { transition: transform 1.3s cubic-bezier(.4,.1,.3,1) !important; }
+  .hab-cnt .stream { animation: habStream 1.4s ease-in-out forwards; transform-origin: 46px -46px; } @keyframes habStream { 0% { transform: scaleY(0); } 12% { transform: scaleY(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+  .hab-cnt .spl { animation: habSpl .7s ease-out infinite; transform-origin: center; transform-box: fill-box; } .hab-cnt .spl.s2 { animation-delay: .35s; } @keyframes habSpl { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
   .hab-drop { position: fixed; width: 10px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: var(--hc, #3aa0ff); z-index: 90; pointer-events: none; animation: habDrop .55s ease-in forwards; } @keyframes habDrop { to { transform: translateY(70px); opacity: 0; } }
   .hab-empty { text-align: center; padding: 18px 8px; display: grid; gap: 10px; justify-items: center; }
   .wk-view { padding-bottom: 22px; }
@@ -1574,7 +1578,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 114</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 115</p>
   </div>
 </div>
 
@@ -4337,21 +4341,26 @@
   }
   const HAB_VIS = { water: ['💧 Vaso de agua', 'M18 8 L24 100 Q25 106 31 106 L61 106 Q67 106 68 100 L74 8 Z'], heart: ['💗 Corazón', 'M46 100 C10 74 6 46 22 30 C34 18 46 26 46 36 C46 26 58 18 70 30 C86 46 82 74 46 100 Z'], star: ['⭐ Estrella', 'M46 6 L58 38 L92 40 L66 62 L75 96 L46 77 L17 96 L26 62 L0 40 L34 38 Z'] };
   const habCnt = (h, ds) => (h.cnt && h.cnt[ds]) || 0;
+  let habFrom = null, habTok = 0;
   function habVisSvg(h, n) {
+    const pour = habFrom && habFrom.id === h.id; if (pour) n = habFrom.n;
     const v = HAB_VIS[h.vis] || HAB_VIS.water, goal = h.goal || 8, lvl = Math.min(1, n / goal), y = 110 - lvl * 108, id = 'hv' + h.id;
+    const ty = 110 - Math.min(1, ((h.cnt && h.cnt[todayStr()]) || 0) / goal) * 108;
+    const st = pour ? '<g class="pour"><path class="stream" d="M40 -46 C41 -20 40 ' + (ty - 8) + ' 40.5 ' + (ty + 2) + ' L51.5 ' + (ty + 2) + ' C52 ' + (ty - 8) + ' 51 -20 52 -46 Z" fill="var(--hc)" fill-opacity=".8"/><ellipse class="spl" cx="46" cy="' + (ty + 1) + '" rx="12" ry="3" fill="none" stroke="var(--hc)" stroke-width="2"/><ellipse class="spl s2" cx="46" cy="' + (ty + 1) + '" rx="12" ry="3" fill="none" stroke="var(--hc)" stroke-width="2"/></g>' : '';
     const wave = '<path class="wv" d="M-40 0 Q-30 -6 -20 0 T0 0 T20 0 T40 0 T60 0 T80 0 T100 0 T120 0 V120 H-40 Z" fill="var(--hc)" fill-opacity=".85"/>';
-    return '<svg class="vis" viewBox="0 0 92 110" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="' + v[1] + '"/></clipPath></defs><path d="' + v[1] + '" fill="color-mix(in srgb,var(--hc) 12%,transparent)" stroke="var(--hc)" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#' + id + ')"><g class="lv" style="transform:translateY(' + y + 'px)">' + wave + '</g></g></svg>';
+    return '<svg class="vis' + (pour ? ' pouring' : '') + '" viewBox="0 -50 92 160" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="' + v[1] + '"/></clipPath></defs><path d="' + v[1] + '" fill="color-mix(in srgb,var(--hc) 12%,transparent)" stroke="var(--hc)" stroke-width="3" stroke-linejoin="round"/><g clip-path="url(#' + id + ')"><g class="lv" style="transform:translateY(' + y + 'px)">' + wave + '</g></g>' + st + '</svg>';
   }
   function habAdd(h, d, anchor) {
     const goal = h.goal || 8; h.cnt = h.cnt || {}; const today = todayStr(), was = h.cnt[today] || 0, n = Math.max(0, Math.min(goal * 3, was + d)); if (n === was) return;
     h.cnt[today] = n; h.log = h.log || {};
     if (n >= goal) h.log[today] = 1; else delete h.log[today];
-    if (d > 0 && anchor) { const r = anchor.getBoundingClientRect(), x = el('i', { class: 'hab-drop' }); x.style.left = (r.left + r.width / 2 - 20) + 'px'; x.style.top = (r.top - 70) + 'px'; x.style.setProperty('--hc', actColorHex(h.color) || '#3aa0ff'); document.body.append(x); setTimeout(() => x.remove(), 700); }
+    habFrom = d > 0 ? { id: h.id, n: was } : null;
     const reached = n >= goal && was < goal;
     if (reached) { habPts(h, today, false); }
     else if (d > 0) { alStats.hp = alStats.hp || {}; const k = h.id + '#' + today + '#' + n; if (!alStats.hp[k]) { alStats.hp[k] = 1; alStats.pts += 1; alSave(); } }
     const r2 = anchor ? anchor.getBoundingClientRect() : null;
     saveHabits(); renderHabits();
+    if (habFrom) { const hid = h.id, tgt = 110 - Math.min(1, n / goal) * 108; habFrom = null; const tok = habTok = Date.now() + Math.random(); requestAnimationFrame(() => requestAnimationFrame(() => { const g = document.querySelector('.hab-card[data-id="' + hid + '"] .lv'); if (g) g.style.transform = 'translateY(' + tgt + 'px)'; })); setTimeout(() => { if (tok !== habTok) return; const sv = document.querySelector('.hab-card[data-id="' + hid + '"] svg.vis'); if (sv) sv.classList.remove('pouring'); const pg = sv && sv.querySelector('.pour'); if (pg) pg.remove(); }, 1400); }
     if (reached) { const r = r2 || { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 }; celebrate(true, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); toast('🎉 ¡Meta de hoy cumplida: ' + h.name + '! +3 ⭐'); } else if (d > 0) cheer();
   }
   function habPts(h, ds, bonus) {
