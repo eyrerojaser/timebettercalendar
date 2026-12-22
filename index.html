@@ -1574,7 +1574,7 @@
     </div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 113</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 114</p>
   </div>
 </div>
 
@@ -1596,8 +1596,8 @@
       <div class="sh-add"><input class="field" id="hGoal" type="number" min="2" max="50" placeholder="Meta al día (ej. 8)"><input class="field" id="hUnit" type="text" maxlength="14" placeholder="vasos"></div>
       <p class="lbl">Dibujo animado</p><div class="catpick" id="hVis" role="radiogroup" aria-label="Dibujo"></div>
     </div>
-    <label class="lbl" for="hRem">⏰ Recordármelo a las (opcional)</label>
-    <div class="sh-add"><input class="field" id="hRem" type="time"><button type="button" id="hRemX">Quitar</button></div>
+    <label class="priv-row" id="hRemRow"><input type="checkbox" id="hRemOn"><span>⏰ Recordármelo cada día</span></label>
+    <div id="hRemBox" hidden><input id="hRem" type="hidden" value=""><button class="field tp-btn" id="hRemBtn" type="button" aria-haspopup="true"><span id="hRemTxt">Elegir hora</span><span class="tp-caret" aria-hidden="true">▾</span></button></div>
     <p class="lbl">Color</p>
     <div class="acolors" id="hColor" role="radiogroup" aria-label="Color del hábito"></div>
     <p class="lbl">Adorno</p>
@@ -3447,18 +3447,25 @@
   }
   /* ---- Selector de hora propio. #aTime (oculto) guarda "HH:MM" en 24 h, igual que antes. ---- */
   const tpFmt = v => { if (!v) return ''; const q = v.split(':').map(Number), h = q[0] % 12 || 12; return h + ':' + pad2(q[1]) + ' ' + (q[0] >= 12 ? 'PM' : 'AM'); };
-  function tpParse() { const v = $('#aTime').value; if (!v) return null; const q = v.split(':').map(Number); return { h: q[0], m: q[1] }; }
+  function tpParse() { const v = $(tpT.inp).value; if (!v) return null; const q = v.split(':').map(Number); return { h: q[0], m: q[1] }; }
   function tpSet(v) {
-    $('#aTime').value = v || '';
-    const t = $('#aTimeTxt'), b = $('#aTimeBtn');
-    t.textContent = v ? tpFmt(v) : 'Sin hora'; b.classList.toggle('empty', !v);
+    $(tpT.inp).value = v || '';
+    const t = $(tpT.txt), b = $(tpT.btn);
+    t.textContent = v ? tpFmt(v) : tpT.empty; b.classList.toggle('empty', !v);
     tpRender();
   }
   function tpCommit(h24, m) {
-    $('#aTime').value = pad2(h24) + ':' + pad2(m); tpSet($('#aTime').value);
-    $('#aTime').dispatchEvent(new Event('input', { bubbles: true })); $('#aTime').dispatchEvent(new Event('change', { bubbles: true }));
+    $(tpT.inp).value = pad2(h24) + ':' + pad2(m); tpSet($(tpT.inp).value);
+    $(tpT.inp).dispatchEvent(new Event('input', { bubbles: true })); $(tpT.inp).dispatchEvent(new Event('change', { bubbles: true }));
   }
   let tpMode = 'h', tpDrag = false;
+  const tpAct = { inp: '#aTime', txt: '#aTimeTxt', btn: '#aTimeBtn', empty: 'Sin hora' }, tpHab = { inp: '#hRem', txt: '#hRemTxt', btn: '#hRemBtn', empty: 'Elegir hora' };
+  let tpT = tpAct; const tpHome = { parent: $('#aTimePanel').parentNode, next: $('#aTimePanel').nextSibling };
+  function tpUse(which) {
+    const pn = $('#aTimePanel'); pn.hidden = true; tpT = which === 'hab' ? tpHab : tpAct;
+    if (which === 'hab') $('#hRemBox').append(pn); else tpHome.parent.insertBefore(pn, tpHome.next && tpHome.next.parentNode === tpHome.parent ? tpHome.next : null);
+    $('#tpClear').textContent = which === 'hab' ? 'Sin aviso' : 'Sin hora';
+  }
   function tpRender() {
     const cur = tpParse(), pm = cur ? cur.h >= 12 : false, h12 = cur ? (cur.h % 12 || 12) : 0;
     $('#tpHb').textContent = cur ? String(h12) : '--'; $('#tpMb').textContent = cur ? pad2(cur.m) : '--';
@@ -3473,7 +3480,7 @@
       const n = el('span', { class: 'tpc-num' + (on ? ' on' : ''), text: tpMode === 'h' ? String(v) : pad2(v) });
       n.style.left = (50 + 38 * Math.sin(a)) + '%'; n.style.top = (50 - 38 * Math.cos(a)) + '%'; f.append(n);
     }
-    f.setAttribute('aria-valuetext', cur ? tpFmt($('#aTime').value) : 'Sin hora');
+    f.setAttribute('aria-valuetext', cur ? tpFmt($(tpT.inp).value) : 'Sin hora');
   }
   function tpPoint(e) {
     const r = $('#tpFace').getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
@@ -3490,10 +3497,12 @@
     tpCommit(h, m);
   }
   function tpOpen(open) {
-    const p = $('#aTimePanel'); p.hidden = !open; $('#aTimeBtn').setAttribute('aria-expanded', String(open));
+    const p = $('#aTimePanel'); p.hidden = !open; $(tpT.btn).setAttribute('aria-expanded', String(open));
     if (open) { tpMode = 'h'; tpRender(); setTimeout(() => p.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 30); }
   }
-  $('#aTimeBtn').addEventListener('click', () => tpOpen($('#aTimePanel').hidden));
+  $('#aTimeBtn').addEventListener('click', () => { if (tpT !== tpAct) tpUse('act'); tpOpen($('#aTimePanel').hidden); });
+  $('#hRemBtn').addEventListener('click', () => { if (tpT !== tpHab) tpUse('hab'); tpOpen($('#aTimePanel').hidden); });
+  $('#hRemOn').addEventListener('change', () => { tpUse('hab'); const on = $('#hRemOn').checked; $('#hRemBox').hidden = !on; if (on) { if (!$('#hRem').value) tpCommit(9, 0); tpOpen(true); } else { tpSet(''); } });
   { const f = $('#tpFace');
     f.addEventListener('pointerdown', e => { e.preventDefault(); tpDrag = true; try { f.setPointerCapture(e.pointerId); } catch (x) {} tpPoint(e); });
     f.addEventListener('pointermove', e => { if (tpDrag) tpPoint(e); });
@@ -3506,7 +3515,7 @@
     $('#tpHb').addEventListener('click', () => { tpMode = 'h'; tpRender(); });
     $('#tpMb').addEventListener('click', () => { tpMode = 'm'; tpRender(); }); }
   $('#tpAP').addEventListener('click', e => { const b = e.target.closest('button'); if (b) tpApply('ap', b.dataset.ap); });
-  $('#tpClear').addEventListener('click', () => { tpSet(''); $('#aTime').dispatchEvent(new Event('input', { bubbles: true })); tpOpen(false); });
+  $('#tpClear').addEventListener('click', () => { tpSet(''); $(tpT.inp).dispatchEvent(new Event('input', { bubbles: true })); tpOpen(false); if (tpT === tpHab) { $('#hRemOn').checked = false; $('#hRemBox').hidden = true; } });
   $('#tpOk').addEventListener('click', () => tpOpen(false));
 
   $('#aTime').addEventListener('input', () => { renderRemindPick(); renderDurRep(); });
@@ -3596,6 +3605,7 @@
     box.append(upb);
   }
   function openActModal(o) {
+    tpUse('act');
     const a = o.id ? actsRec.list.find(x => x.id === o.id) : null;
     actEdit = a ? a.id : null; actReturnDay = o.fromDay == null ? null : o.fromDay; actDelArm = null;
     $('#aHeading').textContent = a ? 'Editar actividad' : 'Nueva actividad';
@@ -4412,7 +4422,7 @@
     habEdit = h ? h.id : null; habDelArm = null;
     $('#hHeading').textContent = h ? 'Editar hábito' : 'Nuevo hábito';
     $('#hName').value = h ? h.name : ''; hFreq = h ? h.freq : 'daily'; hTimes = h ? (h.times || 3) : 3; hColorId = h ? (h.color || 'verde') : 'verde'; hIconId = h ? (h.icon || null) : null; hIconTab = null;
-    hKind = h && h.kind === 'count' ? 'count' : 'check'; hVis = h && h.vis || 'water'; $('#hGoal').value = h && h.goal || ''; $('#hUnit').value = h && h.unit || ''; $('#hRem').value = h && h.rem || '';
+    hKind = h && h.kind === 'count' ? 'count' : 'check'; hVis = h && h.vis || 'water'; $('#hGoal').value = h && h.goal || ''; $('#hUnit').value = h && h.unit || ''; tpUse('hab'); tpSet(h && h.rem || ''); $('#hRemOn').checked = !!(h && h.rem); $('#hRemBox').hidden = !(h && h.rem);
     $('#hDel').hidden = !h; $('#hDelTxt').textContent = 'Eliminar hábito';
     renderHabForm(); openModal('m-hab', { from: null, focus: '#hName' });
   }
@@ -4454,19 +4464,18 @@
     const name = $('#hName').value.trim();
     if (!name) { toast('Escribe el nombre del hábito'); $('#hName').focus(); return; }
     let h = habEdit ? habRec.list.find(x => x.id === habEdit) : null;
-    const f = { name: name, freq: hFreq, times: hFreq === 'weekly' ? hTimes : 7, color: hColorId, icon: hIconId, kind: hKind, vis: hVis, goal: Math.max(2, Math.min(50, Math.round(+$('#hGoal').value) || 8)), unit: $('#hUnit').value.trim().slice(0, 14), rem: $('#hRem').value || '' };
+    const f = { name: name, freq: hFreq, times: hFreq === 'weekly' ? hTimes : 7, color: hColorId, icon: hIconId, kind: hKind, vis: hVis, goal: Math.max(2, Math.min(50, Math.round(+$('#hGoal').value) || 8)), unit: $('#hUnit').value.trim().slice(0, 14), rem: $('#hRemOn').checked ? ($('#hRem').value || '') : '' };
     if (hKind !== 'count') { delete f.vis; delete f.goal; delete f.unit; f.kind = 'check'; }
     if (!f.rem) delete f.rem;
     if (h) Object.assign(h, f); else { h = Object.assign({ id: uid(), log: {}, created: Date.now() }, f); habRec.list.push(h); }
     if (!f.rem && h && h.rem) delete h.rem;
-    saveHabits(); closeModal(); renderHabits(); toast('Hábito guardado');
+    saveHabits(); closeModal(); renderHabits(); toast('Hábito guardado'); if (f.rem && notifOK() && Notification.permission !== 'granted') enableReminders();
   });
   $('#hDel').addEventListener('click', () => {
     if (!habEdit) return;
     if (habDelArm == null) { habDelArm = setTimeout(() => { habDelArm = null; $('#hDelTxt').textContent = 'Eliminar hábito'; }, 3500); $('#hDelTxt').textContent = 'Toca de nuevo para eliminar'; return; }
     clearTimeout(habDelArm); habDelArm = null; habRec.list = habRec.list.filter(x => x.id !== habEdit); saveHabits(); closeModal(); renderHabits(); toast('Hábito eliminado');
   });
-  $('#hRemX').addEventListener('click', () => { $('#hRem').value = ''; });
   $('#hName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#hSave').click(); } });
   I18N.onChange(() => { if (view === 'habits') renderHabits(); });
   $('#habAdd').addEventListener('click', () => openHabModal());
