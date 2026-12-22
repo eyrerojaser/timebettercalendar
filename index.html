@@ -854,6 +854,15 @@
   .fwin-bar button { all: unset; cursor: pointer; width: 40px; height: 40px; touch-action: none; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; background: color-mix(in srgb, currentColor 10%, transparent); }
   .fwin-body { position: relative; z-index: 0; isolation: isolate; flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 10px; }
   .fwin-body > * { margin-top: 0 !important; max-width: 100% !important; width: auto; }
+  .fwin-body { container-type: inline-size; container-name: fwb; }
+  .fwin .goals-sec .goals-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fwin .goals-sec .gcard { aspect-ratio: 5 / 4; }
+  .fwin .goals-sec .gtext { font-size: 19px; padding: 8px 12px 10px; }
+  .fwin .goals-sec .gphoto.empty svg { width: 30px; height: 30px; }
+  .fwin .goals-sec .gnum { width: 26px; height: 26px; font-size: 13px; top: 8px; left: 8px; }
+  .fwin .goals-sec .dream { font-size: 20px; }
+  .fwin .goals-sec .gcard.add { aspect-ratio: auto; min-height: 64px; }
+  @container fwb (min-width: 760px) { .fwin .goals-sec .goals-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .fwin-rz { position: absolute; right: 0; bottom: 0; width: 48px; height: 48px; cursor: nwse-resize; touch-action: none; display: flex; align-items: flex-end; justify-content: flex-end; padding: 4px 7px; font-size: 16px; opacity: .6; user-select: none; }
   .priv-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; padding: 10px 12px; border-radius: 14px; background: var(--soft); font-size: 14px; cursor: pointer; }
   .priv-row input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
@@ -1586,9 +1595,11 @@
       <a class="done-btn solid" id="affLink" href="afiliados.html" target="_blank" rel="noopener" style="text-decoration:none;margin-top:10px">Quiero mi enlace de afiliada</a>
     </div>
     </div>
+    <label class="lbl" for="sVeil">☀️ Claridad detrás de las ventanitas</label>
+    <div class="sh-add"><span>Más claro</span><input id="sVeil" type="range" min="0" max="100" step="5" value="100" style="flex:1"><span>Normal</span></div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 119</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 121</p>
   </div>
 </div>
 
@@ -3751,6 +3762,12 @@
   const renderStepList = () => { const l = $('#aStepList'); l.innerHTML = ''; alSteps.forEach((t, i) => { const d = document.createElement('div'); d.className = 'pr-it'; d.innerHTML = '<span>☐</span><b></b><button type="button">✕</button>'; d.querySelector('b').textContent = t; d.querySelector('button').onclick = () => { alSteps.splice(i, 1); renderStepList(); }; l.append(d); }); };
   const addStep = () => { const v = $('#aStepIn').value.trim(); if (!v) return; if (alSteps.length >= 8) { toast('Máximo 8 pasos'); return; } alSteps.push(v.slice(0, 60)); $('#aStepIn').value = ''; renderStepList(); };
   $('#aStepAdd').addEventListener('click', addStep); $('#aStepIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } });
+  (function () {
+    const v = $('#sVeil'), ap = n => { const r = document.documentElement.style; if (n >= 100) r.removeProperty('--scrim'); else r.setProperty('--scrim', 'rgba(255,255,255,' + (0.0 + (1 - n / 100) * 0.0) + ')'); document.documentElement.style.setProperty('--veil-k', String(n / 100)); };
+    let n = 100; try { const x = localStorage.getItem('time.veil'); if (x !== null) n = Math.max(0, Math.min(100, +x)); } catch (e) {}
+    v.value = n; const set = k => { const r = document.documentElement.style; if (k >= 100) r.removeProperty('--scrim'); else r.setProperty('--scrim', 'rgba(50,30,24,' + (0.16 * k / 100).toFixed(3) + ')'); };
+    set(n); v.addEventListener('input', () => { set(+v.value); try { localStorage.setItem('time.veil', v.value); } catch (e) {} });
+  })();
   const alOcc = (id, ds) => { const b = actsRec.list.find(x => x.id === id); return b ? (b.rep ? (occursOn(b, ds) ? occOf(b, ds) : null) : (b.date === ds ? b : null)) : null; };
   function alarmTick(now) {
     let ch = false;
