@@ -255,11 +255,11 @@
   .wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 16px 0 8px; padding: 9px 4px; border-radius: 99px; background: var(--soft); text-align: center; font-size: clamp(10px, 2.7vw, 14px); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); scroll-margin-top: 12px; }
   .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(5px, 1.4vw, 12px); }
 
-  .day { position: relative; aspect-ratio: .82; padding: clamp(4px, 1.2vw, 8px); display: flex; flex-direction: column; align-items: stretch; gap: clamp(2px, .8vw, 5px); overflow: hidden; text-align: left; cursor: pointer; border: 1.5px solid color-mix(in srgb, var(--accent) 34%, transparent); border-radius: clamp(10px, 2.4vw, 16px); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 14%, transparent); -webkit-appearance: none; appearance: none; }
+  .day { position: relative; aspect-ratio: .82; padding: clamp(4px, 1.2vw, 8px); display: flex; flex-direction: column; align-items: stretch; gap: clamp(2px, .8vw, 5px); overflow: hidden; text-align: left; cursor: pointer; border: 1.5px solid color-mix(in srgb, var(--accent) 52%, transparent); border-radius: clamp(10px, 2.4vw, 16px); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); box-shadow: 0 1px 3px color-mix(in srgb, var(--accent) 26%, transparent); -webkit-appearance: none; appearance: none; }
   @media (min-width: 560px) { .day { aspect-ratio: 1 / 1.02; } }
   .day:hover { border-color: var(--accent); }
   .num { position: relative; z-index: 2; padding-left: 2px; font-size: clamp(10px, 2.8vw, 15px); font-weight: 800; line-height: 1; }
-  .inner { flex: 1; min-height: 0; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1px, .6vw, 4px); text-align: center; border-radius: clamp(8px, 2vw, 12px); background: color-mix(in srgb, var(--cat) 24%, var(--surface)); }
+  .inner { flex: 1; min-height: 0; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(1px, .6vw, 4px); text-align: center; border-radius: clamp(8px, 2vw, 12px); background: color-mix(in srgb, var(--cat) 42%, var(--surface)); }
   .ico { width: clamp(13px, 4vw, 26px); height: clamp(13px, 4vw, 26px); color: var(--cat); }
   .ico svg { width: 100%; height: 100%; display: block; }
   .lbl-c { display: block; width: 100%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: clamp(8px, 2.3vw, 13px); font-weight: 700; line-height: 1.12; }
@@ -295,7 +295,7 @@
   .inner.ghost { background: transparent; color: var(--accent); }
   .inner.ghost .ico { color: var(--accent); }
   .inner.ghost .ico:has(.today-stk) { width: auto; height: auto; }
-  .day.dim { opacity: .55; }
+  .day.dim { opacity: .7; }
   .day.match { box-shadow: 0 0 0 2px var(--cat) inset; }
   .day.has-photo { padding: 0; border-color: transparent; }
   .day.has-photo.today { border: 2px solid var(--accent); }
@@ -377,6 +377,12 @@
   /* «Nueva actividad» en ventanita compacta: en computadora va a la derecha y deja ver el calendario; en el celular ocupa solo la parte de abajo */
   @media (min-width: 700px) { #m-act { justify-content: flex-end; align-items: flex-start; padding: 84px 22px 22px; } #m-act .sheet { max-width: 390px; max-height: calc(100vh - 110px); padding: 16px 16px 18px; border-radius: 22px; font-size: .94em; animation: actIn .22s ease; } }
   @media (max-width: 699px) { #m-act .sheet { max-height: 74%; } }
+  #m-act .sheet { transform: translate(var(--ax, 0px), var(--ay, 0px)); }
+  #aDragBar { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #aDragBar:active { cursor: grabbing; }
+  #aDragBar .close { cursor: pointer; }
+  .a-grip { font-size: 17px; opacity: .6; letter-spacing: 0; }
+  #m-act { background: transparent; }
   @keyframes actIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
   .sh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
   .sh-dow { margin: 0; font-size: 14px; font-weight: 700; color: var(--accent); }
@@ -1200,6 +1206,7 @@
       <div class="mp-grid">
         <button class="nav-btn" type="button" data-nav="goals"><i data-ic="target"></i><span>Metas</span><span class="fw-open" role="button" tabindex="0" data-fw="goals" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
         <button class="nav-btn" type="button" data-nav="cal"><i data-ic="calendar"></i><span>Calendario</span></button>
+        <button class="nav-btn" type="button" id="actMenuBtn"><i data-ic="plus"></i><span>Nueva actividad</span></button>
         <button class="nav-btn" type="button" data-nav="week"><i data-ic="calendar"></i><span>Semana</span><span class="fw-open" role="button" tabindex="0" data-fw="week" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
         <button class="nav-btn" type="button" data-nav="wn"><i data-ic="note"></i><span>Weekly Notes</span><span class="fw-open" role="button" tabindex="0" data-fw="wn" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
         <button class="nav-btn" type="button" data-nav="habits"><i data-ic="check"></i><span>Hábitos</span><span class="fw-open" role="button" tabindex="0" data-fw="habits" title="Abrir en ventana flotante" aria-label="Abrir en ventana flotante">⧉</span></button>
@@ -1603,7 +1610,7 @@
     <div class="sh-add"><span>Más claro</span><input id="sVeil" type="range" min="0" max="100" step="5" value="100" style="flex:1"><span>Normal</span></div>
     <p class="sh-status js-status"></p>
     <button class="done-btn solid" id="sDone" type="button">Listo</button>
-    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 121</p>
+    <p class="hint" id="appVer" style="text-align:center;margin:10px 0 0;opacity:.6">TIME · versión 124</p>
   </div>
 </div>
 
@@ -1679,8 +1686,8 @@
 <!-- Actividad -->
 <div class="scrim" id="m-act">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aHeading" tabindex="-1">
-    <div class="sh-head">
-      <div><p class="sh-dow">Actividad</p><h2 class="sh-date" id="aHeading">Nueva actividad</h2></div>
+    <div class="sh-head" id="aDragBar" title="Arrástrala para moverla">
+      <div><p class="sh-dow"><span class="a-grip" aria-hidden="true">⠿</span> Actividad · arrástrala para moverla</p><h2 class="sh-date" id="aHeading">Nueva actividad</h2></div>
       <button class="icon-btn close" type="button" aria-label="Cerrar"></button>
     </div>
     <label class="lbl" for="aTitle">¿Qué vas a hacer?</label>
@@ -3652,7 +3659,32 @@
     $('#aDel').hidden = !a; $('#aDelTxt').textContent = 'Eliminar actividad';
     renderRemindPick(); renderActColors(); renderActIcons(); renderDurRep();
     openModal('m-act', { from: o.from, focus: '#aTitle' });
+    if (window.actWinFit) window.actWinFit();
   }
+  /* Ventanita de actividad movible: se arrastra desde su encabezado y recuerda dónde la dejaste */
+  (function () {
+    const sheet = $('#m-act .sheet'), bar = $('#aDragBar'); let pos = { x: 0, y: 0 };
+    try { const q = JSON.parse(localStorage.getItem('time.actpos') || 'null'); if (q && isFinite(q.x) && isFinite(q.y)) pos = q; } catch (e) {}
+    const put = () => { sheet.style.setProperty('--ax', pos.x + 'px'); sheet.style.setProperty('--ay', pos.y + 'px'); };
+    const fit = () => {
+      const r = sheet.getBoundingClientRect(), bx = pos.x - (r.left - 0), W = innerWidth, H = innerHeight;
+      const l0 = r.left - pos.x, t0 = r.top - pos.y;
+      pos.x = Math.max(60 - r.width - l0, Math.min(pos.x, W - 60 - l0));
+      pos.y = Math.max(-t0 + 4, Math.min(pos.y, H - 70 - t0));
+      put();
+    };
+    window.actWinFit = () => { put(); requestAnimationFrame(fit); };
+    bar.addEventListener('pointerdown', e => {
+      if (e.button > 0 || e.target.closest('.close')) return;
+      e.preventDefault();
+      const sx = e.clientX, sy = e.clientY, o = { ...pos };
+      try { bar.setPointerCapture(e.pointerId); } catch (x) {}
+      const mv = ev => { pos.x = o.x + ev.clientX - sx; pos.y = o.y + ev.clientY - sy; fit(); };
+      const up = () => { bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); try { localStorage.setItem('time.actpos', JSON.stringify(pos)); } catch (e) {} };
+      bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+    });
+    $('#actMenuBtn').addEventListener('click', () => { closeModal(true); openActModal({ date: todayStr() }); });
+  })();
   onClose['m-act'] = () => {
     const d = actReturnDay; actReturnDay = null;
     if (d != null) setTimeout(() => openSheet(d), 0);
